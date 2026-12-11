@@ -210,7 +210,11 @@ fn prepare_batch_inputs<'py>(
     // Acquiring a buffer or encoding a string subclass can run arbitrary
     // Python. Keep every acquired value alive until every exporter has run,
     // then stabilize those uncommon inputs before any destination write.
-    let mut prepared = Vec::new();
+    let mut prepared = if items.iter().all(PyMemoryView::is_exact_type_of) {
+        batch_results(items.len(), BATCH_TOO_LARGE)?
+    } else {
+        Vec::new()
+    };
 
     for (index, item) in items.iter().enumerate() {
         let Some(policy) = snapshot_policy(item) else {

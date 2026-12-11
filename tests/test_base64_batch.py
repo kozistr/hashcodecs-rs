@@ -403,11 +403,16 @@ def test_base64_batch_into_is_fail_fast_and_non_transactional() -> None:
     assert encoded_outputs[0] == b'YWJj'
     assert encoded_outputs[1] == bytearray([0xA5] * 4)
 
+
+@pytest.mark.parametrize('input_type', [bytes, memoryview])
+def test_base64_batch_into_retains_writes_before_released_view(
+    input_type: Callable[[bytes], bytes | memoryview],
+) -> None:
     released = memoryview(b'abc')
     released.release()
     encoded_outputs = [bytearray([0xA5] * 4), bytearray([0xA5] * 4)]
     with pytest.raises(ValueError, match='released memoryview'):
-        base64.b64encode_batch_into([b'abc', released], encoded_outputs)
+        base64.b64encode_batch_into([input_type(b'abc'), released], encoded_outputs)
     assert encoded_outputs[0] == b'YWJj'
     assert encoded_outputs[1] == bytearray([0xA5] * 4)
 
@@ -415,7 +420,7 @@ def test_base64_batch_into_is_fail_fast_and_non_transactional() -> None:
     released.release()
     decoded_outputs = [bytearray([0xA5] * 3), bytearray([0xA5] * 3)]
     with pytest.raises(ValueError, match='released memoryview'):
-        base64.b64decode_batch_into([b'YWJj', released], decoded_outputs, validate=True)
+        base64.b64decode_batch_into([input_type(b'YWJj'), released], decoded_outputs, validate=True)
     assert decoded_outputs[0] == b'abc'
     assert decoded_outputs[1] == bytearray([0xA5] * 3)
 

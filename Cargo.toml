@@ -52,7 +52,8 @@ extension-module = ["python", "dep:mimalloc", "pyo3/extension-module"]
 
 [dependencies]
 memchr = { version = "2.8.0", optional = true }
-mimalloc = { version = "0.1.52", optional = true }
+# Linux worker processes can otherwise fault in 2 MiB pages for small allocations.
+mimalloc = { version = "0.1.52", features = ["no_thp"], optional = true }
 pyo3 = { version = "0.29.2", optional = true }
 
 [build-dependencies]

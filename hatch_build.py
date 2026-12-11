@@ -34,6 +34,10 @@ class CustomBuildHook(BuildHookInterface):
         env['CARGO_TARGET_DIR'] = str(target_dir)
         # Isolated builds use a new virtualenv path each time, which invalidates PyO3's cache.
         env['PYO3_PYTHON'] = str(Path(getattr(sys, '_base_executable', None) or sys.executable).resolve())
+
+        if sys.platform == 'linux':
+            env['CFLAGS'] = f'{env.get("CFLAGS", "")} -DMI_DEFAULT_ARENA_RESERVE={128 * 1024}'.strip()
+
         result = subprocess.run(
             [
                 'cargo',

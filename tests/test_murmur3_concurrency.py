@@ -5,13 +5,12 @@ from threading import Barrier
 from typing import Any
 
 import pytest
+from gil_progress import GILProgressAssertion
 
 import hashcodecs
 import hashcodecs.murmur3 as murmur3
 
 FREE_THREADED = not getattr(sys, '_is_gil_enabled', lambda: True)()
-
-GILProgressAssertion = Callable[[Callable[[], object], object, int], None]
 
 
 @pytest.mark.skipif(FREE_THREADED, reason='requires a GIL-enabled CPython build')

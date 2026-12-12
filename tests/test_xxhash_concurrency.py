@@ -4,14 +4,13 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
+from gil_progress import GILProgressAssertion
 
 import hashcodecs
 
 FREE_THREADED = not getattr(sys, '_is_gil_enabled', lambda: True)()
 
 XXH3_DETACH_THRESHOLD = 256 * 1024
-
-GILProgressAssertion = Callable[[Callable[[], object], object, int], None]
 
 
 @pytest.mark.skipif(FREE_THREADED, reason='requires a GIL-enabled CPython build')

@@ -785,4 +785,5 @@ fn decode_x86_kernel<A: x86_contracts::Decoder, S: x86_contracts::Store>(
 }
 
 #[cfg(test)]
+#[path = "tests/dispatch.rs"]
 mod tests;

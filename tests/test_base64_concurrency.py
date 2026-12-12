@@ -1,6 +1,7 @@
 import base64 as stdlib_base64
 import sys
 import threading
+import time
 from collections.abc import Callable, Sequence
 from typing import cast
 
@@ -53,9 +54,21 @@ def _assert_mutable_input_race_is_serialized(
             failures.append(error)
 
     def resize_input() -> None:
-        start.wait()
-        for index in range(32):
-            value[:] = states[index % 2]
+        try:
+            start.wait()
+            deadline = time.monotonic() + 5.0
+            for index in range(32):
+                while True:
+                    try:
+                        value[:] = states[index % 2]
+                        break
+                    except BufferError:
+                        # CPython prevents resizing while an export owns the storage.
+                        if time.monotonic() >= deadline:
+                            raise
+                        time.sleep(0)
+        except BaseException as error:
+            failures.append(error)
 
     worker = threading.Thread(target=run_operation)
     mutator = threading.Thread(target=resize_input)

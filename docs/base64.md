@@ -88,7 +88,9 @@ lengths = base64.b64encode_batch_into(values, outputs)
 assert [output[:length] for output, length in zip(outputs, lengths)] == [b'b25l', b'dHdv']
 ```
 
-Batch destinations are checked for count, type, distinctness, and capacity before their own item is written. A
-batch therefore stops at the first invalid item; items completed earlier remain written.
+The batch checks destination count, types, and distinctness up front. It checks capacity for each item.
+To preserve overlapping inputs, a reusable batch can acquire and release buffer exports before writing any
+destination. It checks earlier items before invoking later input conversions that can run Python. If an item
+fails, the batch reports the first error and retains completed writes.
 
 See the [Base64 API Reference](api/base64.md) for the complete runtime signatures and docstrings.

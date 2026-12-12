@@ -1,6 +1,26 @@
 use super::*;
 use std::ptr;
 
+#[cfg(Py_GIL_DISABLED)]
+#[test]
+fn exported_readonly_view_retains_backing_owner() {
+    Python::initialize();
+    Python::attach(|py| {
+        let view = py
+            .eval(
+                c"memoryview(bytearray(b'_abc_'))[1:-1].toreadonly()",
+                None,
+                None,
+            )
+            .unwrap();
+        let buffer = acquire_buffer(&view, view.as_ptr(), ffi::PyBUF_SIMPLE).unwrap();
+        let owner = buffer.memoryview_owner().unwrap().unwrap();
+
+        assert!(owner.is(view.getattr("obj").unwrap()));
+        assert_eq!(buffer.try_snapshot().unwrap(), b"abc");
+    });
+}
+
 #[test]
 fn snapshot_before_writes() {
     Python::initialize();

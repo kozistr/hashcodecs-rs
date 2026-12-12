@@ -220,6 +220,42 @@ fn copy_buffer_layouts() {
 }
 
 #[test]
+fn copy_temporary_buffer_without_exporter() {
+    Python::initialize();
+    Python::attach(|py| {
+        let source = b"abc";
+        let mut view = unsafe { std::mem::zeroed::<ffi::Py_buffer>() };
+        // SAFETY: The temporary view borrows static read-only bytes.
+        let result = unsafe {
+            ffi::PyBuffer_FillInfo(
+                &raw mut view,
+                ptr::null_mut(),
+                source.as_ptr().cast_mut().cast(),
+                source.len() as ffi::Py_ssize_t,
+                1,
+                ffi::PyBUF_SIMPLE,
+            )
+        };
+        assert_eq!(result, 0);
+        let mut buffer = BorrowedBuffer {
+            view,
+            memoryview_source: ptr::null_mut(),
+            release_may_reenter: false,
+            metadata: C_CONTIGUOUS,
+            _python: PhantomData,
+        };
+
+        assert_eq!(copy_buffer(py, &mut buffer).unwrap().as_bytes(), source);
+
+        let mut short_output = [0xa5; 2];
+        // SAFETY: The source is immutable and separate from the destination.
+        let error = unsafe { buffer.copy_to_contiguous(py, &mut short_output) }.unwrap_err();
+        assert!(error.is_instance_of::<PyValueError>(py));
+        assert_eq!(short_output, [0xa5; 2]);
+    });
+}
+
+#[test]
 fn read_memoryview_metadata() {
     Python::initialize();
     Python::attach(|py| {

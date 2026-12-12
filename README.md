@@ -224,10 +224,10 @@ cargo bench --manifest-path benches/Cargo.toml --bench xxhash
 
 ## Performance snapshot
 
-On the benchmark host with CPython 3.15.0t, `hashcodecs.xxh3_64` processes a 1 MiB input at 82.39 GiB/s. The Base64
-batch API reaches 5.46 GiB/s for encode and 5.11 GiB/s for decode with 256 B items in batches of 64. Each run pins
-one logical CPU and uses 15 samples with a 0.2-second minimum per sample. Read the [benchmark details](BENCHMARK.md)
-and [raw comparison results](docs/benchmarks/results.csv).
+With CPython 3.15.0t, `hashcodecs.xxh3_64` processes a 1 MiB input at 82.39 GiB/s on Windows 10. The Base64 batch
+API reaches 5.53 GiB/s for encoding and 5.17 GiB/s for decoding 256 B items in batches of 64 on Linux (WSL 2).
+Each run pins one logical CPU and uses 15 samples with a 0.2-second minimum per sample. Read the
+[benchmark details](BENCHMARK.md) and [raw comparison results](docs/benchmarks/results.csv).
 
 ## Development
 

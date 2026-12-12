@@ -13,7 +13,10 @@ pub(super) const DECODE_STORE_PADDING: usize = 4;
 pub(crate) enum DecodeAlphabet {
     Standard,
     UrlSafe,
-    #[cfg_attr(not(feature = "python"), allow(dead_code))]
+    #[cfg_attr(
+        not(feature = "python"),
+        allow(dead_code, reason = "the Python bindings and core tests use this path")
+    )]
     Mixed,
 }
 

@@ -359,7 +359,10 @@ pub(super) fn validate_with_runtime_backend(
 ///
 /// `output` must be valid for the decoded size of `input` and must not overlap it.
 #[inline]
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(
+    not(feature = "python"),
+    allow(dead_code, reason = "the Python bindings and core tests use this path")
+)]
 pub(crate) unsafe fn decode_valid_prefix_with_runtime_backend(
     input: &[u8],
     output: *mut u8,

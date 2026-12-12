@@ -103,7 +103,7 @@ archs = ["AMD64"]
 
 [tool.ruff]
 line-length = 119
-target-version = "py312"
+target-version = "py314"
 
 [tool.ruff.lint]
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"

@@ -78,6 +78,7 @@ VERSIONED_DEFAULTS = {
     ('urlsafe_b64decode', 'padded'): VersionedDefault((3, 15), True, False),
     ('urlsafe_b64decode_into', 'padded'): VersionedDefault((3, 15), True, False),
 }
+
 MISSING_DEFAULTS = {
     ('b64decode', 'validate'),
     ('b64decode', 'ignorechars'),
@@ -164,8 +165,10 @@ def render_api_reference(module: str, names: list[str]) -> str:
 def function_parameters(function: ast.FunctionDef) -> list[tuple[ast.arg, ast.expr | None]]:
     if function.args.vararg or function.args.kwarg:
         raise ValueError(f'{function.name}: variadic native functions are unsupported')
+
     positional = [*function.args.posonlyargs, *function.args.args]
     positional_defaults = [None] * (len(positional) - len(function.args.defaults)) + list(function.args.defaults)
+
     return [
         *zip(positional, positional_defaults, strict=True),
         *zip(function.args.kwonlyargs, function.args.kw_defaults, strict=True),
@@ -180,6 +183,7 @@ def resolved_versioned_default(default: VersionedDefault, *, python_315: bool) -
 def render_default(value: ast.expr | None, function: str, argument: str, *, python_315: bool) -> str | None:
     if value is None:
         return None
+
     if isinstance(value, ast.Constant) and value.value is Ellipsis:
         key = (function, argument)
         if versioned := VERSIONED_DEFAULTS.get(key):
@@ -187,11 +191,13 @@ def render_default(value: ast.expr | None, function: str, argument: str, *, pyth
         if key in MISSING_DEFAULTS:
             return "['NOT SPECIFIED']"
         raise ValueError(f'{function}.{argument}: ellipsis default has no declared runtime behavior')
+
     return ast.unparse(value)
 
 
 def text_signature(function: ast.FunctionDef, *, python_315: bool = False) -> str:
     positional_count = len(function.args.posonlyargs) + len(function.args.args)
+
     rendered = []
     for index, (argument, default) in enumerate(function_parameters(function)):
         if index == positional_count and function.args.kwonlyargs:
@@ -199,6 +205,7 @@ def text_signature(function: ast.FunctionDef, *, python_315: bool = False) -> st
         value = render_default(default, function.name, argument.arg, python_315=python_315)
         rendered.append(argument.arg if value is None else f'{argument.arg}={value}')
     arguments = ', '.join(rendered)
+
     return f'{function.name}($module, /, {arguments})'
 
 
@@ -206,6 +213,7 @@ def runtime_doc(function: ast.FunctionDef, *, python_315: bool = False) -> str:
     docstring = ast.get_docstring(function, clean=True)
     if not docstring:
         raise ValueError(f'{function.name} has no API docstring')
+
     return f'{text_signature(function, python_315=python_315)}\n--\n\n{docstring}'
 
 
@@ -219,6 +227,7 @@ def render_murmur_classes(classes: list[ast.ClassDef]) -> str:
     summary_suffix = (
         ' hasher.\n\nArgs:\n    data: Optional initial bytes-like data.\n    seed: Initial unsigned 32-bit seed.'
     )
+
     for class_definition in classes:
         documentation = ast.get_docstring(class_definition, clean=True)
         if not documentation:
@@ -240,21 +249,25 @@ def render_murmur_classes(classes: list[ast.ClassDef]) -> str:
             f'    {digest},\n'
             ');\n'
         )
+
     return f'{RUST_GENERATED_HEADER}\n' + '\n'.join(rendered)
 
 
 def rust_c_string(value: str) -> str:
     if '\0' in value:
         raise ValueError('Rust C string literals cannot contain NUL bytes')
+
     hashes = ''
     while f'"{hashes}' in value:
         hashes += '#'
+
     return f'cr{hashes}"{value}"{hashes}'
 
 
 def rust_default(function: ast.FunctionDef, argument: ast.arg, default: ast.expr | None) -> str:
     if default is None:
         return 'DefaultValue::Required'
+
     if isinstance(default, ast.Constant):
         if default.value is Ellipsis:
             key = (function.name, argument.arg)
@@ -271,6 +284,7 @@ def rust_default(function: ast.FunctionDef, argument: ast.arg, default: ast.expr
             return f'DefaultValue::Bool({str(default.value).lower()})'
         if isinstance(default.value, int):
             return f'DefaultValue::I128({default.value})'
+
     raise ValueError(f'{function.name}.{argument.arg}: unsupported native default {ast.dump(default)}')
 
 
@@ -284,6 +298,7 @@ def render_binding(module: str, function: ast.FunctionDef) -> str:
     required = sum(default is None for _, default in parameters)
     if any(default is None for _, default in parameters[required:]):
         raise ValueError(f'{function.name}: required parameters must precede optional parameters')
+
     max_positional = len(function.args.posonlyargs) + len(function.args.args)
     constant = binding_constant(function.name)
     parameter_names = ', '.join(f'c"{argument.arg}"' for argument, _ in parameters)
@@ -297,6 +312,7 @@ def render_binding(module: str, function: ast.FunctionDef) -> str:
         f'Argument::new(values[{index}], {default})' for index, default in enumerate(defaults)
     )
     callbacks = 'api' if module == 'base64' else 'callbacks'
+
     return f"""binding! {{
     {constant}: {len(parameters)} {{
         name: c"{function.name}",
@@ -334,6 +350,7 @@ def render_module_schema(module: str, functions: list[ast.FunctionDef]) -> str:
         f'    unsafe {{ {binding_constant(function.name)}.register(methods, &mut method_count, version) }};'
         for function in functions
     )
+
     return f"""pub(super) mod {module} {{
 //! Argument dispatchers inherit `Binding::invoke`'s FASTCALL contract.
 
@@ -372,6 +389,7 @@ def generated_files() -> dict[Path, str]:
     grouped_names = {
         module: sorted((node.name for node in nodes), key=natural_key) for module, nodes in grouped.items()
     }
+
     outputs: dict[Path, str] = {}
     for module, names in grouped_names.items():
         outputs[ROOT / 'hashcodecs' / f'{module}.py'] = render_runtime_module(module, names)
@@ -385,12 +403,14 @@ def generated_files() -> dict[Path, str]:
     murmur_classes = [node for node in grouped['murmur3'] if isinstance(node, ast.ClassDef)]
     outputs[MURMUR3_GENERATED_CLASSES] = render_murmur_classes(murmur_classes)
     outputs[BINDING_GENERATED_SCHEMA] = render_binding_schema(grouped)
+
     return outputs
 
 
-def main() -> int:
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true', help='fail when generated files are stale')
+
     args = parser.parse_args()
 
     stale = []
@@ -399,6 +419,7 @@ def main() -> int:
             current = path.read_text(encoding='utf-8')
             if current == content:
                 continue
+
         stale.append(path.relative_to(ROOT))
         if not args.check:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -408,12 +429,13 @@ def main() -> int:
         print('Generated API metadata is stale:', file=sys.stderr)
         for path in stale:
             print(f'  {path}', file=sys.stderr)
+
         print('Run: python tools/generate_api_metadata.py', file=sys.stderr)
-        return 1
+        raise SystemExit(1)
+
     if stale:
         print(f'Updated {len(stale)} generated API files.')
-    return 0
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    main()

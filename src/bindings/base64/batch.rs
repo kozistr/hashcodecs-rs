@@ -92,25 +92,22 @@ fn batch_outputs<'py>(
         ));
     }
 
-    let outputs = list_items(outputs)?;
-    let mut identities = (outputs.len() > LINEAR_OUTPUT_IDENTITIES_MAX).then(HashSet::new);
+    let mut parsed = batch_results::<Bound<'py, PyByteArray>>(items_length, BATCH_TOO_LARGE)?;
+    let mut identities = (items_length > LINEAR_OUTPUT_IDENTITIES_MAX).then(HashSet::new);
 
     if let Some(identities) = &mut identities {
         identities
-            .try_reserve(outputs.len())
+            .try_reserve(items_length)
             .map_err(|_| PyMemoryError::new_err("Base64 batch is too large"))?;
     }
 
-    for (index, output) in outputs.iter().enumerate() {
-        if !output.is_instance_of::<PyByteArray>() {
-            return Err(PyTypeError::new_err(format!(
-                "outputs[{index}] must be a bytearray"
-            )));
-        }
-
+    for (index, output) in outputs.iter().take(items_length).enumerate() {
+        let output = output
+            .cast_into::<PyByteArray>()
+            .map_err(|_| PyTypeError::new_err(format!("outputs[{index}] must be a bytearray")))?;
         let duplicate = identities.as_mut().map_or_else(
             || {
-                outputs[..index]
+                parsed
                     .iter()
                     .any(|retained| retained.as_ptr() == output.as_ptr())
             },
@@ -122,13 +119,18 @@ fn batch_outputs<'py>(
                 "outputs must contain distinct bytearrays",
             ));
         }
+
+        parsed.push(output);
+    }
+
+    if parsed.len() != items_length {
+        return Err(PyValueError::new_err(
+            "items and outputs must have the same length",
+        ));
     }
 
     Ok(BatchOutputs {
-        outputs: outputs
-            .into_iter()
-            .map(|output| unsafe { output.cast_into_unchecked::<PyByteArray>() })
-            .collect(),
+        outputs: parsed,
         identities,
         ranges: OnceLock::new(),
     })

@@ -36,16 +36,15 @@ strictly to public library interfaces.
   generics and `dyn Trait` against the actual call path and code size. Use idiomatic constructors,
   conversions, and accessors, descriptive lifetime and type parameters, and established algorithm
   and instruction names.
-- Document public behavior, errors, and panics. Add examples where they clarify use. Pair companion
-  APIs such as `len` and `is_empty`, and respect dependency `#[doc(hidden)]` items. Treat public
-  `const` as a compatibility commitment. Choose `#[non_exhaustive]` according to how each public
-  type is expected to evolve, and review changes to existing matching or construction for
-  compatibility. Keep internal backend enums exhaustive. Add `#[must_use]` when callers need the
-  result and its type lacks the attribute.
+- Document public behavior, errors, and panics. Pair companion APIs such as `len` and `is_empty`.
+  Respect dependency `#[doc(hidden)]` items and treat public `const` as a compatibility commitment.
+  Choose `#[non_exhaustive]` according to how each public type is expected to evolve, and review
+  changes to existing matching or construction for compatibility. Keep internal backend enums
+  exhaustive. Add `#[must_use]` when callers need the result and its type lacks the attribute.
 - Use `Option` for ordinary absence, `Result` for recoverable errors, and panics for broken
   invariants. Match known variants directly and explain invariant failures in `expect` or
-  assertions. Tests may use `unwrap` where success is clear. Annotate unclear inferred types, keep
-  loops and iterator chains readable, and use `format!` or `write!` for interpolation.
+  assertions. Annotate unclear inferred types, keep loops and iterator chains readable, and use
+  `format!` or `write!` for interpolation.
 - Prefer ordinary Rust, then `macro_rules!`, then other code generation, with procedural macros
   last. Keep binding generation and SIMD macros where they prevent duplicated contracts. Edit
   templates and regenerate outputs to preserve generated interfaces. Treat poisoned mutexes as
@@ -53,16 +52,18 @@ strictly to public library interfaces.
 
 ## Tests
 
-- Place unit tests in a `#[cfg(test)] mod tests` block at the bottom of the file they exist.
-- Put integration tests in a top-level `tests/` directory.
-- If multiple integration test files need shared setup code, put it in `tests/common/mod.rs` rather than `tests/common.rs`.
-- Include code examples in `///` doc comments.
-- Use descriptive, behavior-focused names. Follow a pattern such as `<unit>_<scenario>_<expected_outcome>`, while keeping its name short and compact.
-- Follow the Arange-Act-Assert (AAA) pattern.
-- Prefer `assert_eq!` and `assert_ne!` over `assert!(a == b)`.
-- Return `Result<(), E>` instead of calling `.unwrap()`.
-- Scope `#[should_panic]` with expected.
-- Use table-driven tests for input/output matrices. Iterate over a slice of `(input, expected)` tuples for straightforward cases.
+- Put Rust unit tests in a `#[cfg(test)] mod tests` module near the implementation. Keep small
+  modules inline at the end of the file and use a separate test module for larger suites.
+- Put Rust integration tests in `tests/` and shared setup in `tests/common/mod.rs` when needed.
+  Use `///` doctests for public examples that clarify usage.
+- Use short names that describe behavior. Follow `<unit>_<scenario>_<expected_outcome>` when it
+  helps. Use Arrange–Act–Assert to make setup, the operation under test, and checks easy to identify.
+- Use `assert_eq!` and `assert_ne!` for value comparisons. Use table-driven tests for input/output
+  matrices and include the case in failure messages.
+- Prefer `Result<(), E>` and `?` for fallible setup where they clarify failures. Use `unwrap` when
+  the surrounding test makes the expected success clear.
+- For documented panics, isolate the operation under test and use `#[should_panic(expected = "...")]`
+  with a distinctive message fragment.
 
 ## Safety and performance
 
@@ -77,5 +78,4 @@ strictly to public library interfaces.
   state when a panic is caught.
 - When a refactor can affect performance, compare affected groups against the starting revision on
   the same host with the same toolchain and flags. Resolve repeatable regressions and verify
-  dispatch changes on affected architectures. Use the existing test harnesses and follow the
-  repository validation and timing rules.
+  dispatch changes on affected architectures. Follow the repository validation and timing rules.

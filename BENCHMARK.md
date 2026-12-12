@@ -27,8 +27,9 @@ sizes, and output models. These measurements describe this host and workload.
 
 The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart values. Focused updates replace the
 affected series and retain the other measurements, so the charts combine results from multiple runs.
-The Linux measurements use logical CPU 2 and cover Python Base64 memoryview and batch charts, plus the Python
-XXH3 batch panels. The other measurements use Windows.
+The Linux measurements use logical CPU 2 and cover hashcodecs Rust Base64 decode, Python Base64 memoryview and
+batch charts, and the Python XXH3 batch panels. The Rust Base64 decode values average two Criterion runs.
+The other measurements use Windows.
 
 ## Base64 results
 

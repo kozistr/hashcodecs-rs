@@ -11,10 +11,10 @@ Rust Base64 throughput,Standard encode,1 KiB,base64 turbo,25.63
 Rust Base64 throughput,Standard encode,4 KiB,base64 turbo,33.44
 Rust Base64 throughput,Standard encode,1 MiB,base64 turbo,37.90
 Rust Base64 throughput,Standard encode,8 MiB,base64 turbo,31.01
-Rust Base64 throughput,Standard decode,1 KiB,hashcodecs,18.238
-Rust Base64 throughput,Standard decode,4 KiB,hashcodecs,26.133
-Rust Base64 throughput,Standard decode,1 MiB,hashcodecs,30.243
-Rust Base64 throughput,Standard decode,8 MiB,hashcodecs,19.054
+Rust Base64 throughput,Standard decode,1 KiB,hashcodecs,22.952
+Rust Base64 throughput,Standard decode,4 KiB,hashcodecs,27.344
+Rust Base64 throughput,Standard decode,1 MiB,hashcodecs,28.754
+Rust Base64 throughput,Standard decode,8 MiB,hashcodecs,18.636
 Rust Base64 throughput,Standard decode,1 KiB,base64,3.76
 Rust Base64 throughput,Standard decode,4 KiB,base64,3.98
 Rust Base64 throughput,Standard decode,1 MiB,base64,3.79
@@ -35,10 +35,10 @@ Rust Base64 throughput,URL-safe encode,1 KiB,base64 turbo,25.59
 Rust Base64 throughput,URL-safe encode,4 KiB,base64 turbo,33.83
 Rust Base64 throughput,URL-safe encode,1 MiB,base64 turbo,37.99
 Rust Base64 throughput,URL-safe encode,8 MiB,base64 turbo,31.05
-Rust Base64 throughput,URL-safe decode,1 KiB,hashcodecs,18.798
-Rust Base64 throughput,URL-safe decode,4 KiB,hashcodecs,26.354
-Rust Base64 throughput,URL-safe decode,1 MiB,hashcodecs,30.728
-Rust Base64 throughput,URL-safe decode,8 MiB,hashcodecs,19.309
+Rust Base64 throughput,URL-safe decode,1 KiB,hashcodecs,24.301
+Rust Base64 throughput,URL-safe decode,4 KiB,hashcodecs,28.026
+Rust Base64 throughput,URL-safe decode,1 MiB,hashcodecs,29.508
+Rust Base64 throughput,URL-safe decode,8 MiB,hashcodecs,18.554
 Rust Base64 throughput,URL-safe decode,1 KiB,base64,3.76
 Rust Base64 throughput,URL-safe decode,4 KiB,base64,4.03
 Rust Base64 throughput,URL-safe decode,1 MiB,base64,3.81

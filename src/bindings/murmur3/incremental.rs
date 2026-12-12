@@ -1,28 +1,10 @@
-use pyo3::marker::Ungil;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyString};
 
 use super::digest::{hex_digest, x64_128_digest, x86_128_digest};
-use crate::bindings::buffer::{BytesLike, bytes_like};
-use crate::bindings::runtime::MURMUR3_DETACH_THRESHOLD;
+use crate::bindings::buffer::bytes_like;
+use crate::bindings::runtime::{MURMUR3_DETACH_THRESHOLD, with_hash_input};
 use crate::murmur3::{Murmur3X64Hasher128, Murmur3X86Hasher32, Murmur3X86Hasher128};
-
-fn with_input<T: Ungil>(
-    py: Python<'_>,
-    input: &BytesLike<'_, '_>,
-    operation: impl Ungil + Send + FnOnce(&[u8]) -> T,
-) -> T {
-    let detach = input.detach_safe() && input.len() >= MURMUR3_DETACH_THRESHOLD;
-    unsafe {
-        input.with_bytes(|input| {
-            if detach {
-                py.detach(|| operation(input))
-            } else {
-                operation(input)
-            }
-        })
-    }
-}
 
 macro_rules! define_python_hasher {
     (
@@ -66,7 +48,7 @@ macro_rules! define_python_hasher {
 
                 if let Some(data) = data {
                     let input = bytes_like(data, "data")?;
-                    with_input(py, &input, |input| state.update(input));
+                    unsafe { with_hash_input(py, &input, MURMUR3_DETACH_THRESHOLD, |input| state.update(input)) };
                 }
 
                 Ok(Self { state })
@@ -81,7 +63,7 @@ macro_rules! define_python_hasher {
             ///     TypeError: data is not bytes-like.
             fn update(&mut self, py: Python<'_>, data: &Bound<'_, PyAny>) -> PyResult<()> {
                 let input = bytes_like(data, "data")?;
-                with_input(py, &input, |input| self.state.update(input));
+                unsafe { with_hash_input(py, &input, MURMUR3_DETACH_THRESHOLD, |input| self.state.update(input)) };
                 Ok(())
             }
 

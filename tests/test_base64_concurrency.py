@@ -6,14 +6,13 @@ from collections.abc import Callable, Sequence
 from typing import cast
 
 import pytest
+from gil_progress import GILProgressAssertion
 
 import hashcodecs.base64 as base64
 
 FREE_THREADED = not getattr(sys, '_is_gil_enabled', lambda: True)()
 
 BASE64_DETACH_THRESHOLD = 256 * 1024
-
-GILProgressAssertion = Callable[[Callable[[], object], object, int], None]
 
 PYTHON_315 = sys.version_info >= (3, 15)
 

@@ -10,10 +10,11 @@ use std::arch::x86_64::*;
 
 #[cfg(feature = "python")]
 use super::WrappedOutput;
+use super::x86_translation::translation_helpers;
 
 #[target_feature(enable = "ssse3")]
 pub(crate) unsafe fn encode<const URLSAFE: bool>(input: &[u8], output: *mut u8) -> usize {
-    unsafe { encode_with_offsets(input, output, standard_offsets::<URLSAFE>()) }
+    unsafe { encode_with_offsets(input, output, standard_offsets_128::<URLSAFE>()) }
 }
 
 #[cfg(feature = "python")]
@@ -62,7 +63,7 @@ pub(crate) unsafe fn encode_wrapped<const URLSAFE: bool>(
     input: &[u8],
     output: &mut WrappedOutput,
 ) -> usize {
-    unsafe { encode_wrapped_with_offsets(input, output, standard_offsets::<URLSAFE>()) }
+    unsafe { encode_wrapped_with_offsets(input, output, standard_offsets_128::<URLSAFE>()) }
 }
 
 #[cfg(feature = "python")]
@@ -119,7 +120,7 @@ unsafe fn encode_12(input: *const u8, offsets: __m128i) -> __m128i {
     let lower = _mm_and_si128(value, _mm_set1_epi32(0x003f_03f0));
     let lower = _mm_mullo_epi16(lower, _mm_set1_epi32(0x0100_0010));
 
-    ascii_from_indices(_mm_or_si128(higher, lower), offsets)
+    ascii_from_indices_128(_mm_or_si128(higher, lower), offsets)
 }
 
 // LLVM can expand this constant multiply into a long widen/shift/pack
@@ -139,33 +140,4 @@ fn mulhi_epu16_exact(mut value: __m128i, multiplier: __m128i) -> __m128i {
     value
 }
 
-#[target_feature(enable = "ssse3")]
-fn ascii_from_indices(indices: __m128i, offsets: __m128i) -> __m128i {
-    let reduced = _mm_subs_epu8(indices, _mm_set1_epi8(51));
-    let lower = _mm_cmpgt_epi8(indices, _mm_set1_epi8(25));
-    let reduced = _mm_sub_epi8(reduced, lower);
-
-    _mm_add_epi8(_mm_shuffle_epi8(offsets, reduced), indices)
-}
-
-#[target_feature(enable = "ssse3")]
-fn standard_offsets<const URLSAFE: bool>() -> __m128i {
-    _mm_setr_epi8(
-        b'A' as i8,
-        (b'a' - 26) as i8,
-        -4,
-        -4,
-        -4,
-        -4,
-        -4,
-        -4,
-        -4,
-        -4,
-        -4,
-        -4,
-        if URLSAFE { -17 } else { -19 },
-        if URLSAFE { 32 } else { -16 },
-        0,
-        0,
-    )
-}
+translation_helpers!("ssse3");

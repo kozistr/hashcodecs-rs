@@ -3,11 +3,12 @@ use std::ptr;
 use std::sync::Once;
 
 use pyo3::ffi;
+use pyo3::marker::Ungil;
 use pyo3::panic::PanicException;
 use pyo3::prelude::*;
 use pyo3::types::PyModule;
 
-use super::buffer::bytes_like;
+use super::buffer::{BytesLike, bytes_like};
 use super::objects::{bytes_data, bytes_size};
 
 pub(super) const BASE64_DETACH_THRESHOLD: usize = 256 * 1024;
@@ -39,9 +40,21 @@ pub(super) unsafe fn with_function_bytes<T: Send>(
 
     let object = unsafe { Bound::ref_from_ptr(py, &object) };
     let input = bytes_like(object, "s")?;
+    Ok(unsafe { with_hash_input(py, &input, detach_threshold, operation) })
+}
+
+/// # Safety
+/// `operation` must stay attached and avoid Python callbacks when borrowing mutable input.
+#[inline(always)]
+pub(super) unsafe fn with_hash_input<T: Ungil>(
+    py: Python<'_>,
+    input: &BytesLike<'_, '_>,
+    detach_threshold: usize,
+    operation: impl FnOnce(&[u8]) -> T + Send,
+) -> T {
     let detach = input.detach_safe() && input.len() >= detach_threshold;
 
-    Ok(unsafe {
+    unsafe {
         input.with_bytes(|bytes| {
             if detach {
                 py.detach(|| operation(bytes))
@@ -49,7 +62,7 @@ pub(super) unsafe fn with_function_bytes<T: Send>(
                 operation(bytes)
             }
         })
-    })
+    }
 }
 
 pub(super) fn return_function_result(

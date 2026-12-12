@@ -16,6 +16,8 @@ pub(super) mod avx512;
 pub(super) mod cache;
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 pub(super) mod ssse3;
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+mod x86_translation;
 
 mod api;
 

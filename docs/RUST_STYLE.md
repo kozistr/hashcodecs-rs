@@ -51,6 +51,19 @@ strictly to public library interfaces.
   templates and regenerate outputs to preserve generated interfaces. Treat poisoned mutexes as
   failures and perform runtime initialization through explicit entry points.
 
+## Tests
+
+- Place unit tests in a `#[cfg(test)] mod tests` block at the bottom of the file they exist.
+- Put integration tests in a top-level `tests/` directory.
+- If multiple integration test files need shared setup code, put it in `tests/common/mod.rs` rather than `tests/common.rs`.
+- Include code examples in `///` doc comments.
+- Use descriptive, behavior-focused names. Follow a pattern such as `<unit>_<scenario>_<expected_outcome>`, while keeping its name short and compact.
+- Follow the Arange-Act-Assert (AAA) pattern.
+- Prefer `assert_eq!` and `assert_ne!` over `assert!(a == b)`.
+- Return `Result<(), E>` instead of calling `.unwrap()`.
+- Scope `#[should_panic]` with expected.
+- Use table-driven tests for input/output matrices. Iterate over a slice of `(input, expected)` tuples for straightforward cases.
+
 ## Safety and performance
 
 - Keep unsafe code behind safe entry points and follow the [memory contracts](SAFETY.md), including

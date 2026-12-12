@@ -1,16 +1,12 @@
 # Memory safety verification
 
-Use these contracts when reviewing unsafe Rust and CPython buffer handling. See
-[Architecture](ARCHITECTURE.md) for implementation details and the
-[CI workflow](https://github.com/kozistr/hashcodecs-rs/blob/main/.github/workflows/ci.yml) for the
-verification jobs.
+Use these contracts when reviewing unsafe Rust and CPython buffer handling.
+See [Architecture](ARCHITECTURE.md) for implementation details and the [CI workflow](https://github.com/kozistr/hashcodecs-rs/blob/main/.github/workflows/ci.yml) for the verification jobs.
 
 ## Memory contracts
 
-- **Dispatch.** Check the CPU features required by each kernel and its fallback paths before
-  executing SIMD instructions.
-- **Input.** Keep scalar and vector loads within the input allocation, including overlapping tail
-  reads.
+- **Dispatch.** Check the CPU features required by each kernel and its fallback paths before executing SIMD instructions.
+- **Input.** Keep scalar and vector loads within the input allocation, including overlapping tail reads.
 - **Output.** Check capacity for the full width of each store, initialize the returned prefix
   before exposing it, and preserve bytes beyond that prefix on success. Reusable Base64 batches can
   retain writes on error. Packed XXH3 batches validate and stabilize inputs before writing.
@@ -36,8 +32,7 @@ reproduce failing inputs or counterexamples before changing the affected code.
 ## Reproduce locally
 
 Run from the repository root. The Rust commands below use Linux x86-64 with a C/C++ toolchain.
-Install [Kani](https://model-checking.github.io/kani/install-guide.html) and run `cargo kani setup`
-before the proofs.
+Install [Kani](https://model-checking.github.io/kani/install-guide.html) and run `cargo kani setup` before the proofs.
 
 ```sh
 rustup toolchain install nightly --component rust-src --component miri

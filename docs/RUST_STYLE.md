@@ -53,8 +53,7 @@ strictly to public library interfaces.
 
 ## Safety and performance
 
-- Keep unsafe code behind safe entry points and follow the
-  [memory contracts](https://github.com/kozistr/hashcodecs-rs/blob/main/SAFETY.md), including
+- Keep unsafe code behind safe entry points and follow the [memory contracts](SAFETY.md), including
   CPython buffer ownership and stabilization. Use unsafe code when intrinsics, FFI, output
   initialization, or measured performance require it. Explain why safe Rust is insufficient.
   Document safety preconditions and explain bounds, initialization, ownership, and CPU feature

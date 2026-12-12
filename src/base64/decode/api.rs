@@ -185,25 +185,18 @@ fn b64decode_into_with_alphabet(
 
 #[inline]
 fn b64decode_with_alphabet(input: &[u8], urlsafe: bool) -> Result<Vec<u8>, Base64Error> {
-    let layout = decode_layout(input)?;
-
-    if layout.output_len == 0 {
+    if input.is_empty() {
         return Ok(Vec::new());
     }
 
+    let layout = decode_layout(input)?;
     let simd_len = input.len() - usize::from(layout.padding != 0) * 4;
-    let output_has_store_slack = simd_len >= 16;
-
-    let allocation_len = if output_has_store_slack {
-        layout
-            .output_len
-            .checked_add(DECODE_STORE_PADDING)
-            .expect("Base64 output is too large")
-    } else {
-        layout.output_len
-    };
-
-    let mut output = allocate_uninitialized_output(allocation_len);
+    // Two tail quartets provide at least four bytes even with padding. Bit 3
+    // detects them before or after removing the padded quartet.
+    let output_has_scalar_tail_room = (input.len() | simd_len) & 8 != 0;
+    let alloc_padding =
+        usize::from(simd_len >= 16 && !output_has_scalar_tail_room) * DECODE_STORE_PADDING;
+    let mut output = allocate_uninitialized_output(layout.output_len + alloc_padding);
 
     let alphabet = if urlsafe {
         DecodeAlphabet::UrlSafe
@@ -211,19 +204,11 @@ fn b64decode_with_alphabet(input: &[u8], urlsafe: bool) -> Result<Vec<u8>, Base6
         DecodeAlphabet::Standard
     };
 
-    // The padded store mode may write at most `DECODE_STORE_PADDING` bytes past
-    // the initialized result, all within this private allocation.
     unsafe {
-        decode_to_ptr_with_layout(
-            input,
-            output.as_mut_ptr().cast(),
-            layout,
-            alphabet,
-            output_has_store_slack,
-        )?
+        decode_to_ptr_with_layout(input, output.as_mut_ptr().cast(), layout, alphabet, true)?
     };
 
-    // The decoder initializes the result prefix. The function discards the private padding.
+    // SAFETY: Successful decoding initialized the result prefix.
     Ok(unsafe { assume_output_initialized(output, layout.output_len) })
 }
 
@@ -364,6 +349,10 @@ pub(crate) fn decode_to_slice_with_unpadded_layout_and_alphabet_validated_blocks
     }
 }
 
+/// # Safety
+/// `layout` must describe `input`, and `output` must cover `layout.output_len()` writable
+/// bytes disjoint from `input`. If `output_has_store_slack` is set, four writable
+/// bytes must follow the last block that uses padded stores.
 #[inline]
 pub(crate) unsafe fn decode_to_ptr_with_layout(
     input: &[u8],
@@ -505,11 +494,7 @@ unsafe fn decode_to_ptr_with_layout_mode(
 ) -> Result<(), Base64Error> {
     let padding = layout.padding;
 
-    let simd_len = if padding == 0 {
-        input.len()
-    } else {
-        input.len() - 4
-    };
+    let simd_len = input.len() - usize::from(padding != 0) * 4;
 
     let (input_offset, output_offset) = if simd_len < 16 {
         (0, 0)

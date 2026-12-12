@@ -1,7 +1,7 @@
 use hashcodecs::{
     base64::{
-        b64decode_into, b64decode_urlsafe_into, b64decoded_len, b64encode_into,
-        b64encode_urlsafe_into, b64encoded_len,
+        b64decode, b64decode_into, b64decode_urlsafe, b64decode_urlsafe_into, b64decoded_len,
+        b64encode_into, b64encode_urlsafe_into, b64encoded_len,
     },
     murmur3::{
         Murmur3X64Hasher128, Murmur3X86Hasher32, Murmur3X86Hasher128, murmur3_x64_128,
@@ -37,6 +37,17 @@ fn check_base64(input: &[u8], urlsafe: bool) {
     .expect("exact-size decode buffer must succeed");
     assert_eq!(written, input.len());
     assert_eq!(decoded, input);
+
+    let allocated = if urlsafe {
+        b64decode_urlsafe(&encoded)
+    } else {
+        b64decode(&encoded)
+    }
+    .expect("allocating decoder must succeed");
+    if input.len().is_power_of_two() {
+        assert_eq!(allocated.capacity(), input.len());
+    }
+    assert_eq!(allocated, input);
 }
 
 fn check_murmur(input: &[u8], seed: u32) {
@@ -66,7 +77,7 @@ fn check_xxhash(inputs: &[Vec<u8>], seed: u64) {
 fn main() {
     let lengths = [
         0, 1, 2, 3, 4, 7, 8, 11, 12, 15, 16, 17, 31, 32, 47, 48, 63, 64, 95, 96, 127, 128, 129,
-        191, 192, 239, 240, 241, 255, 256, 511, 512, 1024, 4096,
+        191, 192, 193, 194, 195, 196, 239, 240, 241, 255, 256, 511, 512, 1024, 4096,
     ];
     let inputs: Vec<Vec<u8>> = lengths.into_iter().map(payload).collect();
 

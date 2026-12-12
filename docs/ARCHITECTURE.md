@@ -190,4 +190,4 @@ describe call signatures and operation-specific behavior.
 [bindings]: https://github.com/kozistr/hashcodecs-rs/tree/main/src/bindings
 [python]: https://github.com/kozistr/hashcodecs-rs/tree/main/hashcodecs
 [declarations]: https://github.com/kozistr/hashcodecs-rs/blob/main/hashcodecs/_hashcodecs.pyi
-[safety]: https://github.com/kozistr/hashcodecs-rs/blob/main/SAFETY.md
+[safety]: SAFETY.md

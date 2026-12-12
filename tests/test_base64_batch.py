@@ -322,14 +322,23 @@ def test_base64_batch_into_snapshots_overlapping_memoryviews() -> None:
 def test_base64_batch_into_reuses_output_ranges_for_generic_buffers() -> None:
     first_storage = bytearray(b'abcd')
     second_storage = bytearray(b'efgh....')
+    fourth_storage = bytearray(b'ijkl....')
     first_output = bytearray(8)
+    third_output = bytearray(8)
 
     assert base64.b64encode_batch_into(
-        [memoryview(first_storage), memoryview(second_storage)[:4]],
-        [first_output, second_storage],
-    ) == [8, 8]
+        [
+            memoryview(first_storage),
+            memoryview(second_storage)[:4],
+            memoryview(b'mnop'),
+            memoryview(fourth_storage)[:4],
+        ],
+        [first_output, second_storage, third_output, fourth_storage],
+    ) == [8, 8, 8, 8]
     assert first_output == b'YWJjZA=='
     assert second_storage == b'ZWZnaA=='
+    assert third_output == b'bW5vcA=='
+    assert fourth_storage == b'aWprbA=='
 
 
 def test_base64_batch_into_snapshots_large_exact_memoryview_owner() -> None:

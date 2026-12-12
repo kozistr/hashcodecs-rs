@@ -92,7 +92,7 @@ fn batch_outputs<'py>(
         ));
     }
 
-    let mut parsed = batch_results(outputs.len(), BATCH_TOO_LARGE)?;
+    let outputs = list_items(outputs)?;
     let mut identities = (outputs.len() > LINEAR_OUTPUT_IDENTITIES_MAX).then(HashSet::new);
 
     if let Some(identities) = &mut identities {
@@ -101,15 +101,18 @@ fn batch_outputs<'py>(
             .map_err(|_| PyMemoryError::new_err("Base64 batch is too large"))?;
     }
 
-    for (index, output) in list_items(outputs)?.into_iter().enumerate() {
-        let output = output
-            .cast_into::<PyByteArray>()
-            .map_err(|_| PyTypeError::new_err(format!("outputs[{index}] must be a bytearray")))?;
+    for (index, output) in outputs.iter().enumerate() {
+        if !output.is_instance_of::<PyByteArray>() {
+            return Err(PyTypeError::new_err(format!(
+                "outputs[{index}] must be a bytearray"
+            )));
+        }
+
         let duplicate = identities.as_mut().map_or_else(
             || {
-                parsed
+                outputs[..index]
                     .iter()
-                    .any(|retained: &Bound<'py, PyByteArray>| retained.as_ptr() == output.as_ptr())
+                    .any(|retained| retained.as_ptr() == output.as_ptr())
             },
             |identities| !identities.insert(output.as_ptr()),
         );
@@ -119,12 +122,13 @@ fn batch_outputs<'py>(
                 "outputs must contain distinct bytearrays",
             ));
         }
-
-        parsed.push(output);
     }
 
     Ok(BatchOutputs {
-        outputs: parsed,
+        outputs: outputs
+            .into_iter()
+            .map(|output| unsafe { output.cast_into_unchecked::<PyByteArray>() })
+            .collect(),
         identities,
         ranges: OnceLock::new(),
     })
@@ -150,16 +154,26 @@ fn stage_snapshots<'py>(
     prepared: &mut [PreparedBatchItem<'py>],
     mut snapshot: impl FnMut(&BytesLike<'py, 'py>, SnapshotPolicy) -> PyResult<Option<Vec<u8>>>,
 ) -> PyResult<()> {
-    let mut snapshots = batch_results(prepared.len(), BATCH_TOO_LARGE)?;
+    let mut candidates = prepared.iter().map(|(_, input, policy)| match input {
+        Ok(input) => snapshot(input, *policy),
+        Err(_) => Ok(None),
+    });
+    let Some((start, first)) = candidates
+        .by_ref()
+        .enumerate()
+        .find(|(_, candidate)| !matches!(candidate, Ok(None)))
+    else {
+        return Ok(());
+    };
+    let first = first?;
+    let mut snapshots = batch_results(prepared.len() - start, BATCH_TOO_LARGE)?;
+    snapshots.push(first);
 
-    for (_, input, policy) in prepared.iter() {
-        snapshots.push(match input {
-            Ok(input) => snapshot(input, *policy)?,
-            Err(_) => None,
-        })
+    for candidate in candidates {
+        snapshots.push(candidate?);
     }
 
-    for ((_, input, _), snapshot) in prepared.iter_mut().zip(snapshots) {
+    for ((_, input, _), snapshot) in prepared[start..].iter_mut().zip(snapshots) {
         if let (Ok(input), Some(snapshot)) = (input, snapshot) {
             *input = BytesLike::OwnedVec(snapshot);
         }

@@ -32,9 +32,8 @@ fn should_detach(items: usize, total: usize) -> bool {
 
 // At most 512 bytes for XXH3-128 results; larger batches use a fallible Vec.
 const STACK_BATCH_RESULTS: usize = 32;
-// Packed output needs only borrowed slice pairs, so keep up to 1 KiB on stack.
 #[cfg(not(Py_GIL_DISABLED))]
-const PACKED_STACK_INPUTS: usize = 64;
+const STACK_BATCH_INPUTS: usize = 64;
 
 #[cfg(not(Py_GIL_DISABLED))]
 struct ExactBytesList<'items, 'py> {
@@ -101,10 +100,13 @@ impl<'items, 'py> ExactBytesList<'items, 'py> {
 }
 
 #[cfg(not(Py_GIL_DISABLED))]
-fn borrow_retained<'a>(py: Python<'a>, retained: &'a [Py<PyBytes>]) -> PyResult<Vec<&'a [u8]>> {
-    let mut inputs = batch_results(retained.len(), BATCH_TOO_LARGE)?;
-    inputs.extend(retained.iter().map(|item| item.bind(py).as_bytes()));
-    Ok(inputs)
+fn borrow_retained<'a>(retained: &'a [Py<PyBytes>], inputs: &mut [&'a [u8]]) {
+    for (input, item) in inputs.iter_mut().zip(retained) {
+        // Exact bytes are immutable and remain retained while detached.
+        *input = unsafe {
+            std::slice::from_raw_parts(bytes_data(item.as_ptr()), bytes_size(item.as_ptr()))
+        };
+    }
 }
 
 fn parse_batch<'a, 'py>(items: &'a [Bound<'py, PyAny>]) -> PyResult<Vec<BytesLike<'a, 'py>>> {
@@ -196,7 +198,7 @@ unsafe fn batch_hashes<'a, T: Copy + Send + Sync>(
     items: &Bound<'_, PyList>,
     seed: u64,
     scratch: &'a mut [T],
-    hash: impl FnOnce(&[&[u8]], u64, &mut [MaybeUninit<T>]) + Send,
+    hash: impl FnOnce(&[&[u8]], u64, &mut [MaybeUninit<T>]) + Copy + Sync,
 ) -> PyResult<Cow<'a, [T]>> {
     // Complete all input reads before allocating Python results. This also
     // avoids retaining small immutable inputs across a GC reentrancy point.
@@ -221,15 +223,30 @@ unsafe fn batch_hashes<'a, T: Copy + Send + Sync>(
         }
 
         let retained = exact.retain()?;
-        let inputs = borrow_retained(py, &retained)?;
-        let hashes = py.detach(|| unsafe { hash_into_scratch(&inputs, seed, scratch, hash) });
-        drop(inputs);
+        let hashes = py.detach(|| {
+            let mut hashes = batch_results(retained.len(), BATCH_TOO_LARGE)?;
+            let mut inputs = [&[][..]; STACK_BATCH_INPUTS];
+
+            for chunk in retained.chunks(STACK_BATCH_INPUTS) {
+                let inputs = &mut inputs[..chunk.len()];
+                borrow_retained(chunk, inputs);
+                let end = hashes.len() + inputs.len();
+                hash(
+                    inputs,
+                    seed,
+                    &mut hashes.spare_capacity_mut()[..inputs.len()],
+                );
+                unsafe { hashes.set_len(end) };
+            }
+
+            Ok(hashes)
+        });
 
         for item in retained {
             drop(item.into_bound(py));
         }
 
-        return hashes;
+        return hashes.map(Cow::Owned);
     }
 
     #[cfg(not(Py_GIL_DISABLED))]
@@ -317,21 +334,11 @@ unsafe trait PackedDigest: Copy + Send + Sync {
     #[cfg(not(Py_GIL_DISABLED))]
     fn collect_retained(retained: &[Py<PyBytes>], seed: u64) -> PyResult<Vec<Self>> {
         let mut hashes = batch_results(retained.len(), BATCH_TOO_LARGE)?;
-        // Borrow a bounded block while detached instead of allocating another
-        // full-batch vector of slice pairs. The block size preserves SIMD groups.
-        let mut inputs = [&[][..]; PACKED_STACK_INPUTS];
+        let mut inputs = [&[][..]; STACK_BATCH_INPUTS];
 
-        for chunk in retained.chunks(PACKED_STACK_INPUTS) {
+        for chunk in retained.chunks(STACK_BATCH_INPUTS) {
             let inputs = &mut inputs[..chunk.len()];
-
-            for (input, item) in inputs.iter_mut().zip(chunk) {
-                // Exact bytes are immutable; each owned reference outlives the
-                // detached call even if another thread clears the source list.
-                *input = unsafe {
-                    std::slice::from_raw_parts(bytes_data(item.as_ptr()), bytes_size(item.as_ptr()))
-                };
-            }
-
+            borrow_retained(chunk, inputs);
             Self::for_each(inputs, seed, |hash| hashes.push(hash));
         }
 
@@ -491,11 +498,9 @@ fn packed_batch_into<D: PackedDigest>(
 ) -> PyResult<usize> {
     #[cfg(not(Py_GIL_DISABLED))]
     if let Some(exact) = ExactBytesList::checked(items) {
-        if exact.len() <= PACKED_STACK_INPUTS && !should_detach(exact.len(), exact.total) {
+        if exact.len() <= STACK_BATCH_INPUTS && !should_detach(exact.len(), exact.total) {
             return exact
-                .with_stack::<PACKED_STACK_INPUTS, _>(|inputs| {
-                    D::write_direct(output, inputs, seed)
-                })
+                .with_stack::<STACK_BATCH_INPUTS, _>(|inputs| D::write_direct(output, inputs, seed))
                 .expect("stack exact-byte conditions were checked");
         }
 

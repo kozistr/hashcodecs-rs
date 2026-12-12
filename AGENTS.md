@@ -18,7 +18,7 @@
 
 ## Style Guide
 
-- Follow the [Rust style guide](docs/RUST_STYLE.md) in implementations, bindings, tests, benchmarks, fuzz targets, and generated-code templates. Keep unrelated style migrations separate from functional changes.
+- Follow the [style guide](docs/STYLE_GUIDE.md) in implementations, bindings, tests, benchmarks, fuzz targets, and generated-code templates. Keep unrelated style migrations separate from functional changes.
 - Preserve public APIs, buffer contracts, and measured optimizations during style work.
 - Prefer early returns, clear names, and blank lines between logical blocks. Avoid redundant wrappers and use comments to explain constraints the code cannot show.
 

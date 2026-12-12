@@ -231,7 +231,7 @@ and [raw comparison results](docs/benchmarks/results.csv).
 
 ## Development
 
-Follow the [repository Rust style guide](docs/RUST_STYLE.md) for Rust changes.
+Follow the [repository style guide](docs/STYLE_GUIDE.md) for Rust changes.
 
 Build the Python wheel and source distribution:
 

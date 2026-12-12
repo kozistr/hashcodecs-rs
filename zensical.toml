@@ -23,7 +23,7 @@ nav = [
   { "Benchmark Details" = "https://github.com/kozistr/hashcodecs-rs/blob/main/BENCHMARK.md" },
   { "Architecture" = "ARCHITECTURE.md" },
   { "Memory Safety" = "SAFETY.md" },
-  { "Rust Style" = "RUST_STYLE.md" },
+  { "Style Guide" = "STYLE_GUIDE.md" },
 ]
 
 [project.theme]

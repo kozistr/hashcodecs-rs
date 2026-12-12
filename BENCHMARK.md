@@ -7,7 +7,8 @@ behind the results, read [Architecture](docs/ARCHITECTURE.md).
 
 | Setting | Recorded comparison |
 | --- | --- |
-| Host | Windows 10 x64, Intel Core Ultra 7 265K |
+| CPU | Intel Core Ultra 7 265K |
+| Operating system | Windows 10 x64 and Linux x86-64 (WSL 2) |
 | Execution | One thread, pinned to one logical CPU |
 | Rust | Criterion, 50 samples per case, release optimization |
 | Python timing | Median of 15 samples, calibrated to at least 0.2 seconds per sample |
@@ -26,6 +27,8 @@ sizes, and output models. These measurements describe this host and workload.
 
 The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart values. Focused updates replace the
 affected series and retain the other measurements, so the charts combine results from multiple runs.
+The Linux measurements use logical CPU 2 and cover Python Base64 memoryview and batch charts, plus the Python
+XXH3 batch panels. The other measurements use Windows.
 
 ## Base64 results
 

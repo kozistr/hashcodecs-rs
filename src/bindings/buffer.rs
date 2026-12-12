@@ -45,7 +45,7 @@ pub(super) struct BorrowedBuffer<'py> {
     _python: PhantomData<Python<'py>>,
 }
 
-impl BorrowedBuffer<'_> {
+impl<'py> BorrowedBuffer<'py> {
     fn with_view<T>(&mut self, operation: impl FnOnce(&mut ffi::Py_buffer) -> T) -> T {
         let view = &mut self.view;
 
@@ -84,12 +84,54 @@ impl BorrowedBuffer<'_> {
         unsafe { std::slice::from_raw_parts(data, self.len()) }
     }
 
+    /// # Safety
+    /// Keep the source storage stable and disjoint from the output for the copy.
+    #[inline]
+    unsafe fn copy_to_contiguous(&mut self, py: Python<'_>, output: &mut [u8]) -> PyResult<()> {
+        let result = self.with_view(|view| unsafe {
+            ffi::PyBuffer_ToContiguous(
+                output.as_mut_ptr().cast(),
+                view,
+                output.len() as ffi::Py_ssize_t,
+                b'C' as std::ffi::c_char,
+            )
+        });
+
+        if result != 0 {
+            return Err(PyErr::fetch(py));
+        }
+
+        Ok(())
+    }
+
+    #[cfg(Py_GIL_DISABLED)]
+    fn memoryview_owner(&self) -> PyResult<Option<Bound<'py, PyAny>>> {
+        if self.view.obj.is_null() {
+            return Ok(None);
+        }
+
+        let py = unsafe { Python::assume_attached() };
+        let exporter = unsafe { Bound::ref_from_ptr(py, &self.view.obj) };
+
+        if !PyMemoryView::is_exact_type_of(exporter) {
+            return Ok(None);
+        }
+
+        // The active export keeps the view alive and prevents its release.
+        let owner = exporter.getattr(intern!(py, "obj"))?;
+        Ok((!owner.is_none()).then_some(owner))
+    }
+
     #[cfg(Py_GIL_DISABLED)]
     fn try_snapshot(&self) -> PyResult<Vec<u8>> {
         debug_assert!(!self.view.obj.is_null());
         let py = unsafe { Python::assume_attached() };
         let exporter = unsafe { Bound::ref_from_ptr(py, &self.view.obj) };
-        with_critical_section(exporter, || unsafe { try_copy_bytes(self.bytes()) })
+        let owner = self.memoryview_owner()?;
+        let storage = owner.as_ref().unwrap_or(exporter);
+
+        // A memoryview's lock protects its descriptor. Mutations use the backing object's lock.
+        with_critical_section(storage, || unsafe { try_copy_bytes(self.bytes()) })
     }
 }
 
@@ -154,12 +196,17 @@ pub(super) enum BytesLike<'borrow, 'py> {
         len: usize,
     },
     OwnedByteArray(Bound<'py, PyByteArray>),
-    #[cfg_attr(not(Py_GIL_DISABLED), allow(dead_code))]
+    #[cfg_attr(
+        not(Py_GIL_DISABLED),
+        allow(
+            dead_code,
+            reason = "only free-threaded snapshots keep the export guard"
+        )
+    )]
     GuardedBytes {
         bytes: Vec<u8>,
         buffer: BorrowedBuffer<'py>,
     },
-    #[cfg_attr(Py_GIL_DISABLED, allow(dead_code))]
     Buffer(BorrowedBuffer<'py>),
     Text(&'borrow str),
     OwnedVec(Vec<u8>),
@@ -807,7 +854,13 @@ fn buffer_bytes_like<'py>(
     }
 
     with_critical_section(value, || {
-        let mut buffer = acquire_buffer(value, std::ptr::null_mut(), ffi::PyBUF_FULL_RO)?;
+        // Byte-oriented consumers request a simple buffer. Exporters can reject requests for metadata.
+        let flags = if require_contiguous {
+            ffi::PyBUF_SIMPLE
+        } else {
+            ffi::PyBUF_FULL_RO
+        };
+        let mut buffer = acquire_buffer(value, std::ptr::null_mut(), flags)?;
         let c_contiguous = buffer.metadata & C_CONTIGUOUS != 0;
 
         if require_contiguous && !c_contiguous {
@@ -876,9 +929,16 @@ fn exact_memoryview_bytes_like<'py>(
         return Ok(BytesLike::Buffer(buffer));
     }
 
-    drop(buffer);
-
-    copy_memoryview(memoryview).map(BytesLike::OwnedBytes)
+    #[cfg(not(Py_GIL_DISABLED))]
+    {
+        drop(buffer);
+        copy_memoryview(memoryview).map(BytesLike::OwnedBytes)
+    }
+    #[cfg(Py_GIL_DISABLED)]
+    {
+        let mut buffer = buffer;
+        copy_buffer(memoryview.py(), &mut buffer).map(BytesLike::OwnedBytes)
+    }
 }
 
 fn subslice_offset(
@@ -959,24 +1019,23 @@ fn copy_buffer<'py>(
     py: Python<'py>,
     buffer: &mut BorrowedBuffer<'_>,
 ) -> PyResult<Bound<'py, PyBytes>> {
-    PyBytes::new_with(py, buffer.len(), |bytes| {
-        let result = buffer.with_view(|view| unsafe {
-            ffi::PyBuffer_ToContiguous(
-                bytes.as_mut_ptr().cast(),
-                view,
-                view.len,
-                b'C' as std::ffi::c_char,
-            )
-        });
+    #[cfg(Py_GIL_DISABLED)]
+    let owner = buffer.memoryview_owner()?;
 
-        if result != 0 {
-            return Err(PyErr::fetch(py));
+    PyBytes::new_with(py, buffer.len(), |bytes| {
+        // The export retains the source. Mutable memoryviews use the backing object lock.
+        let mut copy = || unsafe { buffer.copy_to_contiguous(py, bytes) };
+
+        #[cfg(Py_GIL_DISABLED)]
+        if let Some(owner) = &owner {
+            return with_critical_section(owner, copy);
         }
 
-        Ok(())
+        copy()
     })
 }
 
+#[cfg(not(Py_GIL_DISABLED))]
 fn copy_memoryview<'py>(memoryview: &Bound<'py, PyMemoryView>) -> PyResult<Bound<'py, PyBytes>> {
     let py = memoryview.py();
 

@@ -1,7 +1,6 @@
 # Base64
 
-`hashcodecs.base64` is a fast, API-compatible subset of Python's `base64` module. Its single-value operations add
-controls for unpadded input, canonical validation, line wrapping, batching, and caller-owned outputs.
+`hashcodecs.base64` implements a subset of Python's `base64` API and adds batch calls and reusable output buffers.
 
 ```python
 import hashcodecs.base64 as base64
@@ -13,8 +12,8 @@ assert base64.b64decode(encoded, validate=True) == b'hello'
 
 ## Encodings
 
-`b64encode(s, altchars=None, *, padded=True, wrapcol=0)` returns standard Base64 by default. Supply a two-byte
-`altchars` value to replace `+` and `/`; `b'-_'` produces the URL-safe alphabet.
+`b64encode(s, altchars=None, *, padded=True, wrapcol=0)` uses the standard alphabet by default.
+Pass two bytes in `altchars` to replace `+` and `/`. Use `b'-_'` for URL-safe Base64.
 
 ```python
 assert base64.b64encode(b'\xfb\xff') == b'+/8='
@@ -22,43 +21,38 @@ assert base64.b64encode(b'\xfb\xff', b'-_') == b'-_8='
 assert base64.urlsafe_b64encode(b'\xfb\xff', padded=False) == b'-_8'
 ```
 
-Set `padded=False` when an external protocol requires padding-free output. `wrapcol` inserts newlines after the
-requested column width; its default of `0` leaves output unwrapped.
+Set `padded=False` to omit trailing `=` characters. Use `wrapcol` to wrap lines. The encoder rounds positive
+widths down to a multiple of four, with a minimum of four. The default width of `0` produces a single line.
 
-The `standard_b64encode` and `urlsafe_b64encode` helpers select the respective alphabets. Their `*_into` and
-`*_batch` counterparts follow the same convention.
+Use `standard_b64encode` or `urlsafe_b64encode` to select the alphabet by name. The same prefixes apply to
+`*_into` and `*_batch` functions.
 
 ## Decoding and Validation
 
 `b64decode(s, altchars=None, validate=..., *, padded=True, ignorechars=..., canonical=False)` decodes an ASCII
 string or bytes-like value.
 
-- `validate=True` rejects characters outside the chosen alphabet instead of discarding them.
-- If you supply `ignorechars` without `validate`, hashcodecs uses strict mode. Pass `validate=False` to keep lenient
-  mode; hashcodecs then limits discarded bytes to `ignorechars`.
-- `padded=False` accepts an unpadded final Base64 quantum.
-- `ignorechars` specifies which non-alphabet bytes lenient decoding may ignore. Its default preserves the standard
-  library's lenient behavior.
-- `canonical=True` rejects encodings with non-zero unused tail bits, so each payload has exactly one accepted
-  representation.
+- Set `validate=True` for strict decoding, which rejects bytes outside the alphabet.
+- Set `ignorechars` to list the bytes the decoder may skip. Supplying it selects strict mode unless you pass
+  `validate=False`. Omit both options for Python's default lenient behavior.
+- Set `padded=False` to accept a final group without padding.
+- Set `canonical=True` to reject nonzero unused bits in the final group.
 
 ```python
 assert base64.b64decode(b'Y W\nJj') == b'abc'
 assert base64.b64decode(b'YWJj', validate=True) == b'abc'
 assert base64.b64decode(b'-_8', b'-_', padded=False, validate=True) == b'\xfb\xff'
 
-# Canonical validation is useful when encoded values are compared or signed.
 assert base64.b64decode(b'AA', padded=False, canonical=True) == b'\x00'
 ```
 
-Malformed input raises `binascii.Error`; invalid types and option values raise the corresponding Python type or
-value errors. The URL-safe decoder's default padding behavior follows the running CPython version, matching its
-standard-library API.
+Catch `binascii.Error` for malformed Base64. Pass `padded` to `urlsafe_b64decode` if your protocol specifies a
+padding rule. Its default follows the running CPython version.
 
 ## Reusable Outputs
 
-`b64encode_into` and `b64decode_into` write to a caller-supplied `bytearray` and return the number of bytes
-written. Bytes after the returned length are left unchanged.
+Pass a `bytearray` to `b64encode_into` or `b64decode_into`. On success, each function returns the length of the
+prefix it wrote and preserves any trailing bytes.
 
 ```python
 payload = b'hello'
@@ -71,15 +65,13 @@ written = base64.b64decode_into(encoded, decoded, validate=True)
 assert decoded[:written] == payload
 ```
 
-The destination must be large enough. For padded encoding, allocate `4 * ((len(data) + 2) // 3)` bytes. Decoding
-can never produce more bytes than the encoded input length, so allocating that length is a simple conservative
-choice.
+Allocate `4 * ((len(data) + 2) // 3)` bytes for padded encoding. For decoding, a buffer the size of the encoded
+input has room for the result.
 
 ## Batches
 
-`b64encode_batch(items, altchars=None)` and `b64decode_batch(items, altchars=None, validate=False)` process a
-list in one call and return a list of byte strings. `*_batch_into` writes each result to a matching list of distinct
-`bytearray` destinations and returns a list of written lengths.
+Pass a list to `b64encode_batch` or `b64decode_batch` to get a list of byte strings. For `*_batch_into`, pass one
+distinct `bytearray` per input. Use the returned lengths to read the results.
 
 ```python
 values = [b'one', b'two']
@@ -88,7 +80,9 @@ lengths = base64.b64encode_batch_into(values, outputs)
 assert [output[:length] for output, length in zip(outputs, lengths)] == [b'b25l', b'dHdv']
 ```
 
-Batch destinations are checked for count, type, distinctness, and capacity before their own item is written. A
-batch therefore stops at the first invalid item; items completed earlier remain written.
+The batch checks the destination list before processing inputs and checks each buffer's capacity before writing.
+If an input overlaps a destination, the batch copies that input before the first write. It checks earlier items
+before converting a later input that calls Python. On the first error, the batch raises an exception and keeps
+completed writes.
 
 See the [Base64 API Reference](api/base64.md) for the complete runtime signatures and docstrings.

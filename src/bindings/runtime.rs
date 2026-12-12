@@ -130,7 +130,10 @@ mod tests {
                 let mut error_value = ptr::null_mut();
                 let mut traceback = ptr::null_mut();
                 // PyErr::fetch resumes PanicException; inspect and clear the C error instead.
-                #[allow(deprecated)]
+                #[allow(
+                    deprecated,
+                    reason = "PyErr_Fetch is available on CPython 3.10 and inspects without resuming a panic"
+                )]
                 unsafe {
                     ffi::PyErr_Fetch(
                         &raw mut error_type,

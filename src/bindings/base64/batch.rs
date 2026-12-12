@@ -14,14 +14,15 @@ use pyo3::types::{PyAny, PyByteArray, PyBytes, PyInt, PyList, PyMemoryView, PySt
 use super::encode::encode_small_padded;
 use super::encode::{PreparedEncoder, encode_into, encode_with_prepared};
 use super::policy::{DecodePolicy, PreparedDecoder};
+use super::staging::output_too_small;
 use crate::bindings::buffer::{
     BufferRange, BytesLike, ascii_or_bytes, ascii_or_bytes_owned, contiguous_bytes_like,
-    contiguous_bytes_like_owned,
+    contiguous_bytes_like_owned, with_bytearray,
 };
 use crate::bindings::compatibility::parse_altchars;
 #[cfg(not(Py_GIL_DISABLED))]
 use crate::bindings::objects::list_items_and_all;
-use crate::bindings::objects::{batch_results, list_from_fn, list_items};
+use crate::bindings::objects::{batch_results, bytearray_size, list_from_fn, list_items};
 
 const BATCH_TOO_LARGE: &str = "Base64 batch is too large";
 const LINEAR_OUTPUT_IDENTITIES_MAX: usize = 32;
@@ -143,12 +144,68 @@ fn batch_outputs<'py>(
 }
 
 #[derive(Clone, Copy)]
-enum BatchInputKind {
-    Contiguous,
-    AsciiOrBytes,
+enum BatchCodec<'codec> {
+    Encode(&'codec PreparedEncoder),
+    Decode(&'codec PreparedDecoder),
 }
 
-type PreparedBatchInput<'py> = Result<BytesLike<'py, 'py>, PyErr>;
+impl BatchCodec<'_> {
+    #[inline]
+    fn parse<'a, 'py>(self, input: &'a Bound<'py, PyAny>) -> PyResult<BytesLike<'a, 'py>> {
+        match self {
+            Self::Encode(_) => contiguous_bytes_like(input, "s"),
+            Self::Decode(_) => ascii_or_bytes(input.py(), input, "s"),
+        }
+    }
+
+    fn parse_owned<'py>(self, input: &Bound<'py, PyAny>) -> PyResult<BytesLike<'py, 'py>> {
+        match self {
+            Self::Encode(_) => contiguous_bytes_like_owned(input, "s"),
+            Self::Decode(_) => ascii_or_bytes_owned(input, "s"),
+        }
+    }
+
+    fn check_output(
+        self,
+        input: &BytesLike<'_, '_>,
+        output: &Bound<'_, PyByteArray>,
+    ) -> Result<Option<u8>, PreflightError> {
+        let (required, warned) = match self {
+            Self::Encode(encoder) => (encoder.output_len(input.len()), None),
+            Self::Decode(decoder) => {
+                let (required, warning) = decoder
+                    .batch_decoded_len(output.py(), input)
+                    .map_err(PreflightError::Replay)?;
+                decoder
+                    .warn(output.py(), warning)
+                    .map_err(PreflightError::BeforeWrite)?;
+                (required, warning)
+            }
+        };
+        let provided = with_bytearray(output, || unsafe { bytearray_size(output.as_ptr()) });
+
+        if required > provided {
+            return Err(PreflightError::BeforeWrite(output_too_small(
+                required, provided,
+            )));
+        }
+
+        Ok(warned)
+    }
+
+    #[inline]
+    fn write(
+        self,
+        input: &BytesLike<'_, '_>,
+        output: &Bound<'_, PyByteArray>,
+        warned: Option<u8>,
+    ) -> PyResult<usize> {
+        match self {
+            Self::Encode(encoder) => encode_into(input, output, encoder),
+            Self::Decode(decoder) => decoder.decode_into(input, output, warned),
+        }
+    }
+}
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum SnapshotPolicy {
@@ -156,14 +213,29 @@ enum SnapshotPolicy {
     ReleaseBeforeWrite,
 }
 
-type PreparedBatchItem<'py> = (usize, PreparedBatchInput<'py>, SnapshotPolicy);
+struct PreparedBatchItem<'py> {
+    index: usize,
+    input: PyResult<BytesLike<'py, 'py>>,
+    policy: SnapshotPolicy,
+}
+
+enum PreflightError {
+    Replay(PyErr),
+    BeforeWrite(PyErr),
+}
+
+struct PreparedBatch<'py> {
+    items: Vec<PreparedBatchItem<'py>>,
+    warned: Vec<(usize, u8)>,
+    preflight_error: Option<(usize, PreflightError)>,
+}
 
 fn stage_snapshots<'py>(
     prepared: &mut [PreparedBatchItem<'py>],
     mut snapshot: impl FnMut(&BytesLike<'py, 'py>, SnapshotPolicy) -> PyResult<Option<Vec<u8>>>,
 ) -> PyResult<()> {
-    let mut candidates = prepared.iter().map(|(_, input, policy)| match input {
-        Ok(input) => snapshot(input, *policy),
+    let mut candidates = prepared.iter().map(|item| match &item.input {
+        Ok(input) => snapshot(input, item.policy),
         Err(_) => Ok(None),
     });
     let Some((start, first)) = candidates
@@ -181,8 +253,8 @@ fn stage_snapshots<'py>(
         snapshots.push(candidate?);
     }
 
-    for ((_, input, _), snapshot) in prepared[start..].iter_mut().zip(snapshots) {
-        if let (Ok(input), Some(snapshot)) = (input, snapshot) {
+    for (item, snapshot) in prepared[start..].iter_mut().zip(snapshots) {
+        if let (Ok(input), Some(snapshot)) = (&mut item.input, snapshot) {
             *input = BytesLike::OwnedVec(snapshot);
         }
     }
@@ -200,14 +272,14 @@ fn stage_snapshots<'py>(
 fn prepare_batch_inputs<'py>(
     items: &[Bound<'py, PyAny>],
     outputs: &BatchOutputs<'py>,
-    kind: BatchInputKind,
-) -> PyResult<Vec<PreparedBatchItem<'py>>> {
+    codec: BatchCodec<'_>,
+) -> PyResult<PreparedBatch<'py>> {
     let snapshot_policy = |item: &Bound<'py, PyAny>| {
         if PyBytes::is_exact_type_of(item) {
             return None;
         }
 
-        if matches!(kind, BatchInputKind::AsciiOrBytes) && item.is_instance_of::<PyString>() {
+        if matches!(codec, BatchCodec::Decode(_)) && item.is_instance_of::<PyString>() {
             return (!PyString::is_exact_type_of(item))
                 .then_some(SnapshotPolicy::ReleaseBeforeWrite);
         }
@@ -226,43 +298,85 @@ fn prepare_batch_inputs<'py>(
     };
 
     if !items.iter().any(|item| snapshot_policy(item).is_some()) {
-        return Ok(Vec::new());
+        return Ok(PreparedBatch {
+            items: Vec::new(),
+            warned: Vec::new(),
+            preflight_error: None,
+        });
     }
 
     // Acquiring a buffer or encoding a string subclass can run arbitrary
     // Python. Keep every acquired value alive until every exporter has run,
     // then stabilize those uncommon inputs before any destination write.
-    let mut prepared = if items.iter().all(PyMemoryView::is_exact_type_of) {
-        batch_results(items.len(), BATCH_TOO_LARGE)?
-    } else {
-        Vec::new()
-    };
+    let mut prepared: Vec<PreparedBatchItem<'py>> =
+        if items.iter().all(PyMemoryView::is_exact_type_of) {
+            batch_results(items.len(), BATCH_TOO_LARGE)?
+        } else {
+            Vec::new()
+        };
 
-    for (index, item) in items.iter().enumerate() {
+    let mut preflight_error = None;
+    let mut warned = Vec::new();
+    let mut checked_items = 0;
+    let mut checked_prepared = 0;
+
+    'prepare: for (index, item) in items.iter().enumerate() {
         let Some(policy) = snapshot_policy(item) else {
             continue;
         };
 
-        let input = match kind {
-            BatchInputKind::Contiguous => contiguous_bytes_like_owned(item, "s"),
-            BatchInputKind::AsciiOrBytes => ascii_or_bytes_owned(item, "s"),
-        };
+        if policy == SnapshotPolicy::ReleaseBeforeWrite {
+            // Earlier items must pass validation before a later exporter can run.
+            // Defer writes until the exports have been stabilized across destinations.
+            let mut pending = prepared[checked_prepared..].iter().peekable();
 
-        match input {
-            Ok(input) => {
-                prepared
-                    .try_reserve(1)
-                    .map_err(|_| PyMemoryError::new_err("Base64 batch is too large"))?;
-                prepared.push((index, Ok(input), policy));
-            }
-            Err(error) => {
-                prepared
-                    .try_reserve(1)
-                    .map_err(|_| PyMemoryError::new_err("Base64 batch is too large"))?;
-                prepared.push((index, Err(error), policy));
+            for (index, item) in (checked_items..index).zip(&items[checked_items..index]) {
+                let output = outputs.get(index);
+                let result = match pending.next_if(|item| item.index == index) {
+                    Some(item) => codec.check_output(
+                        item.input
+                            .as_ref()
+                            .expect("prepared inputs precede the first error"),
+                        output,
+                    ),
+                    None => codec
+                        .parse(item)
+                        .map_err(PreflightError::BeforeWrite)
+                        .and_then(|input| codec.check_output(&input, output)),
+                };
 
-                break;
+                match result {
+                    Ok(Some(byte)) => {
+                        warned
+                            .try_reserve(1)
+                            .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+                        warned.push((index, byte));
+                    }
+                    Ok(None) => (),
+                    Err(error) => {
+                        preflight_error = Some((index, error));
+                        break 'prepare;
+                    }
+                }
             }
+
+            checked_items = index;
+            checked_prepared = prepared.len();
+        }
+
+        let input = codec.parse_owned(item);
+        let failed = input.is_err();
+        prepared
+            .try_reserve(1)
+            .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+        prepared.push(PreparedBatchItem {
+            index,
+            input,
+            policy,
+        });
+
+        if failed {
+            break;
         }
     }
 
@@ -277,7 +391,60 @@ fn prepare_batch_inputs<'py>(
     // Capture destination ranges after every reentrant release, then stage all
     // alias snapshots before dropping any remaining buffer export.
     stage_snapshots(&mut prepared, |input, _| outputs.snapshot_alias(input))?;
-    Ok(prepared)
+    Ok(PreparedBatch {
+        items: prepared,
+        warned,
+        preflight_error,
+    })
+}
+
+#[inline]
+fn write_batch<'py>(
+    py: Python<'py>,
+    items: &[Bound<'py, PyAny>],
+    outputs: &BatchOutputs<'py>,
+    codec: BatchCodec<'_>,
+) -> PyResult<Bound<'py, PyList>> {
+    let PreparedBatch {
+        items: prepared,
+        warned,
+        mut preflight_error,
+    } = prepare_batch_inputs(items, outputs, codec)?;
+    let mut prepared = prepared.into_iter().peekable();
+    let mut write = |index, warned| {
+        let output = outputs.get(index);
+        let written = match prepared.next_if(|item| item.index == index) {
+            Some(item) => codec.write(&item.input?, output, warned),
+            None => codec.write(&codec.parse(&items[index])?, output, warned),
+        }?;
+        Ok(PyInt::new(py, written))
+    };
+
+    if warned.is_empty() && preflight_error.is_none() {
+        return list_from_fn(py, items.len(), |index| write(index, None));
+    }
+
+    let mut warned = warned.into_iter().peekable();
+
+    list_from_fn(py, items.len(), |index| {
+        let warned = warned
+            .next_if(|(item, _)| *item == index)
+            .map(|(_, byte)| byte);
+        let failure = preflight_error.take_if(|(item, _)| *item == index);
+        let error = match failure {
+            Some((_, PreflightError::BeforeWrite(error))) => return Err(error),
+            Some((_, PreflightError::Replay(error))) => Some(error),
+            None => None,
+        };
+        let written = write(index, warned)?;
+
+        if let Some(error) = error {
+            // An earlier release hook can repair input or grow a destination after validation.
+            return Err(error);
+        }
+
+        Ok(written)
+    })
 }
 
 #[cfg(not(Py_GIL_DISABLED))]
@@ -367,26 +534,20 @@ pub(super) fn b64encode_batch_into_parsed<'py>(
         return Ok(PyList::empty(py));
     }
 
-    let mut prepared = prepare_batch_inputs(&items, &outputs, BatchInputKind::Contiguous)?
-        .into_iter()
-        .peekable();
     let encoder = PreparedEncoder::new(altchars, true, None);
-    list_from_fn(py, items.len(), |index| {
-        let output = outputs.get(index);
 
-        match prepared
-            .peek()
-            .is_some_and(|(prepared_index, _, _)| *prepared_index == index)
-            .then(|| prepared.next().expect("matching prepared input exists").1)
-        {
-            Some(Ok(input)) => Ok(PyInt::new(py, encode_into(&input, output, &encoder)?)),
-            Some(Err(error)) => Err(error),
-            None => {
-                let input = contiguous_bytes_like(&items[index], "s")?;
-                Ok(PyInt::new(py, encode_into(&input, output, &encoder)?))
-            }
-        }
-    })
+    if items.iter().all(PyBytes::is_exact_type_of) {
+        return list_from_fn(py, items.len(), |index| {
+            // SAFETY: The retained inputs were checked before allocating the result list.
+            let input = BytesLike::Bytes(unsafe { items[index].cast_unchecked::<PyBytes>() });
+            Ok(PyInt::new(
+                py,
+                encode_into(&input, outputs.get(index), &encoder)?,
+            ))
+        });
+    }
+
+    write_batch(py, &items, &outputs, BatchCodec::Encode(&encoder))
 }
 
 /// Decode each ASCII string or bytes-like item and return the results in input order.
@@ -469,32 +630,24 @@ pub(super) fn b64decode_batch_into_parsed<'py>(
 ) -> PyResult<Bound<'py, PyList>> {
     let items = list_items(items)?;
     let outputs = batch_outputs(items.len(), outputs)?;
-    let mut prepared = prepare_batch_inputs(&items, &outputs, BatchInputKind::AsciiOrBytes)?
-        .into_iter()
-        .peekable();
-
     let decoder = PreparedDecoder::try_new_for_batch(
         py,
         DecodePolicy::new(altchars, Some(validate), true, None, false),
         items.len(),
     )?;
 
-    list_from_fn(py, items.len(), |index| {
-        let output = outputs.get(index);
+    if items.iter().all(PyBytes::is_exact_type_of) {
+        return list_from_fn(py, items.len(), |index| {
+            // SAFETY: The retained inputs were checked before allocating the result list.
+            let input = BytesLike::Bytes(unsafe { items[index].cast_unchecked::<PyBytes>() });
+            Ok(PyInt::new(
+                py,
+                decoder.decode_into(&input, outputs.get(index), None)?,
+            ))
+        });
+    }
 
-        match prepared
-            .peek()
-            .is_some_and(|(prepared_index, _, _)| *prepared_index == index)
-            .then(|| prepared.next().expect("matching prepared input exists").1)
-        {
-            Some(Ok(input)) => Ok(PyInt::new(py, decoder.decode_into(py, &input, output)?)),
-            Some(Err(error)) => Err(error),
-            None => {
-                let input = ascii_or_bytes(py, &items[index], "s")?;
-                Ok(PyInt::new(py, decoder.decode_into(py, &input, output)?))
-            }
-        }
-    })
+    write_batch(py, &items, &outputs, BatchCodec::Decode(&decoder))
 }
 
 #[cfg(test)]

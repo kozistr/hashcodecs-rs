@@ -8,6 +8,7 @@ from pathlib import Path
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
+
     # A fresh directory prevents older versions or interpreter builds in dist/
     # from being selected instead of the wheel just built from this checkout.
     with tempfile.TemporaryDirectory(prefix='hashcodecs-wheel-') as temporary:
@@ -16,6 +17,7 @@ def main() -> None:
             cwd=root,
             check=True,
         )
+
         wheels = list(Path(temporary).glob('*.whl'))
         if len(wheels) != 1:
             raise RuntimeError(f'expected one current-source wheel, found {len(wheels)}')

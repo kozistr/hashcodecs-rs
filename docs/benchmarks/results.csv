@@ -407,30 +407,30 @@ Python XXH3 throughput,XXH3-128 one-shot,1 KiB,xxhash,9.11
 Python XXH3 throughput,XXH3-128 one-shot,4 KiB,xxhash,23.44
 Python XXH3 throughput,XXH3-128 one-shot,1 MiB,xxhash,48.26
 Python XXH3 throughput,XXH3-128 one-shot,8 MiB,xxhash,38.45
-Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs list,2.50
-Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs list,27.30
-Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs list,57.31
-Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs list,35.11
-Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs packed,3.29
-Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs packed,32.92
-Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs packed,63.40
-Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs packed,35.20
-Python XXH3 throughput,XXH3-64 batch (32 items),64 B,xxhash,1.60
-Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,xxhash,13.78
-Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,xxhash,29.97
-Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,xxhash,17.74
-Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs list,1.99
-Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs list,24.33
-Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs list,53.59
-Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs list,35.20
-Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs packed,2.83
-Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs packed,31.06
-Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs packed,61.71
-Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs packed,35.32
-Python XXH3 throughput,XXH3-128 batch (32 items),64 B,xxhash,0.90
-Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,xxhash,9.52
-Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,xxhash,23.75
-Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,xxhash,17.53
+Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs list,2.29
+Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs list,26.58
+Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs list,55.61
+Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs list,25.40
+Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs packed,2.94
+Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs packed,32.29
+Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs packed,61.77
+Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs packed,26.37
+Python XXH3 throughput,XXH3-64 batch (32 items),64 B,xxhash,2.07
+Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,xxhash,18.48
+Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,xxhash,33.48
+Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,xxhash,11.40
+Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs list,1.85
+Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs list,24.03
+Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs list,52.78
+Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs list,23.93
+Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs packed,2.65
+Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs packed,30.39
+Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs packed,58.82
+Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs packed,24.56
+Python XXH3 throughput,XXH3-128 batch (32 items),64 B,xxhash,1.11
+Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,xxhash,11.38
+Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,xxhash,25.63
+Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,xxhash,10.34
 Reusable Python Base64 buffers,Standard encode,1 KiB,hashcodecs,11.34
 Reusable Python Base64 buffers,Standard encode,4 KiB,hashcodecs,24.17
 Reusable Python Base64 buffers,Standard encode,1 MiB,hashcodecs,39.51
@@ -447,212 +447,212 @@ Reusable Python Base64 buffers,URL-safe decode,1 KiB,hashcodecs,8.49
 Reusable Python Base64 buffers,URL-safe decode,4 KiB,hashcodecs,15.49
 Reusable Python Base64 buffers,URL-safe decode,1 MiB,hashcodecs,22.18
 Reusable Python Base64 buffers,URL-safe decode,8 MiB,hashcodecs,12.84
-Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,full view,6.54
-Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,full view,16.52
-Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,full view,21.16
-Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,full view,11.17
-Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,nonzero offset,6.52
-Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,nonzero offset,16.48
-Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,nonzero offset,22.25
-Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,nonzero offset,11.19
-Python Base64 memoryview inputs,"Encode, reusable bytearray",1 KiB,full view,9.36
-Python Base64 memoryview inputs,"Encode, reusable bytearray",4 KiB,full view,21.70
-Python Base64 memoryview inputs,"Encode, reusable bytearray",1 MiB,full view,39.63
-Python Base64 memoryview inputs,"Encode, reusable bytearray",8 MiB,full view,31.09
-Python Base64 memoryview inputs,"Encode, reusable bytearray",1 KiB,nonzero offset,9.29
-Python Base64 memoryview inputs,"Encode, reusable bytearray",4 KiB,nonzero offset,21.51
-Python Base64 memoryview inputs,"Encode, reusable bytearray",1 MiB,nonzero offset,39.41
-Python Base64 memoryview inputs,"Encode, reusable bytearray",8 MiB,nonzero offset,31.27
-Python Base64 memoryview inputs,"Decode, returned bytes",1 KiB,full view,7.51
-Python Base64 memoryview inputs,"Decode, returned bytes",4 KiB,full view,16.58
-Python Base64 memoryview inputs,"Decode, returned bytes",1 MiB,full view,28.33
-Python Base64 memoryview inputs,"Decode, returned bytes",8 MiB,full view,18.62
-Python Base64 memoryview inputs,"Decode, returned bytes",1 KiB,nonzero offset,7.41
-Python Base64 memoryview inputs,"Decode, returned bytes",4 KiB,nonzero offset,16.86
-Python Base64 memoryview inputs,"Decode, returned bytes",1 MiB,nonzero offset,28.96
-Python Base64 memoryview inputs,"Decode, returned bytes",8 MiB,nonzero offset,18.24
-Python Base64 memoryview inputs,"Decode, reusable bytearray",1 KiB,full view,7.35
-Python Base64 memoryview inputs,"Decode, reusable bytearray",4 KiB,full view,16.72
-Python Base64 memoryview inputs,"Decode, reusable bytearray",1 MiB,full view,29.14
-Python Base64 memoryview inputs,"Decode, reusable bytearray",8 MiB,full view,18.81
-Python Base64 memoryview inputs,"Decode, reusable bytearray",1 KiB,nonzero offset,7.33
-Python Base64 memoryview inputs,"Decode, reusable bytearray",4 KiB,nonzero offset,16.54
-Python Base64 memoryview inputs,"Decode, reusable bytearray",1 MiB,nonzero offset,29.07
-Python Base64 memoryview inputs,"Decode, reusable bytearray",8 MiB,nonzero offset,18.59
+Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,full view,7.11
+Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,full view,16.00
+Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,full view,20.79
+Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,full view,11.51
+Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,nonzero offset,6.92
+Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,nonzero offset,15.80
+Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,nonzero offset,20.20
+Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,nonzero offset,11.15
+Python Base64 memoryview inputs,"Encode, reusable bytearray",1 KiB,full view,9.32
+Python Base64 memoryview inputs,"Encode, reusable bytearray",4 KiB,full view,21.48
+Python Base64 memoryview inputs,"Encode, reusable bytearray",1 MiB,full view,37.75
+Python Base64 memoryview inputs,"Encode, reusable bytearray",8 MiB,full view,26.42
+Python Base64 memoryview inputs,"Encode, reusable bytearray",1 KiB,nonzero offset,9.41
+Python Base64 memoryview inputs,"Encode, reusable bytearray",4 KiB,nonzero offset,21.42
+Python Base64 memoryview inputs,"Encode, reusable bytearray",1 MiB,nonzero offset,37.76
+Python Base64 memoryview inputs,"Encode, reusable bytearray",8 MiB,nonzero offset,26.42
+Python Base64 memoryview inputs,"Decode, returned bytes",1 KiB,full view,7.67
+Python Base64 memoryview inputs,"Decode, returned bytes",4 KiB,full view,16.47
+Python Base64 memoryview inputs,"Decode, returned bytes",1 MiB,full view,27.58
+Python Base64 memoryview inputs,"Decode, returned bytes",8 MiB,full view,16.24
+Python Base64 memoryview inputs,"Decode, returned bytes",1 KiB,nonzero offset,7.44
+Python Base64 memoryview inputs,"Decode, returned bytes",4 KiB,nonzero offset,17.05
+Python Base64 memoryview inputs,"Decode, returned bytes",1 MiB,nonzero offset,27.59
+Python Base64 memoryview inputs,"Decode, returned bytes",8 MiB,nonzero offset,16.83
+Python Base64 memoryview inputs,"Decode, reusable bytearray",1 KiB,full view,7.85
+Python Base64 memoryview inputs,"Decode, reusable bytearray",4 KiB,full view,16.86
+Python Base64 memoryview inputs,"Decode, reusable bytearray",1 MiB,full view,28.13
+Python Base64 memoryview inputs,"Decode, reusable bytearray",8 MiB,full view,16.42
+Python Base64 memoryview inputs,"Decode, reusable bytearray",1 KiB,nonzero offset,7.75
+Python Base64 memoryview inputs,"Decode, reusable bytearray",4 KiB,nonzero offset,16.87
+Python Base64 memoryview inputs,"Decode, reusable bytearray",1 MiB,nonzero offset,28.20
+Python Base64 memoryview inputs,"Decode, reusable bytearray",8 MiB,nonzero offset,15.29
 Python Base64 batch throughput,16 B encode,8,hashcodecs,0.35
-Python Base64 batch throughput,16 B encode,64,hashcodecs,0.41
-Python Base64 batch throughput,16 B encode,"1,024",hashcodecs,0.40
-Python Base64 batch throughput,16 B encode,8,hashcodecs loop,0.42
-Python Base64 batch throughput,16 B encode,64,hashcodecs loop,0.46
-Python Base64 batch throughput,16 B encode,"1,024",hashcodecs loop,0.47
-Python Base64 batch throughput,16 B encode,8,pybase64,0.19
-Python Base64 batch throughput,16 B encode,64,pybase64,0.19
-Python Base64 batch throughput,16 B encode,"1,024",pybase64,0.20
-Python Base64 batch throughput,16 B encode,8,CPython,0.20
-Python Base64 batch throughput,16 B encode,64,CPython,0.20
-Python Base64 batch throughput,16 B encode,"1,024",CPython,0.22
-Python Base64 batch throughput,16 B decode,8,hashcodecs,0.31
-Python Base64 batch throughput,16 B decode,64,hashcodecs,0.39
-Python Base64 batch throughput,16 B decode,"1,024",hashcodecs,0.38
-Python Base64 batch throughput,16 B decode,8,hashcodecs loop,0.28
-Python Base64 batch throughput,16 B decode,64,hashcodecs loop,0.30
+Python Base64 batch throughput,16 B encode,64,hashcodecs,0.43
+Python Base64 batch throughput,16 B encode,"1,024",hashcodecs,0.43
+Python Base64 batch throughput,16 B encode,8,hashcodecs loop,0.45
+Python Base64 batch throughput,16 B encode,64,hashcodecs loop,0.47
+Python Base64 batch throughput,16 B encode,"1,024",hashcodecs loop,0.50
+Python Base64 batch throughput,16 B encode,8,pybase64,0.22
+Python Base64 batch throughput,16 B encode,64,pybase64,0.24
+Python Base64 batch throughput,16 B encode,"1,024",pybase64,0.24
+Python Base64 batch throughput,16 B encode,8,CPython,0.21
+Python Base64 batch throughput,16 B encode,64,CPython,0.22
+Python Base64 batch throughput,16 B encode,"1,024",CPython,0.23
+Python Base64 batch throughput,16 B decode,8,hashcodecs,0.32
+Python Base64 batch throughput,16 B decode,64,hashcodecs,0.40
+Python Base64 batch throughput,16 B decode,"1,024",hashcodecs,0.39
+Python Base64 batch throughput,16 B decode,8,hashcodecs loop,0.29
+Python Base64 batch throughput,16 B decode,64,hashcodecs loop,0.32
 Python Base64 batch throughput,16 B decode,"1,024",hashcodecs loop,0.31
 Python Base64 batch throughput,16 B decode,8,pybase64,0.10
-Python Base64 batch throughput,16 B decode,64,pybase64,0.10
+Python Base64 batch throughput,16 B decode,64,pybase64,0.11
 Python Base64 batch throughput,16 B decode,"1,024",pybase64,0.11
 Python Base64 batch throughput,16 B decode,8,CPython,0.11
-Python Base64 batch throughput,16 B decode,64,CPython,0.11
-Python Base64 batch throughput,16 B decode,"1,024",CPython,0.11
-Python Base64 batch throughput,256 B encode,8,hashcodecs,4.95
-Python Base64 batch throughput,256 B encode,64,hashcodecs,5.46
-Python Base64 batch throughput,256 B encode,"1,024",hashcodecs,5.20
-Python Base64 batch throughput,256 B encode,8,hashcodecs loop,5.75
-Python Base64 batch throughput,256 B encode,64,hashcodecs loop,5.98
-Python Base64 batch throughput,256 B encode,"1,024",hashcodecs loop,6.00
-Python Base64 batch throughput,256 B encode,8,pybase64,2.64
-Python Base64 batch throughput,256 B encode,64,pybase64,2.73
-Python Base64 batch throughput,256 B encode,"1,024",pybase64,2.61
-Python Base64 batch throughput,256 B encode,8,CPython,1.70
-Python Base64 batch throughput,256 B encode,64,CPython,1.74
-Python Base64 batch throughput,256 B encode,"1,024",CPython,1.77
-Python Base64 batch throughput,256 B decode,8,hashcodecs,4.37
-Python Base64 batch throughput,256 B decode,64,hashcodecs,5.11
-Python Base64 batch throughput,256 B decode,"1,024",hashcodecs,5.12
-Python Base64 batch throughput,256 B decode,8,hashcodecs loop,3.89
-Python Base64 batch throughput,256 B decode,64,hashcodecs loop,4.06
-Python Base64 batch throughput,256 B decode,"1,024",hashcodecs loop,4.10
-Python Base64 batch throughput,256 B decode,8,pybase64,1.38
-Python Base64 batch throughput,256 B decode,64,pybase64,1.44
-Python Base64 batch throughput,256 B decode,"1,024",pybase64,1.47
-Python Base64 batch throughput,256 B decode,8,CPython,1.13
-Python Base64 batch throughput,256 B decode,64,CPython,1.15
+Python Base64 batch throughput,16 B decode,64,CPython,0.12
+Python Base64 batch throughput,16 B decode,"1,024",CPython,0.12
+Python Base64 batch throughput,256 B encode,8,hashcodecs,5.15
+Python Base64 batch throughput,256 B encode,64,hashcodecs,5.53
+Python Base64 batch throughput,256 B encode,"1,024",hashcodecs,5.25
+Python Base64 batch throughput,256 B encode,8,hashcodecs loop,5.24
+Python Base64 batch throughput,256 B encode,64,hashcodecs loop,5.24
+Python Base64 batch throughput,256 B encode,"1,024",hashcodecs loop,5.11
+Python Base64 batch throughput,256 B encode,8,pybase64,3.41
+Python Base64 batch throughput,256 B encode,64,pybase64,3.45
+Python Base64 batch throughput,256 B encode,"1,024",pybase64,3.33
+Python Base64 batch throughput,256 B encode,8,CPython,1.87
+Python Base64 batch throughput,256 B encode,64,CPython,1.87
+Python Base64 batch throughput,256 B encode,"1,024",CPython,1.84
+Python Base64 batch throughput,256 B decode,8,hashcodecs,4.52
+Python Base64 batch throughput,256 B decode,64,hashcodecs,5.17
+Python Base64 batch throughput,256 B decode,"1,024",hashcodecs,5.06
+Python Base64 batch throughput,256 B decode,8,hashcodecs loop,4.05
+Python Base64 batch throughput,256 B decode,64,hashcodecs loop,4.14
+Python Base64 batch throughput,256 B decode,"1,024",hashcodecs loop,4.04
+Python Base64 batch throughput,256 B decode,8,pybase64,1.68
+Python Base64 batch throughput,256 B decode,64,pybase64,1.69
+Python Base64 batch throughput,256 B decode,"1,024",pybase64,1.65
+Python Base64 batch throughput,256 B decode,8,CPython,1.18
+Python Base64 batch throughput,256 B decode,64,CPython,1.19
 Python Base64 batch throughput,256 B decode,"1,024",CPython,1.15
-Python Base64 batch throughput,4 KiB encode,8,hashcodecs,27.12
-Python Base64 batch throughput,4 KiB encode,64,hashcodecs,27.53
-Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs,16.70
-Python Base64 batch throughput,4 KiB encode,8,hashcodecs loop,28.47
-Python Base64 batch throughput,4 KiB encode,64,hashcodecs loop,27.79
-Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs loop,17.32
-Python Base64 batch throughput,4 KiB encode,8,pybase64,15.13
-Python Base64 batch throughput,4 KiB encode,64,pybase64,13.09
-Python Base64 batch throughput,4 KiB encode,"1,024",pybase64,11.08
-Python Base64 batch throughput,4 KiB encode,8,CPython,3.63
-Python Base64 batch throughput,4 KiB encode,64,CPython,3.62
-Python Base64 batch throughput,4 KiB encode,"1,024",CPython,3.55
-Python Base64 batch throughput,4 KiB decode,8,hashcodecs,20.79
-Python Base64 batch throughput,4 KiB decode,64,hashcodecs,21.16
-Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs,16.17
-Python Base64 batch throughput,4 KiB decode,8,hashcodecs loop,20.44
-Python Base64 batch throughput,4 KiB decode,64,hashcodecs loop,19.87
-Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs loop,15.52
-Python Base64 batch throughput,4 KiB decode,8,pybase64,10.73
-Python Base64 batch throughput,4 KiB decode,64,pybase64,10.39
-Python Base64 batch throughput,4 KiB decode,"1,024",pybase64,9.07
-Python Base64 batch throughput,4 KiB decode,8,CPython,3.44
-Python Base64 batch throughput,4 KiB decode,64,CPython,3.44
-Python Base64 batch throughput,4 KiB decode,"1,024",CPython,3.39
-Reusable Python Base64 batch buffers,16 B items,8,encode,0.26
-Reusable Python Base64 batch buffers,16 B items,64,encode,0.29
-Reusable Python Base64 batch buffers,16 B items,"1,024",encode,0.29
-Reusable Python Base64 batch buffers,16 B items,8,decode,0.23
-Reusable Python Base64 batch buffers,16 B items,64,decode,0.26
-Reusable Python Base64 batch buffers,16 B items,"1,024",decode,0.26
-Reusable Python Base64 batch buffers,256 B items,8,encode,3.90
-Reusable Python Base64 batch buffers,256 B items,64,encode,4.14
-Reusable Python Base64 batch buffers,256 B items,"1,024",encode,4.14
-Reusable Python Base64 batch buffers,256 B items,8,decode,3.41
-Reusable Python Base64 batch buffers,256 B items,64,decode,3.72
-Reusable Python Base64 batch buffers,256 B items,"1,024",decode,3.77
-Reusable Python Base64 batch buffers,4 KiB items,8,encode,24.65
-Reusable Python Base64 batch buffers,4 KiB items,64,encode,24.84
-Reusable Python Base64 batch buffers,4 KiB items,"1,024",encode,14.96
-Reusable Python Base64 batch buffers,4 KiB items,8,decode,19.18
-Reusable Python Base64 batch buffers,4 KiB items,64,decode,19.89
-Reusable Python Base64 batch buffers,4 KiB items,"1,024",decode,14.88
-Large Python Base64 batches,1 MiB items,1,returned encode,39.73
-Large Python Base64 batches,1 MiB items,2,returned encode,20.39
-Large Python Base64 batches,1 MiB items,4,returned encode,19.95
-Large Python Base64 batches,1 MiB items,8,returned encode,19.06
-Large Python Base64 batches,1 MiB items,16,returned encode,12.95
-Large Python Base64 batches,1 MiB items,32,returned encode,10.74
-Large Python Base64 batches,1 MiB items,1,reusable encode,39.50
-Large Python Base64 batches,1 MiB items,2,reusable encode,20.72
-Large Python Base64 batches,1 MiB items,4,reusable encode,20.03
-Large Python Base64 batches,1 MiB items,8,reusable encode,18.98
-Large Python Base64 batches,1 MiB items,16,reusable encode,13.06
-Large Python Base64 batches,1 MiB items,32,reusable encode,10.87
-Large Python Base64 batches,1 MiB items,1,returned decode,28.94
-Large Python Base64 batches,1 MiB items,2,returned decode,20.89
-Large Python Base64 batches,1 MiB items,4,returned decode,20.73
-Large Python Base64 batches,1 MiB items,8,returned decode,18.46
-Large Python Base64 batches,1 MiB items,16,returned decode,11.58
-Large Python Base64 batches,1 MiB items,32,returned decode,10.36
-Large Python Base64 batches,1 MiB items,1,reusable decode,29.09
-Large Python Base64 batches,1 MiB items,2,reusable decode,21.11
-Large Python Base64 batches,1 MiB items,4,reusable decode,20.77
-Large Python Base64 batches,1 MiB items,8,reusable decode,18.80
-Large Python Base64 batches,1 MiB items,16,reusable decode,11.67
-Large Python Base64 batches,1 MiB items,32,reusable decode,10.41
+Python Base64 batch throughput,4 KiB encode,8,hashcodecs,25.08
+Python Base64 batch throughput,4 KiB encode,64,hashcodecs,26.48
+Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs,16.35
+Python Base64 batch throughput,4 KiB encode,8,hashcodecs loop,26.88
+Python Base64 batch throughput,4 KiB encode,64,hashcodecs loop,25.70
+Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs loop,17.02
+Python Base64 batch throughput,4 KiB encode,8,pybase64,21.35
+Python Base64 batch throughput,4 KiB encode,64,pybase64,19.80
+Python Base64 batch throughput,4 KiB encode,"1,024",pybase64,13.35
+Python Base64 batch throughput,4 KiB encode,8,CPython,4.06
+Python Base64 batch throughput,4 KiB encode,64,CPython,3.99
+Python Base64 batch throughput,4 KiB encode,"1,024",CPython,3.70
+Python Base64 batch throughput,4 KiB decode,8,hashcodecs,19.62
+Python Base64 batch throughput,4 KiB decode,64,hashcodecs,20.63
+Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs,14.65
+Python Base64 batch throughput,4 KiB decode,8,hashcodecs loop,19.30
+Python Base64 batch throughput,4 KiB decode,64,hashcodecs loop,19.90
+Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs loop,13.99
+Python Base64 batch throughput,4 KiB decode,8,pybase64,13.90
+Python Base64 batch throughput,4 KiB decode,64,pybase64,13.66
+Python Base64 batch throughput,4 KiB decode,"1,024",pybase64,10.72
+Python Base64 batch throughput,4 KiB decode,8,CPython,3.22
+Python Base64 batch throughput,4 KiB decode,64,CPython,3.11
+Python Base64 batch throughput,4 KiB decode,"1,024",CPython,2.95
+Reusable Python Base64 batch buffers,16 B items,8,encode,0.35
+Reusable Python Base64 batch buffers,16 B items,64,encode,0.36
+Reusable Python Base64 batch buffers,16 B items,"1,024",encode,0.36
+Reusable Python Base64 batch buffers,16 B items,8,decode,0.31
+Reusable Python Base64 batch buffers,16 B items,64,decode,0.34
+Reusable Python Base64 batch buffers,16 B items,"1,024",decode,0.35
+Reusable Python Base64 batch buffers,256 B items,8,encode,5.47
+Reusable Python Base64 batch buffers,256 B items,64,encode,5.22
+Reusable Python Base64 batch buffers,256 B items,"1,024",encode,5.08
+Reusable Python Base64 batch buffers,256 B items,8,decode,4.49
+Reusable Python Base64 batch buffers,256 B items,64,decode,4.73
+Reusable Python Base64 batch buffers,256 B items,"1,024",decode,4.57
+Reusable Python Base64 batch buffers,4 KiB items,8,encode,25.17
+Reusable Python Base64 batch buffers,4 KiB items,64,encode,25.66
+Reusable Python Base64 batch buffers,4 KiB items,"1,024",encode,14.91
+Reusable Python Base64 batch buffers,4 KiB items,8,decode,19.15
+Reusable Python Base64 batch buffers,4 KiB items,64,decode,20.46
+Reusable Python Base64 batch buffers,4 KiB items,"1,024",decode,14.02
+Large Python Base64 batches,1 MiB items,1,returned encode,35.28
+Large Python Base64 batches,1 MiB items,2,returned encode,24.03
+Large Python Base64 batches,1 MiB items,4,returned encode,20.53
+Large Python Base64 batches,1 MiB items,8,returned encode,15.39
+Large Python Base64 batches,1 MiB items,16,returned encode,10.04
+Large Python Base64 batches,1 MiB items,32,returned encode,8.19
+Large Python Base64 batches,1 MiB items,1,reusable encode,35.96
+Large Python Base64 batches,1 MiB items,2,reusable encode,24.18
+Large Python Base64 batches,1 MiB items,4,reusable encode,20.31
+Large Python Base64 batches,1 MiB items,8,reusable encode,16.69
+Large Python Base64 batches,1 MiB items,16,reusable encode,9.19
+Large Python Base64 batches,1 MiB items,32,reusable encode,7.65
+Large Python Base64 batches,1 MiB items,1,returned decode,26.40
+Large Python Base64 batches,1 MiB items,2,returned decode,21.55
+Large Python Base64 batches,1 MiB items,4,returned decode,19.38
+Large Python Base64 batches,1 MiB items,8,returned decode,13.91
+Large Python Base64 batches,1 MiB items,16,returned decode,8.85
+Large Python Base64 batches,1 MiB items,32,returned decode,7.92
+Large Python Base64 batches,1 MiB items,1,reusable decode,26.89
+Large Python Base64 batches,1 MiB items,2,reusable decode,21.78
+Large Python Base64 batches,1 MiB items,4,reusable decode,20.73
+Large Python Base64 batches,1 MiB items,8,reusable decode,14.56
+Large Python Base64 batches,1 MiB items,16,reusable decode,9.01
+Large Python Base64 batches,1 MiB items,32,reusable decode,7.55
 Python Base64 memoryview batch throughput,16 B items,8,returned encode,0.25
-Python Base64 memoryview batch throughput,16 B items,64,returned encode,0.28
+Python Base64 memoryview batch throughput,16 B items,64,returned encode,0.26
 Python Base64 memoryview batch throughput,16 B items,"1,024",returned encode,0.27
-Python Base64 memoryview batch throughput,16 B items,8,reusable encode,0.16
-Python Base64 memoryview batch throughput,16 B items,64,reusable encode,0.16
-Python Base64 memoryview batch throughput,16 B items,"1,024",reusable encode,0.17
+Python Base64 memoryview batch throughput,16 B items,8,reusable encode,0.17
+Python Base64 memoryview batch throughput,16 B items,64,reusable encode,0.17
+Python Base64 memoryview batch throughput,16 B items,"1,024",reusable encode,0.18
 Python Base64 memoryview batch throughput,16 B items,8,returned decode,0.23
 Python Base64 memoryview batch throughput,16 B items,64,returned decode,0.27
 Python Base64 memoryview batch throughput,16 B items,"1,024",returned decode,0.26
-Python Base64 memoryview batch throughput,16 B items,8,reusable decode,0.14
-Python Base64 memoryview batch throughput,16 B items,64,reusable decode,0.15
-Python Base64 memoryview batch throughput,16 B items,"1,024",reusable decode,0.16
-Python Base64 memoryview batch throughput,256 B items,8,returned encode,3.69
-Python Base64 memoryview batch throughput,256 B items,64,returned encode,3.80
-Python Base64 memoryview batch throughput,256 B items,"1,024",returned encode,3.57
-Python Base64 memoryview batch throughput,256 B items,8,reusable encode,2.41
-Python Base64 memoryview batch throughput,256 B items,64,reusable encode,2.47
-Python Base64 memoryview batch throughput,256 B items,"1,024",reusable encode,2.47
-Python Base64 memoryview batch throughput,256 B items,8,returned decode,3.29
-Python Base64 memoryview batch throughput,256 B items,64,returned decode,3.66
-Python Base64 memoryview batch throughput,256 B items,"1,024",returned decode,3.59
-Python Base64 memoryview batch throughput,256 B items,8,reusable decode,2.17
-Python Base64 memoryview batch throughput,256 B items,64,reusable decode,2.32
-Python Base64 memoryview batch throughput,256 B items,"1,024",reusable decode,2.35
-Python Base64 memoryview batch throughput,4 KiB items,8,returned encode,23.72
-Python Base64 memoryview batch throughput,4 KiB items,64,returned encode,23.95
-Python Base64 memoryview batch throughput,4 KiB items,"1,024",returned encode,15.46
-Python Base64 memoryview batch throughput,4 KiB items,8,reusable encode,19.54
-Python Base64 memoryview batch throughput,4 KiB items,64,reusable encode,19.61
-Python Base64 memoryview batch throughput,4 KiB items,"1,024",reusable encode,13.07
-Python Base64 memoryview batch throughput,4 KiB items,8,returned decode,18.87
-Python Base64 memoryview batch throughput,4 KiB items,64,returned decode,19.18
-Python Base64 memoryview batch throughput,4 KiB items,"1,024",returned decode,14.79
-Python Base64 memoryview batch throughput,4 KiB items,8,reusable decode,15.84
-Python Base64 memoryview batch throughput,4 KiB items,64,reusable decode,16.53
-Python Base64 memoryview batch throughput,4 KiB items,"1,024",reusable decode,12.79
-Python Base64 memoryview batch throughput,1 MiB items,1,returned encode,39.38
-Python Base64 memoryview batch throughput,1 MiB items,2,returned encode,20.35
-Python Base64 memoryview batch throughput,1 MiB items,4,returned encode,19.93
-Python Base64 memoryview batch throughput,1 MiB items,8,returned encode,18.99
-Python Base64 memoryview batch throughput,1 MiB items,16,returned encode,12.86
-Python Base64 memoryview batch throughput,1 MiB items,32,returned encode,10.77
-Python Base64 memoryview batch throughput,1 MiB items,1,reusable encode,39.45
-Python Base64 memoryview batch throughput,1 MiB items,2,reusable encode,20.70
-Python Base64 memoryview batch throughput,1 MiB items,4,reusable encode,20.00
-Python Base64 memoryview batch throughput,1 MiB items,8,reusable encode,19.16
-Python Base64 memoryview batch throughput,1 MiB items,16,reusable encode,13.11
-Python Base64 memoryview batch throughput,1 MiB items,32,reusable encode,10.86
-Python Base64 memoryview batch throughput,1 MiB items,1,returned decode,28.96
-Python Base64 memoryview batch throughput,1 MiB items,2,returned decode,20.90
-Python Base64 memoryview batch throughput,1 MiB items,4,returned decode,20.59
-Python Base64 memoryview batch throughput,1 MiB items,8,returned decode,18.44
-Python Base64 memoryview batch throughput,1 MiB items,16,returned decode,11.54
-Python Base64 memoryview batch throughput,1 MiB items,32,returned decode,10.31
-Python Base64 memoryview batch throughput,1 MiB items,1,reusable decode,29.04
-Python Base64 memoryview batch throughput,1 MiB items,2,reusable decode,21.18
-Python Base64 memoryview batch throughput,1 MiB items,4,reusable decode,20.72
-Python Base64 memoryview batch throughput,1 MiB items,8,reusable decode,18.39
-Python Base64 memoryview batch throughput,1 MiB items,16,reusable decode,11.72
-Python Base64 memoryview batch throughput,1 MiB items,32,reusable decode,10.42
+Python Base64 memoryview batch throughput,16 B items,8,reusable decode,0.17
+Python Base64 memoryview batch throughput,16 B items,64,reusable decode,0.18
+Python Base64 memoryview batch throughput,16 B items,"1,024",reusable decode,0.19
+Python Base64 memoryview batch throughput,256 B items,8,returned encode,3.71
+Python Base64 memoryview batch throughput,256 B items,64,returned encode,3.79
+Python Base64 memoryview batch throughput,256 B items,"1,024",returned encode,3.72
+Python Base64 memoryview batch throughput,256 B items,8,reusable encode,2.64
+Python Base64 memoryview batch throughput,256 B items,64,reusable encode,2.66
+Python Base64 memoryview batch throughput,256 B items,"1,024",reusable encode,2.72
+Python Base64 memoryview batch throughput,256 B items,8,returned decode,3.25
+Python Base64 memoryview batch throughput,256 B items,64,returned decode,3.50
+Python Base64 memoryview batch throughput,256 B items,"1,024",returned decode,3.53
+Python Base64 memoryview batch throughput,256 B items,8,reusable decode,2.50
+Python Base64 memoryview batch throughput,256 B items,64,reusable decode,2.65
+Python Base64 memoryview batch throughput,256 B items,"1,024",reusable decode,2.68
+Python Base64 memoryview batch throughput,4 KiB items,8,returned encode,23.49
+Python Base64 memoryview batch throughput,4 KiB items,64,returned encode,22.75
+Python Base64 memoryview batch throughput,4 KiB items,"1,024",returned encode,14.92
+Python Base64 memoryview batch throughput,4 KiB items,8,reusable encode,19.47
+Python Base64 memoryview batch throughput,4 KiB items,64,reusable encode,19.68
+Python Base64 memoryview batch throughput,4 KiB items,"1,024",reusable encode,12.96
+Python Base64 memoryview batch throughput,4 KiB items,8,returned decode,17.84
+Python Base64 memoryview batch throughput,4 KiB items,64,returned decode,18.57
+Python Base64 memoryview batch throughput,4 KiB items,"1,024",returned decode,13.50
+Python Base64 memoryview batch throughput,4 KiB items,8,reusable decode,16.06
+Python Base64 memoryview batch throughput,4 KiB items,64,reusable decode,17.18
+Python Base64 memoryview batch throughput,4 KiB items,"1,024",reusable decode,12.14
+Python Base64 memoryview batch throughput,1 MiB items,1,returned encode,36.44
+Python Base64 memoryview batch throughput,1 MiB items,2,returned encode,24.99
+Python Base64 memoryview batch throughput,1 MiB items,4,returned encode,20.86
+Python Base64 memoryview batch throughput,1 MiB items,8,returned encode,15.55
+Python Base64 memoryview batch throughput,1 MiB items,16,returned encode,10.18
+Python Base64 memoryview batch throughput,1 MiB items,32,returned encode,7.87
+Python Base64 memoryview batch throughput,1 MiB items,1,reusable encode,36.19
+Python Base64 memoryview batch throughput,1 MiB items,2,reusable encode,24.39
+Python Base64 memoryview batch throughput,1 MiB items,4,reusable encode,21.14
+Python Base64 memoryview batch throughput,1 MiB items,8,reusable encode,16.00
+Python Base64 memoryview batch throughput,1 MiB items,16,reusable encode,8.83
+Python Base64 memoryview batch throughput,1 MiB items,32,reusable encode,7.93
+Python Base64 memoryview batch throughput,1 MiB items,1,returned decode,27.73
+Python Base64 memoryview batch throughput,1 MiB items,2,returned decode,22.01
+Python Base64 memoryview batch throughput,1 MiB items,4,returned decode,19.05
+Python Base64 memoryview batch throughput,1 MiB items,8,returned decode,15.42
+Python Base64 memoryview batch throughput,1 MiB items,16,returned decode,9.75
+Python Base64 memoryview batch throughput,1 MiB items,32,returned decode,7.50
+Python Base64 memoryview batch throughput,1 MiB items,1,reusable decode,27.38
+Python Base64 memoryview batch throughput,1 MiB items,2,reusable decode,21.81
+Python Base64 memoryview batch throughput,1 MiB items,4,reusable decode,19.47
+Python Base64 memoryview batch throughput,1 MiB items,8,reusable decode,15.16
+Python Base64 memoryview batch throughput,1 MiB items,16,reusable decode,8.37
+Python Base64 memoryview batch throughput,1 MiB items,32,reusable decode,7.88
 Mutable Python Base64 inputs,Encode,1 KiB,returned bytes,6.15
 Mutable Python Base64 inputs,Encode,4 KiB,returned bytes,15.89
 Mutable Python Base64 inputs,Encode,1 MiB,returned bytes,22.11

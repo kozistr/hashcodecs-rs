@@ -78,6 +78,22 @@ def test_buffer_request_flags_match_cpython(direction: str) -> None:
     assert events == native_events
 
 
+@pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python buffer protocol hooks')
+def test_batch_encode_accepts_simple_buffer() -> None:
+    class SimpleBuffer:
+        def __buffer__(self, flags: int) -> memoryview:
+            if flags:
+                raise BufferError('only a simple buffer is available')
+            return memoryview(b'abc')
+
+    expected = stdlib_base64.b64encode(SimpleBuffer())
+    output = bytearray(b'.....')
+
+    assert base64.b64encode_batch([SimpleBuffer()]) == [expected]
+    assert base64.b64encode_batch_into([SimpleBuffer()], [output]) == [len(expected)]
+    assert output == expected + b'.'
+
+
 def _overlap_case(direction: str, native_into: bool) -> Callable[[], Invocation]:
     def factory() -> Invocation:
         sentinel = SentinelError('sentinel')

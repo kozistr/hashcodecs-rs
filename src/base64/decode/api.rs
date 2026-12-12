@@ -232,7 +232,10 @@ fn b64decode_with_alphabet(input: &[u8], urlsafe: bool) -> Result<Vec<u8>, Base6
 /// The returned layout models the missing padding without allocating or
 /// inspecting the input bytes. Alphabet validation remains part of decoding.
 #[inline]
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(
+    not(feature = "python"),
+    allow(dead_code, reason = "the Python bindings and core tests use this path")
+)]
 pub(crate) fn decode_unpadded_layout(input: &[u8]) -> Result<DecodeLayout, Base64Error> {
     let complete_quartets = input.len() / 4;
     let tail = input.len() % 4;
@@ -256,7 +259,10 @@ pub(crate) fn decode_unpadded_layout(input: &[u8]) -> Result<DecodeLayout, Base6
 }
 
 #[inline]
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(
+    not(feature = "python"),
+    allow(dead_code, reason = "the Python bindings and core tests use this path")
+)]
 pub(crate) fn validate_alphabet(input: &[u8], alphabet: DecodeAlphabet) -> Result<(), Base64Error> {
     let source = if input.len() >= 16 {
         validate_with_runtime_backend(input, alphabet)?
@@ -311,7 +317,10 @@ pub(crate) fn decode_to_slice_with_layout_and_alphabet(
 }
 
 #[inline]
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(
+    not(feature = "python"),
+    allow(dead_code, reason = "the Python bindings and core tests use this path")
+)]
 pub(crate) fn decode_to_slice_with_unpadded_layout_and_alphabet(
     input: &[u8],
     output: &mut [u8],
@@ -332,7 +341,10 @@ pub(crate) fn decode_to_slice_with_unpadded_layout_and_alphabet(
 }
 
 #[inline]
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(
+    not(feature = "python"),
+    allow(dead_code, reason = "the Python bindings and core tests use this path")
+)]
 pub(crate) fn decode_to_slice_with_unpadded_layout_and_alphabet_validated_blocks(
     input: &[u8],
     output: &mut [u8],
@@ -373,7 +385,10 @@ pub(crate) unsafe fn decode_to_ptr_with_layout(
 }
 
 #[inline]
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(
+    not(feature = "python"),
+    allow(dead_code, reason = "the Python bindings and core tests use this path")
+)]
 pub(crate) unsafe fn decode_to_ptr_with_unpadded_layout(
     input: &[u8],
     output: *mut u8,
@@ -453,7 +468,10 @@ pub(crate) unsafe fn decode_standard_validated_to_ptr(input: &[u8], output: *mut
 }
 
 #[inline]
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(
+    not(feature = "python"),
+    allow(dead_code, reason = "the Python bindings and core tests use this path")
+)]
 pub(crate) fn decode_to_slice_with_layout_and_alphabet_validated_blocks(
     input: &[u8],
     output: &mut [u8],

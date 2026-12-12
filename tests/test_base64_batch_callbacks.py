@@ -1,6 +1,7 @@
 import base64 as stdlib_base64
 import binascii
 import sys
+import warnings
 from collections.abc import Callable
 
 import pytest
@@ -18,6 +19,7 @@ from base64_compat_harness import (
 import hashcodecs.base64 as base64
 
 PYTHON_315 = sys.version_info >= (3, 15)
+FREE_THREADED = not getattr(sys, '_is_gil_enabled', lambda: True)()
 
 
 def _batch_decode_case(mode: str, warning_case: bool = False) -> Callable[[], Invocation]:
@@ -125,6 +127,94 @@ def test_encode_batch_failure_state() -> None:
     assert isinstance(actual.outcome, Raised)
     assert actual.outcome.type is ValueError
     assert [state.contents for state in actual.outputs] == [b'YWJj.', b'...', b'.....']
+
+
+def test_decode_into_stops_before_later_string_callback() -> None:
+    events: list[str] = []
+    outputs = [bytearray(b'......') for _ in range(3)]
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            events.append('encode')
+            return b'Z2hp'
+
+    with pytest.raises(binascii.Error):
+        base64.b64decode_batch_into([b'YWJj', b'YWJjY===', LaterInput('Z2hp')], outputs, validate=True)
+
+    assert events == []
+    assert outputs == [b'abc...', b'abc...', b'......']
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')
+def test_decode_into_reports_error_when_a_release_hook_repairs_the_input() -> None:
+    bad_input = bytearray(b'YWJ!')
+    outputs = [bytearray(b'......') for _ in range(3)]
+
+    class RepairOnRelease:
+        def __buffer__(self, flags: int) -> memoryview:
+            return memoryview(b'YWJj')
+
+        def __release_buffer__(self, view: memoryview) -> None:
+            bad_input[:] = b'ZGVm'
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            pytest.fail('the later input callback ran')
+
+    with pytest.raises(binascii.Error):
+        base64.b64decode_batch_into([RepairOnRelease(), bad_input, LaterInput('Z2hp')], outputs, validate=True)
+
+    assert bad_input == b'ZGVm'
+    assert outputs == [b'abc...', b'def...', b'......']
+
+
+@pytest.mark.skipif(not PYTHON_315, reason='requires Python 3.15 compatibility warnings')
+@pytest.mark.parametrize(('as_error', 'replacement'), [(False, None), (True, None), (False, b'//8=')])
+def test_decode_into_handles_warning_before_later_string_callback(as_error: bool, replacement: bytes | None) -> None:
+    events: list[str] = []
+    outputs = [bytearray(b'......') for _ in range(3)]
+    source = bytearray(b'++8=')
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            events.append('encode')
+            if replacement is not None:
+                source[:] = replacement
+            return b'Z2hp'
+
+    items = [b'YWJj', source if replacement is not None else bytes(source), LaterInput('Z2hp')]
+    with warnings.catch_warnings(record=True) as emitted:
+        warnings.simplefilter('error' if as_error else 'always', FutureWarning)
+        if as_error:
+            with pytest.raises(FutureWarning):
+                base64.b64decode_batch_into(items, outputs, b'-_')
+            assert events == []
+            assert outputs == [b'abc...', b'......', b'......']
+        else:
+            assert base64.b64decode_batch_into(items, outputs, b'-_') == [3, 2, 3]
+            assert events == ['encode']
+            expected = b'\xff\xff....' if replacement is not None else b'\xfb\xef....'
+            assert outputs == [b'abc...', expected, b'ghi...']
+            assert [str(warning.message).split("'")[1] for warning in emitted] == (
+                ['+', '/'] if replacement is not None else ['+']
+            )
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
+def test_encode_into_stops_before_later_buffer_callback() -> None:
+    events: list[int] = []
+    outputs = [bytearray(b'.....'), bytearray(b'...'), bytearray(b'.....')]
+
+    class LaterInput:
+        def __buffer__(self, flags: int) -> memoryview:
+            events.append(flags)
+            return memoryview(b'ghi')
+
+    with pytest.raises(ValueError, match='requires 4 bytes'):
+        base64.b64encode_batch_into([b'abc', b'def', LaterInput()], outputs)
+
+    assert events == []
+    assert outputs == [b'YWJj.', b'...', b'.....']
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires Python-level buffer protocol support')

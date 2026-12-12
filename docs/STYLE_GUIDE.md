@@ -1,4 +1,4 @@
-# Rust style
+# Style guide
 
 Follow the [repository guidelines](https://github.com/kozistr/hashcodecs-rs/blob/main/AGENTS.md)
 and the Rust conventions below. Favor direct application code and apply API design guidance most

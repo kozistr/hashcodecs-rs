@@ -21,6 +21,7 @@ def run(*command: str, cwd: Path) -> None:
 def build_sdist(project_root: Path, destination: Path) -> Path:
     """Build exactly one source distribution into ``destination``."""
     destination.mkdir()
+
     run(
         'uv',
         'build',
@@ -32,15 +33,18 @@ def build_sdist(project_root: Path, destination: Path) -> Path:
         str(destination),
         cwd=project_root,
     )
+
     archives = list(destination.glob('*.tar.gz'))
     if len(archives) != 1:
         raise RuntimeError(f'expected one source distribution, found {len(archives)}')
+
     return archives[0]
 
 
 def extract_sdist(archive_path: Path, destination: Path) -> Path:
     """Safely extract an sdist containing exactly one top-level directory."""
     destination.mkdir()
+
     with tarfile.open(archive_path, 'r:gz') as archive:
         members = archive.getmembers()
         roots: set[str] = set()
@@ -51,13 +55,16 @@ def extract_sdist(archive_path: Path, destination: Path) -> Path:
             if not (member.isfile() or member.isdir()):
                 raise RuntimeError(f'unsupported source distribution entry: {member.name!r}')
             roots.add(path.parts[0])
+
         if len(roots) != 1:
             raise RuntimeError(f'expected one source root, found {len(roots)}')
+
         archive.extractall(destination, members=members)
 
     source_root = destination / roots.pop()
     if not source_root.is_dir():
         raise RuntimeError('source distribution root is not a directory')
+
     return source_root
 
 
@@ -79,6 +86,7 @@ def verify_sdist(archive_path: Path, workspace: Path) -> None:
     run('uv', 'venv', '--python', sys.executable, str(venv), cwd=workspace)
 
     python = venv_python(venv)
+
     run(
         'uv',
         'pip',
@@ -91,6 +99,7 @@ def verify_sdist(archive_path: Path, workspace: Path) -> None:
         'hashcodecs',
         cwd=workspace,
     )
+
     run(
         str(python),
         '-I',
@@ -109,6 +118,7 @@ def main() -> None:
     """Build an sdist when needed and verify it in a temporary workspace."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sdist', nargs='?', type=Path, help='existing .tar.gz source distribution')
+
     arguments = parser.parse_args()
 
     project_root = Path(__file__).resolve().parents[1]

@@ -165,6 +165,20 @@ impl<'py> DecodeOutput<'py> for Bound<'py, PyByteArray> {
 }
 
 impl PreparedDecoder {
+    pub(super) fn batch_decoded_len<'py>(
+        &self,
+        py: Python<'py>,
+        input: &BytesLike<'_, 'py>,
+    ) -> PyResult<(usize, Option<u8>)> {
+        #[cfg(Py_GIL_DISABLED)]
+        if let Some(input) = input.snapshot_mutable()? {
+            return self.batch_decoded_len(py, &BytesLike::OwnedVec(input));
+        }
+
+        let decoded = self.execute(py, input, &Allocating, WarningScan::Complete(None))?;
+        Ok((decoded.as_bytes().len(), self.legacy_warning_byte(input)))
+    }
+
     pub(super) fn decode_allocating<'py>(
         &self,
         py: Python<'py>,
@@ -185,23 +199,31 @@ impl PreparedDecoder {
 
     pub(super) fn decode_into<'py>(
         &self,
-        py: Python<'py>,
         input: &BytesLike<'_, 'py>,
         output: &Bound<'py, PyByteArray>,
+        reported_warning: Option<u8>,
     ) -> PyResult<usize> {
         #[cfg(Py_GIL_DISABLED)]
         if let Some(input) = input.snapshot_mutable()? {
-            return self.decode_into(py, &BytesLike::OwnedVec(input), output);
+            return self.decode_into(&BytesLike::OwnedVec(input), output, reported_warning);
         }
 
         if let Some(input) = input.snapshot_for_output(output)? {
-            return self.decode_into(py, &BytesLike::OwnedVec(input), output);
+            return self.decode_into(&BytesLike::OwnedVec(input), output, reported_warning);
         }
 
+        let py = output.py();
         let warning = self.legacy_warning_byte(input);
 
         if warning.is_some() {
-            let decoded = self.execute(py, input, &Allocating, WarningScan::Complete(warning))?;
+            // Batch validation can report this warning before a later input callback.
+            let pending_warning = warning.filter(|&byte| Some(byte) != reported_warning);
+            let decoded = self.execute(
+                py,
+                input,
+                &Allocating,
+                WarningScan::Complete(pending_warning),
+            )?;
 
             return copy_decoded_into(&decoded, output);
         }
@@ -502,14 +524,18 @@ impl PreparedDecoder {
             .and_then(|altchars| legacy_altchar_badchar(input, altchars))
     }
 
-    fn finish<T>(&self, py: Python<'_>, warning: Option<u8>, value: T) -> PyResult<T> {
+    pub(super) fn warn(&self, py: Python<'_>, warning: Option<u8>) -> PyResult<()> {
         warn_legacy_altchars(
             py,
             warning,
             self.policy.warning_altchars,
             self.policy.validation,
             self.policy.urlsafe_warning,
-        )?;
+        )
+    }
+
+    fn finish<T>(&self, py: Python<'_>, warning: Option<u8>, value: T) -> PyResult<T> {
+        self.warn(py, warning)?;
         Ok(value)
     }
 }
@@ -871,7 +897,7 @@ pub(super) fn standard_b64decode_into(
 ) -> PyResult<usize> {
     let input = ascii_or_bytes(py, s, "s")?;
     let input = input.into_stable_after_callbacks(true)?;
-    PreparedDecoder::try_new(py, DecodePolicy::standard())?.decode_into(py, &input, output)
+    PreparedDecoder::try_new(py, DecodePolicy::standard())?.decode_into(&input, output, None)
 }
 
 fn urlsafe_b64decode_with<'py, T>(
@@ -932,11 +958,14 @@ pub(super) fn urlsafe_b64decode_into(
     padded: Argument,
 ) -> PyResult<usize> {
     urlsafe_b64decode_with(py, s, padded, true, |decoder, input| {
-        decoder.decode_into(py, input, output)
+        decoder.decode_into(input, output, None)
     })
 }
 
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the native callback passes the public Python arguments in order"
+)]
 pub(super) fn b64decode_into(
     py: Python<'_>,
     s: &Bound<'_, PyAny>,
@@ -958,7 +987,7 @@ pub(super) fn b64decode_into(
             canonical,
             before_output_write: true,
         },
-        |decoder, input| decoder.decode_into(py, input, output),
+        |decoder, input| decoder.decode_into(input, output, None),
     )
 }
 

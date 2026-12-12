@@ -111,7 +111,7 @@ impl PreparedEncoder {
         }
     }
 
-    fn output_len(&self, input_len: usize) -> usize {
+    pub(super) fn output_len(&self, input_len: usize) -> usize {
         let data_len = self.data_len(input_len);
 
         match (data_len, self.wrapping) {

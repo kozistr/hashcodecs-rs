@@ -38,27 +38,32 @@ strictly to public library interfaces.
   and instruction names.
 - Document public behavior, errors, and panics. Add examples where they clarify use. Pair companion
   APIs such as `len` and `is_empty`, and respect dependency `#[doc(hidden)]` items. Treat public
-  `const`, exhaustiveness, and construction as compatibility commitments. Keep internal backend
-  enums exhaustive. Add `#[must_use]` when callers need the result and its type lacks the attribute.
+  `const` as a compatibility commitment. Choose `#[non_exhaustive]` according to how each public
+  type is expected to evolve, and review changes to existing matching or construction for
+  compatibility. Keep internal backend enums exhaustive. Add `#[must_use]` when callers need the
+  result and its type lacks the attribute.
 - Use `Option` for ordinary absence, `Result` for recoverable errors, and panics for broken
   invariants. Match known variants directly and explain invariant failures in `expect` or
   assertions. Tests may use `unwrap` where success is clear. Annotate unclear inferred types, keep
   loops and iterator chains readable, and use `format!` or `write!` for interpolation.
-- Prefer ordinary Rust to metaprogramming. Keep binding generation and SIMD macros where they
-  prevent duplicated contracts. Edit templates and regenerate outputs to preserve generated
-  interfaces. Treat poisoned mutexes as failures and perform runtime initialization through explicit
-  entry points.
+- Prefer ordinary Rust, then `macro_rules!`, then other code generation, with procedural macros
+  last. Keep binding generation and SIMD macros where they prevent duplicated contracts. Edit
+  templates and regenerate outputs to preserve generated interfaces. Treat poisoned mutexes as
+  failures and perform runtime initialization through explicit entry points.
 
 ## Safety and performance
 
 - Keep unsafe code behind safe entry points and follow the
   [memory contracts](https://github.com/kozistr/hashcodecs-rs/blob/main/SAFETY.md), including
   CPython buffer ownership and stabilization. Use unsafe code when intrinsics, FFI, output
-  initialization, or measured performance require it. Document preconditions and justify unsafe
-  operations where their invariants are established. State shared invariants once and use local
-  `SAFETY:` comments for operation-specific details.
+  initialization, or measured performance require it. Explain why safe Rust is insufficient.
+  Document safety preconditions and explain bounds, initialization, ownership, and CPU feature
+  invariants where they are established. State shared invariants once and use local `SAFETY:`
+  comments for operation-specific details.
 - Keep panic containment at CPython FFI entry points and handle ordinary failures explicitly.
-  Prevent unwinding across the C ABI and keep panic catching scoped to these boundaries.
+  Scope panic catching to these boundaries, prevent unwinding across the C ABI, and preserve valid
+  state when a panic is caught.
 - When a refactor can affect performance, compare affected groups against the starting revision on
   the same host with the same toolchain and flags. Resolve repeatable regressions and verify
-  dispatch changes on affected architectures. Follow the repository validation and timing rules.
+  dispatch changes on affected architectures. Use the existing test harnesses and follow the
+  repository validation and timing rules.

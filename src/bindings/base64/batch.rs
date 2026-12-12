@@ -7,6 +7,7 @@ use pyo3::PyTypeInfo;
 use pyo3::exceptions::{PyMemoryError, PyTypeError, PyValueError};
 use pyo3::ffi;
 use pyo3::prelude::*;
+use pyo3::sync::critical_section::with_critical_section;
 use pyo3::types::{PyAny, PyByteArray, PyBytes, PyInt, PyList, PyMemoryView, PyString};
 
 #[cfg(not(Py_GIL_DISABLED))]
@@ -32,6 +33,22 @@ struct BatchOutputs<'py> {
 }
 
 impl<'py> BatchOutputs<'py> {
+    fn try_new(length: usize) -> PyResult<Self> {
+        let mut identities = (length > LINEAR_OUTPUT_IDENTITIES_MAX).then(HashSet::new);
+
+        if let Some(identities) = &mut identities {
+            identities
+                .try_reserve(length)
+                .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+        }
+
+        Ok(Self {
+            outputs: batch_results(length, BATCH_TOO_LARGE)?,
+            identities,
+            ranges: OnceLock::new(),
+        })
+    }
+
     fn get(&self, index: usize) -> &Bound<'py, PyByteArray> {
         &self.outputs[index]
     }
@@ -86,53 +103,42 @@ fn batch_outputs<'py>(
     items_length: usize,
     outputs: &Bound<'py, PyList>,
 ) -> PyResult<BatchOutputs<'py>> {
-    if outputs.len() != items_length {
-        return Err(PyValueError::new_err(
-            "items and outputs must have the same length",
-        ));
-    }
-
-    let mut parsed = batch_results::<Bound<'py, PyByteArray>>(items_length, BATCH_TOO_LARGE)?;
-    let mut identities = (items_length > LINEAR_OUTPUT_IDENTITIES_MAX).then(HashSet::new);
-
-    if let Some(identities) = &mut identities {
-        identities
-            .try_reserve(items_length)
-            .map_err(|_| PyMemoryError::new_err("Base64 batch is too large"))?;
-    }
-
-    for (index, output) in outputs.iter().take(items_length).enumerate() {
-        let output = output
-            .cast_into::<PyByteArray>()
-            .map_err(|_| PyTypeError::new_err(format!("outputs[{index}] must be a bytearray")))?;
-        let duplicate = identities.as_mut().map_or_else(
-            || {
-                parsed
-                    .iter()
-                    .any(|retained| retained.as_ptr() == output.as_ptr())
-            },
-            |identities| !identities.insert(output.as_ptr()),
-        );
-
-        if duplicate {
+    with_critical_section(outputs, || {
+        if outputs.len() != items_length {
             return Err(PyValueError::new_err(
-                "outputs must contain distinct bytearrays",
+                "items and outputs must have the same length",
             ));
         }
 
-        parsed.push(output);
-    }
+        let mut batch = BatchOutputs::try_new(items_length)?;
 
-    if parsed.len() != items_length {
-        return Err(PyValueError::new_err(
-            "items and outputs must have the same length",
-        ));
-    }
+        for index in 0..items_length {
+            // The critical section preserves the checked length and keeps each item alive until retained.
+            let output = unsafe { outputs.get_item_unchecked(index) }
+                .cast_into::<PyByteArray>()
+                .map_err(|_| {
+                    PyTypeError::new_err(format!("outputs[{index}] must be a bytearray"))
+                })?;
+            let duplicate = batch.identities.as_mut().map_or_else(
+                || {
+                    batch
+                        .outputs
+                        .iter()
+                        .any(|retained| retained.as_ptr() == output.as_ptr())
+                },
+                |identities| !identities.insert(output.as_ptr()),
+            );
 
-    Ok(BatchOutputs {
-        outputs: parsed,
-        identities,
-        ranges: OnceLock::new(),
+            if duplicate {
+                return Err(PyValueError::new_err(
+                    "outputs must contain distinct bytearrays",
+                ));
+            }
+
+            batch.outputs.push(output);
+        }
+
+        Ok(batch)
     })
 }
 
@@ -489,4 +495,20 @@ pub(super) fn b64decode_batch_into_parsed<'py>(
             }
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reject_oversized_destinations() {
+        Python::initialize();
+        Python::attach(|py| {
+            assert!(
+                BatchOutputs::try_new(usize::MAX)
+                    .is_err_and(|error| error.is_instance_of::<PyMemoryError>(py))
+            );
+        });
+    }
 }

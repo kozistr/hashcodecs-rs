@@ -379,6 +379,8 @@ def test_base64_batch_into_preflights_destinations_without_mutation() -> None:
     untouched = bytearray([0xA5] * 4)
     with pytest.raises(ValueError, match='same length'):
         base64.b64encode_batch_into([b'abc'], [])
+    with pytest.raises(ValueError, match='same length'):
+        base64.b64decode_batch_into([b'YWJj'], [untouched, bytearray(4)])
     assert untouched == bytearray([0xA5] * 4)
 
     with pytest.raises(TypeError, match=r'outputs\[1\] must be a bytearray'):

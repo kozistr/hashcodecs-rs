@@ -75,7 +75,7 @@ dispatch starts at 241 bytes.
 
 ## Reproduce a benchmark
 
-Run commands from the repository root. Install Rust 1.89 or newer, a C/C++ compiler and linker for your platform,
+Run commands from the repository root. Install Rust 1.94 or newer, a C/C++ compiler and linker for your platform,
 and `uv`. Use free-threaded CPython 3.15.0 for the Python charts. The Python setup below builds and installs the
 current checkout as a CPython wheel through Hatchling.
 

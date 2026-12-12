@@ -2,6 +2,8 @@
 //!
 //! SIMD kernels mix independent input words in parallel. The kernels keep the specified order for dependent state transitions.
 
+use core::fmt;
+
 mod block_buffer;
 mod primitives;
 mod x64_128;
@@ -21,3 +23,17 @@ mod miri_tests;
 mod proofs;
 #[cfg(test)]
 mod tests;
+
+fn fmt_hasher(
+    formatter: &mut fmt::Formatter<'_>,
+    algorithm: &str,
+    total_length: &dyn fmt::Debug,
+    buffered_length: usize,
+) -> fmt::Result {
+    formatter
+        .debug_struct("Murmur3Hasher")
+        .field("algorithm", &algorithm)
+        .field("total_length", total_length)
+        .field("buffered_length", &buffered_length)
+        .finish()
+}

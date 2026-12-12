@@ -35,12 +35,7 @@ pub struct Murmur3X86Hasher32 {
 
 impl fmt::Debug for Murmur3X86Hasher32 {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter
-            .debug_struct("Murmur3Hasher")
-            .field("algorithm", &"x86_32")
-            .field("total_length", &self.length)
-            .field("buffered_length", &self.tail.len())
-            .finish()
+        crate::murmur3::fmt_hasher(formatter, "x86_32", &self.length, self.tail.len())
     }
 }
 

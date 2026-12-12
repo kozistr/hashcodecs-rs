@@ -7,10 +7,11 @@ import pytest
 import hashcodecs
 import hashcodecs.murmur3 as murmur3
 
+HasherCase = tuple[Callable[..., Any], Callable[..., bytes], str, int, int]
 
-@pytest.mark.parametrize(
-    ('constructor', 'one_shot', 'name', 'digest_size', 'block_size'),
-    [
+
+@pytest.fixture(
+    params=[
         (
             murmur3.murmur3_x86_32,
             lambda data, seed=0: murmur3.murmur3_32(data, seed).to_bytes(4, 'little'),
@@ -21,14 +22,14 @@ import hashcodecs.murmur3 as murmur3
         (murmur3.murmur3_x86_128, murmur3.murmur3_x86_128_digest, 'murmur3_x86_128', 16, 16),
         (murmur3.murmur3_x64_128, murmur3.murmur3_x64_128_digest, 'murmur3_x64_128', 16, 16),
     ],
+    ids=lambda case: case[2],
 )
-def test_hasher_metadata_and_digest_formats(
-    constructor: Callable[..., Any],
-    one_shot: Callable[..., bytes],
-    name: str,
-    digest_size: int,
-    block_size: int,
-) -> None:
+def hasher_case(request: pytest.FixtureRequest) -> HasherCase:
+    return request.param
+
+
+def test_hasher_metadata_and_digest_formats(hasher_case: HasherCase) -> None:
+    constructor, one_shot, name, digest_size, block_size = hasher_case
     hasher = constructor(memoryview(b'prefix'), 42)
     assert hasher.update(bytearray(b'-suffix')) is None
     expected = one_shot(b'prefix-suffix', 42)
@@ -41,38 +42,36 @@ def test_hasher_metadata_and_digest_formats(
 
     assert constructor().digest() == one_shot(b'')
 
-    for length in (3, 4, 15, 16, 17):
-        prefix = b'p' * length
-        original = constructor(prefix, seed=42)
-        snapshot = original.copy()
-        assert original.digest() == one_shot(prefix, 42)
-        assert original.update(b'') is None
-        original.update(b'-original')
-        snapshot.update(b'-snapshot')
-        assert original.digest() == one_shot(prefix + b'-original', 42)
-        assert snapshot.digest() == one_shot(prefix + b'-snapshot', 42)
+
+@pytest.mark.parametrize('length', [3, 4, 15, 16, 17])
+def test_hasher_copy_preserves_independent_state(hasher_case: HasherCase, length: int) -> None:
+    constructor, one_shot, *_ = hasher_case
+    prefix = b'p' * length
+    original = constructor(prefix, seed=42)
+    snapshot = original.copy()
+
+    assert original.digest() == one_shot(prefix, 42)
+    assert original.update(b'') is None
+    original.update(b'-original')
+    snapshot.update(b'-snapshot')
+    assert original.digest() == one_shot(prefix + b'-original', 42)
+    assert snapshot.digest() == one_shot(prefix + b'-snapshot', 42)
 
 
-def test_chunked_updates_match_one_shot_at_block_boundaries() -> None:
-    constructors = (
-        (
-            hashcodecs.murmur3_x86_32,
-            lambda data, seed: hashcodecs.murmur3_32(data, seed).to_bytes(4, 'little'),
-        ),
-        (hashcodecs.murmur3_x86_128, hashcodecs.murmur3_x86_128_digest),
-        (hashcodecs.murmur3_x64_128, hashcodecs.murmur3_x64_128_digest),
-    )
+def test_chunked_updates_match_one_shot_at_block_boundaries(hasher_case: HasherCase) -> None:
+    _, one_shot, name, *_ = hasher_case
+    constructor = getattr(hashcodecs, name)
+
     for length in range(65):
         payload = bytes((index * 43 + 5) & 0xFF for index in range(length))
-        for constructor, one_shot in constructors:
-            actual = constructor(seed=0xFEEDBEEF)
-            for offset in range(0, length, 3):
-                actual.update(payload[offset : offset + 3])
-            assert actual.digest() == one_shot(payload, 0xFEEDBEEF)
+        actual = constructor(seed=0xFEEDBEEF)
+        for offset in range(0, length, 3):
+            actual.update(payload[offset : offset + 3])
+        assert actual.digest() == one_shot(payload, 0xFEEDBEEF), f'{length=}'
 
 
-@pytest.mark.parametrize('constructor', [murmur3.murmur3_x86_32, murmur3.murmur3_x86_128, murmur3.murmur3_x64_128])
-def test_hasher_rejects_invalid_inputs(constructor: Callable[..., Any]) -> None:
+def test_hasher_rejects_invalid_inputs(hasher_case: HasherCase) -> None:
+    constructor, *_ = hasher_case
     with pytest.raises(TypeError):
         constructor([1, 2, 3])
     with pytest.raises(OverflowError):
@@ -82,8 +81,8 @@ def test_hasher_rejects_invalid_inputs(constructor: Callable[..., Any]) -> None:
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python buffer callbacks')
-@pytest.mark.parametrize('constructor', [murmur3.murmur3_x86_32, murmur3.murmur3_x86_128, murmur3.murmur3_x64_128])
-def test_reject_reentrant_updates(constructor: Callable[..., Any]) -> None:
+def test_reject_reentrant_updates(hasher_case: HasherCase) -> None:
+    constructor, *_ = hasher_case
     hasher = constructor(b'prefix')
 
     class Reentrant:

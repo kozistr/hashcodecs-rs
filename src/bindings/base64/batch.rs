@@ -202,9 +202,7 @@ impl BatchCodec<'_> {
     ) -> PyResult<usize> {
         match self {
             Self::Encode(encoder) => encode_into(input, output, encoder),
-            Self::Decode(decoder) => {
-                decoder.decode_into_after_warning(output.py(), input, output, warned)
-            }
+            Self::Decode(decoder) => decoder.decode_into(input, output, warned),
         }
     }
 }
@@ -644,7 +642,7 @@ pub(super) fn b64decode_batch_into_parsed<'py>(
             let input = BytesLike::Bytes(unsafe { items[index].cast_unchecked::<PyBytes>() });
             Ok(PyInt::new(
                 py,
-                decoder.decode_into(py, &input, outputs.get(index))?,
+                decoder.decode_into(&input, outputs.get(index), None)?,
             ))
         });
     }

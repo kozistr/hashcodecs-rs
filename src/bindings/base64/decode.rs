@@ -199,33 +199,25 @@ impl PreparedDecoder {
 
     pub(super) fn decode_into<'py>(
         &self,
-        py: Python<'py>,
         input: &BytesLike<'_, 'py>,
         output: &Bound<'py, PyByteArray>,
-    ) -> PyResult<usize> {
-        self.decode_into_after_warning(py, input, output, None)
-    }
-
-    pub(super) fn decode_into_after_warning<'py>(
-        &self,
-        py: Python<'py>,
-        input: &BytesLike<'_, 'py>,
-        output: &Bound<'py, PyByteArray>,
-        warned: Option<u8>,
+        reported_warning: Option<u8>,
     ) -> PyResult<usize> {
         #[cfg(Py_GIL_DISABLED)]
         if let Some(input) = input.snapshot_mutable()? {
-            return self.decode_into_after_warning(py, &BytesLike::OwnedVec(input), output, warned);
+            return self.decode_into(&BytesLike::OwnedVec(input), output, reported_warning);
         }
 
         if let Some(input) = input.snapshot_for_output(output)? {
-            return self.decode_into_after_warning(py, &BytesLike::OwnedVec(input), output, warned);
+            return self.decode_into(&BytesLike::OwnedVec(input), output, reported_warning);
         }
 
+        let py = output.py();
         let warning = self.legacy_warning_byte(input);
 
         if warning.is_some() {
-            let pending_warning = warning.filter(|&byte| Some(byte) != warned);
+            // Batch validation can report this warning before a later input callback.
+            let pending_warning = warning.filter(|&byte| Some(byte) != reported_warning);
             let decoded = self.execute(
                 py,
                 input,
@@ -905,7 +897,7 @@ pub(super) fn standard_b64decode_into(
 ) -> PyResult<usize> {
     let input = ascii_or_bytes(py, s, "s")?;
     let input = input.into_stable_after_callbacks(true)?;
-    PreparedDecoder::try_new(py, DecodePolicy::standard())?.decode_into(py, &input, output)
+    PreparedDecoder::try_new(py, DecodePolicy::standard())?.decode_into(&input, output, None)
 }
 
 fn urlsafe_b64decode_with<'py, T>(
@@ -966,7 +958,7 @@ pub(super) fn urlsafe_b64decode_into(
     padded: Argument,
 ) -> PyResult<usize> {
     urlsafe_b64decode_with(py, s, padded, true, |decoder, input| {
-        decoder.decode_into(py, input, output)
+        decoder.decode_into(input, output, None)
     })
 }
 
@@ -995,7 +987,7 @@ pub(super) fn b64decode_into(
             canonical,
             before_output_write: true,
         },
-        |decoder, input| decoder.decode_into(py, input, output),
+        |decoder, input| decoder.decode_into(input, output, None),
     )
 }
 

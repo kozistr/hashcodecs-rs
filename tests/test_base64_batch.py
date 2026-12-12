@@ -68,6 +68,10 @@ def test_base64_batch_empty_single_heterogeneous_and_ordered() -> None:
     assert base64.b64decode_batch(encoded, validate=True) == decoded
     assert hashcodecs.b64decode_batch(encoded, validate=True) == decoded
 
+    output = bytearray(b'....')
+    assert base64.b64decode_batch_into(['YWJj'], [output], validate=True) == [3]
+    assert output == b'abc.'
+
 
 @pytest.mark.parametrize('batch_size', [8, 64, 1024])
 def test_base64_batch_cardinalities_and_boundaries(batch_size: int) -> None:

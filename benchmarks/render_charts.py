@@ -459,7 +459,7 @@ def render_performance_at_a_glance(charts: Sequence[Chart]) -> str:
             (
                 '<text x="600" y="433" text-anchor="middle" fill="#637083" '
                 'font-family="Segoe UI,Arial,sans-serif" font-size="12">'
-                'Intel Core Ultra 7 265K \u2022 Windows 10 x64 \u2022 pinned CPU \u2022 15 samples</text>'
+                'Intel Core Ultra 7 265K \u2022 Windows 10 x64 and WSL 2 \u2022 pinned CPU \u2022 15 samples</text>'
             ),
             '</svg>',
         )

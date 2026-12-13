@@ -151,7 +151,8 @@ CPython boundary, and safety invariants.
 
 ## Benchmarks
 
-Run the suite on Windows 10 x64 with an Intel Core Ultra 7 265K. Pin one logical CPU and run each case in one thread.
+The benchmarks use Windows 10 x64 and Linux (WSL 2) on an Intel Core Ultra 7 265K. Run each case on one pinned
+logical CPU.
 Collect 50 Rust samples and 15 Python samples. Higher throughput wins.
 Use free-threaded CPython 3.15.0 with the GIL disabled for all Python charts.
 

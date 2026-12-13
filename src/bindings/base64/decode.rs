@@ -176,10 +176,14 @@ impl PreparedDecoder {
             return self.batch_decoded_len(py, &BytesLike::OwnedVec(input));
         }
 
-        if self.route == (DecodeRoute::Strict { urlsafe_315: false })
-            && let NativeDecoder::Direct(alphabet, Padding::Padded) =
-                self.strict_decoder(self.policy.padding)
-        {
+        let decoder = match self.route {
+            DecodeRoute::Strict { urlsafe_315: false } => {
+                Some(self.strict_decoder(self.policy.padding))
+            }
+            _ => None,
+        };
+
+        if let Some(NativeDecoder::Direct(alphabet, Padding::Padded)) = decoder {
             let length = match strict_decoded_len(py, input, alphabet) {
                 Ok(length) => length,
                 Err(_) => decode_with_binascii(

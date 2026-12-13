@@ -145,6 +145,31 @@ def test_decode_into_stops_before_later_string_callback() -> None:
     assert outputs == [b'abc...', b'abc...', b'......']
 
 
+def test_decode_into_checks_padded_length_before_later_string_callback() -> None:
+    events: list[str] = []
+    encoded = b'YWJj' * 64 + b'YR=='
+    expected = b'abc' * 64 + b'a'
+    outputs = [bytearray(b'.' * (len(expected) - 1)), bytearray(b'......')]
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            events.append('encode')
+            return b'Z2hp'
+
+    items = [encoded, LaterInput('Z2hp')]
+
+    with pytest.raises(ValueError, match=f'requires {len(expected)} bytes'):
+        base64.b64decode_batch_into(items, outputs, validate=True)
+
+    assert events == []
+    assert outputs == [b'.' * (len(expected) - 1), b'......']
+
+    outputs[0].extend(b'..')
+    assert base64.b64decode_batch_into(items, outputs, validate=True) == [len(expected), 3]
+    assert events == ['encode']
+    assert outputs == [expected + b'.', b'ghi...']
+
+
 @pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')
 def test_decode_into_reports_error_when_a_release_hook_repairs_the_input() -> None:
     bad_input = bytearray(b'YWJ!')

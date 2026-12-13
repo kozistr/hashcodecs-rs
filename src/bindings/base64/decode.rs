@@ -20,7 +20,8 @@ use super::policy::{
 use super::scan::is_lenient_symbol;
 use super::staging::{output_too_small, with_output_ptr};
 use super::strict::{
-    decode_strict, decode_strict_into, decode_unpadded, decode_unpadded_into, translate_altchars,
+    decode_strict, decode_strict_into, decode_unpadded, decode_unpadded_into, strict_decoded_len,
+    translate_altchars,
 };
 use crate::base64::{Base64Error, DecodeAlphabet, STANDARD_ALPHABET};
 use crate::bindings::buffer::{
@@ -173,6 +174,27 @@ impl PreparedDecoder {
         #[cfg(Py_GIL_DISABLED)]
         if let Some(input) = input.snapshot_mutable()? {
             return self.batch_decoded_len(py, &BytesLike::OwnedVec(input));
+        }
+
+        // Preflight needs the length and validity before later callbacks run.
+        if self.route == (DecodeRoute::Strict { urlsafe_315: false })
+            && let NativeDecoder::Direct(alphabet, Padding::Padded) =
+                self.strict_decoder(self.policy.padding)
+        {
+            let length = match strict_decoded_len(py, input, alphabet) {
+                Ok(length) => length,
+                Err(_) => decode_with_binascii(
+                    py,
+                    self.semantics,
+                    input,
+                    self.policy.altchars,
+                    Validation::Strict,
+                    Padding::Padded,
+                )?
+                .as_bytes()
+                .len(),
+            };
+            return Ok((length, self.legacy_warning_byte(input)));
         }
 
         let decoded = self.execute(py, input, &Allocating, WarningScan::Complete(None))?;

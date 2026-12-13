@@ -338,10 +338,10 @@ pub(super) unsafe fn decode_configured_bytes<'py>(
 
     #[cfg(Py_3_15)]
     {
-        const SCRATCH_CAPACITY: usize = 256;
+        const STACK_OUTPUT_CAPACITY: usize = 256;
 
-        if capacity <= SCRATCH_CAPACITY {
-            let mut scratch = MaybeUninit::<[u8; SCRATCH_CAPACITY]>::uninit();
+        if capacity <= STACK_OUTPUT_CAPACITY {
+            let mut scratch = MaybeUninit::<[u8; STACK_OUTPUT_CAPACITY]>::uninit();
             let output = scratch.as_mut_ptr().cast::<u8>();
             let Some(written) = decode(output) else {
                 return Ok(None);

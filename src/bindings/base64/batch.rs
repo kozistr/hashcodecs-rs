@@ -281,7 +281,9 @@ fn stage_snapshots<'py>(
 fn release_batch_exports(_py: Python<'_>, prepared: &mut [PreparedBatchItem<'_>]) -> PyResult<()> {
     stage_snapshots(prepared, |input, policy| {
         // A temporary memoryview returned by a string subclass is not retained by the items list.
-        input.snapshot_before_output_write(policy == SnapshotPolicy::ReleaseBeforeWrite)
+        input.snapshot_if(
+            input.needs_snapshot_before_write(policy == SnapshotPolicy::ReleaseBeforeWrite),
+        )
     })
 }
 
@@ -291,7 +293,7 @@ fn release_batch_exports<'py>(
     prepared: &mut [PreparedBatchItem<'py>],
 ) -> PyResult<()> {
     let needs_snapshot = |input: &BytesLike<'_, '_>, policy| {
-        input.needs_snapshot_before_output_write(policy == SnapshotPolicy::ReleaseBeforeWrite)
+        input.needs_snapshot_before_write(policy == SnapshotPolicy::ReleaseBeforeWrite)
     };
     let mut snapshots = prepared.iter().filter_map(|item| {
         item.input

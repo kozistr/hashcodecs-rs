@@ -307,8 +307,8 @@ fn release_batch_exports<'py>(
         .try_fold(first.len(), |total, input| total.checked_add(input.len()))
         .ok_or_else(|| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
 
-    // SAFETY: Each retained export fixes its length. Allocation and copying do not
-    // invoke Python callbacks. The GIL protects all source bytes until copied.
+    // SAFETY: Live exports fix the source lengths. The destination is fresh, and
+    // the GIL protects the sources through allocation and copying without callbacks.
     let (owner, ()) = unsafe {
         pybytes_with_len(py, total, |mut destination| {
             for input in std::iter::once(first).chain(snapshots) {

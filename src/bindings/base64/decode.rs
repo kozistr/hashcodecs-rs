@@ -196,7 +196,6 @@ impl<'py> DecodeOutput<'py> for DecodedLength {
     ) -> PyResult<Result<usize, Base64Error>> {
         let detach = input.detach_safe() && input.len() >= BASE64_DETACH_THRESHOLD;
 
-        // SAFETY: Only detach when the storage stays valid without the GIL.
         Ok(unsafe {
             input.with_bytes(|input| {
                 let count = || {
@@ -241,7 +240,6 @@ impl<'py> CachedFallback<'py> {
         py: Python<'py>,
         input: &BytesLike<'_, 'py>,
     ) -> Option<PyResult<Bound<'py, PyBytes>>> {
-        // SAFETY: The comparison neither executes Python nor detaches.
         unsafe { input.with_bytes(|input| input == self.input) }.then(|| {
             self.result
                 .as_ref()

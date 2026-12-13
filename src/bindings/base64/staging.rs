@@ -325,11 +325,8 @@ pub(super) fn output_too_small(required: usize, provided: usize) -> PyErr {
     ))
 }
 
-/// Decode into temporary storage and publish only the initialized prefix.
-///
 /// # Safety
-/// The callback may write at most the bound for this input. A successful result
-/// must give the number of initialized bytes at the start of the output.
+/// `decode` must stay within the output bound. `Some(n)` requires the first `n` bytes to be initialized.
 #[inline]
 pub(super) unsafe fn decode_configured_bytes<'py>(
     py: Python<'py>,
@@ -350,7 +347,6 @@ pub(super) unsafe fn decode_configured_bytes<'py>(
                 return Ok(None);
             };
 
-            // SAFETY: The callback initialized this prefix, which fits in Py_ssize_t.
             let bytes = unsafe {
                 ffi::PyBytes_FromStringAndSize(output.cast(), written as ffi::Py_ssize_t)
             };

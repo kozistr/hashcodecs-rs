@@ -143,64 +143,88 @@ pub(crate) fn validate<A: Decoder>(input: &[u8]) -> Result<usize, Base64Error> {
 pub(crate) unsafe fn decode_prefix<A: Decoder>(input: &[u8], output: *mut u8) -> (usize, usize) {
     let mut source = 0;
     let mut destination = 0;
-    // Match `decode`'s store shape after this group validates.
     let use_wide_overlapping_stores = output.addr() & 63 == 32;
 
-    while source + 128 <= input.len() {
-        let (first, first_error) = unsafe { A::decode_indices_32(input.as_ptr().add(source)) };
-        let (second, second_error) =
-            unsafe { A::decode_indices_32(input.as_ptr().add(source + 32)) };
-        let errors = _mm256_or_si256(first_error, second_error);
-        let (third, third_error) = unsafe { A::decode_indices_32(input.as_ptr().add(source + 64)) };
-        let errors = _mm256_or_si256(errors, third_error);
-        let (fourth, fourth_error) =
-            unsafe { A::decode_indices_32(input.as_ptr().add(source + 96)) };
-        let errors = _mm256_or_si256(errors, fourth_error);
+    let rejected_block = 'blocks: {
+        while source + 128 <= input.len() {
+            let (first, first_error) = unsafe { A::decode_indices_32(input.as_ptr().add(source)) };
+            let (second, second_error) =
+                unsafe { A::decode_indices_32(input.as_ptr().add(source + 32)) };
+            let (third, third_error) =
+                unsafe { A::decode_indices_32(input.as_ptr().add(source + 64)) };
+            let (fourth, fourth_error) =
+                unsafe { A::decode_indices_32(input.as_ptr().add(source + 96)) };
+            let group_errors = _mm256_or_si256(
+                _mm256_or_si256(first_error, second_error),
+                _mm256_or_si256(third_error, fourth_error),
+            );
 
-        if _mm256_testz_si256(errors, errors) == 0 {
-            break;
+            if _mm256_testz_si256(group_errors, group_errors) == 0 {
+                for (indices, errors) in [
+                    (first, first_error),
+                    (second, second_error),
+                    (third, third_error),
+                ] {
+                    if _mm256_testz_si256(errors, errors) == 0 {
+                        break 'blocks Some((indices, errors));
+                    }
+
+                    unsafe { store_24_exact(output.add(destination), pack_32(indices)) };
+                    source += 32;
+                    destination += 24;
+                }
+
+                break 'blocks Some((fourth, fourth_error));
+            }
+
+            if use_wide_overlapping_stores {
+                unsafe { store_24_padded_wide(output.add(destination), pack_32(first)) };
+                unsafe { store_24_padded_wide(output.add(destination + 24), pack_32(second)) };
+                unsafe { store_24_padded_wide(output.add(destination + 48), pack_32(third)) };
+            } else {
+                unsafe { store_24_padded(output.add(destination), pack_32(first)) };
+                unsafe { store_24_padded(output.add(destination + 24), pack_32(second)) };
+                unsafe { store_24_padded(output.add(destination + 48), pack_32(third)) };
+            }
+
+            unsafe { store_24_exact(output.add(destination + 72), pack_32(fourth)) };
+
+            source += 128;
+            destination += 96;
         }
 
-        // All four blocks are valid. Each following store replaces the
-        // preceding overlap; the final exact store bounds writes to this prefix.
-        if use_wide_overlapping_stores {
-            unsafe { store_24_padded_wide(output.add(destination), pack_32(first)) };
-            unsafe { store_24_padded_wide(output.add(destination + 24), pack_32(second)) };
-            unsafe { store_24_padded_wide(output.add(destination + 48), pack_32(third)) };
-        } else {
-            unsafe { store_24_padded(output.add(destination), pack_32(first)) };
-            unsafe { store_24_padded(output.add(destination + 24), pack_32(second)) };
-            unsafe { store_24_padded(output.add(destination + 48), pack_32(third)) };
+        while source + 32 <= input.len() {
+            let (indices, errors) = unsafe { A::decode_indices_32(input.as_ptr().add(source)) };
+
+            if _mm256_testz_si256(errors, errors) == 0 {
+                break 'blocks Some((indices, errors));
+            }
+
+            unsafe { store_24_exact(output.add(destination), pack_32(indices)) };
+
+            source += 32;
+            destination += 24;
         }
 
-        unsafe { store_24_exact(output.add(destination + 72), pack_32(fourth)) };
+        None
+    };
 
-        source += 128;
-        destination += 96;
-    }
+    let (indices, errors) = match rejected_block {
+        Some((indices, errors)) => (
+            _mm256_castsi256_si128(indices),
+            _mm256_castsi256_si128(errors),
+        ),
+        None if source + 16 <= input.len() => unsafe {
+            A::decode_indices_16(input.as_ptr().add(source))
+        },
+        None => return (source, destination),
+    };
 
-    while source + 32 <= input.len() {
-        let (indices, errors) = unsafe { A::decode_indices_32(input.as_ptr().add(source)) };
+    if !ssse3::has_errors(errors) {
+        unsafe { store_12_exact(output.add(destination), pack_16_indices(indices)) };
 
-        if _mm256_testz_si256(errors, errors) == 0 {
-            break;
-        }
-
-        unsafe { store_24_exact(output.add(destination), pack_32(indices)) };
-
-        source += 32;
-        destination += 24;
-    }
-
-    if source + 16 <= input.len() {
-        let (indices, errors) = unsafe { A::decode_indices_16(input.as_ptr().add(source)) };
-
-        if !ssse3::has_errors(errors) {
-            unsafe { store_12_exact(output.add(destination), pack_16_indices(indices)) };
-
-            source += 16;
-            destination += 12;
-        }
+        source += 16;
+        destination += 12;
     }
 
     (source, destination)

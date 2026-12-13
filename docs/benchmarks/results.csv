@@ -255,14 +255,14 @@ Python Base64 ASCII string throughput,Standard decode,1 KiB,pybase64,5.60
 Python Base64 ASCII string throughput,Standard decode,4 KiB,pybase64,14.20
 Python Base64 ASCII string throughput,Standard decode,1 MiB,pybase64,28.04
 Python Base64 ASCII string throughput,Standard decode,8 MiB,pybase64,19.61
-Lenient Python Base64 throughput,MIME whitespace,1 KiB,returned bytes,3.97
-Lenient Python Base64 throughput,MIME whitespace,4 KiB,returned bytes,5.15
-Lenient Python Base64 throughput,MIME whitespace,1 MiB,returned bytes,5.66
-Lenient Python Base64 throughput,MIME whitespace,8 MiB,returned bytes,5.47
-Lenient Python Base64 throughput,MIME whitespace,1 KiB,reusable bytearray,3.75
-Lenient Python Base64 throughput,MIME whitespace,4 KiB,reusable bytearray,4.66
-Lenient Python Base64 throughput,MIME whitespace,1 MiB,reusable bytearray,5.02
-Lenient Python Base64 throughput,MIME whitespace,8 MiB,reusable bytearray,4.62
+Lenient Python Base64 throughput,MIME whitespace,1 KiB,returned bytes,4.23
+Lenient Python Base64 throughput,MIME whitespace,4 KiB,returned bytes,5.49
+Lenient Python Base64 throughput,MIME whitespace,1 MiB,returned bytes,5.75
+Lenient Python Base64 throughput,MIME whitespace,8 MiB,returned bytes,5.09
+Lenient Python Base64 throughput,MIME whitespace,1 KiB,reusable bytearray,3.69
+Lenient Python Base64 throughput,MIME whitespace,4 KiB,reusable bytearray,4.73
+Lenient Python Base64 throughput,MIME whitespace,1 MiB,reusable bytearray,4.98
+Lenient Python Base64 throughput,MIME whitespace,8 MiB,reusable bytearray,4.00
 Lenient Python Base64 throughput,MIME whitespace,1 KiB,CPython,2.05
 Lenient Python Base64 throughput,MIME whitespace,4 KiB,CPython,2.79
 Lenient Python Base64 throughput,MIME whitespace,1 MiB,CPython,3.13
@@ -271,14 +271,14 @@ Lenient Python Base64 throughput,MIME whitespace,1 KiB,pybase64,3.26
 Lenient Python Base64 throughput,MIME whitespace,4 KiB,pybase64,4.09
 Lenient Python Base64 throughput,MIME whitespace,1 MiB,pybase64,4.38
 Lenient Python Base64 throughput,MIME whitespace,8 MiB,pybase64,4.18
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,returned bytes,4.06
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,returned bytes,5.32
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,returned bytes,5.85
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,8 MiB,returned bytes,5.63
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,reusable bytearray,3.87
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,reusable bytearray,4.73
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,reusable bytearray,5.12
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,8 MiB,reusable bytearray,4.70
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,returned bytes,4.28
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,returned bytes,5.68
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,returned bytes,6.05
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,8 MiB,returned bytes,5.31
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,reusable bytearray,4.01
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,reusable bytearray,4.90
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,reusable bytearray,5.13
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,8 MiB,reusable bytearray,4.04
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,CPython,2.06
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,CPython,2.84
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,CPython,3.18

@@ -21,6 +21,8 @@
 - Follow the [style guide](docs/STYLE_GUIDE.md) in implementations, bindings, tests, benchmarks, fuzz targets, and generated-code templates. Keep unrelated style migrations separate from functional changes.
 - Preserve public APIs, buffer contracts, and measured optimizations during style work.
 - Prefer early returns, clear names, and blank lines between logical blocks. Avoid redundant wrappers and use comments to explain constraints the code cannot show.
+- Keep `docs/` and `BENCHMARK.md` focused on general project documentation and maintained benchmark charts.
+  Record experiment-specific results in the PR description or experiment logs.
 
 ## Validation
 

@@ -185,6 +185,30 @@ pub(super) fn encode_small_padded<'py>(
     Ok(output)
 }
 
+fn encode_padded_bytes<'py>(
+    input: &Bound<'py, PyBytes>,
+    urlsafe: bool,
+) -> PyResult<Bound<'py, PyBytes>> {
+    let py = input.py();
+    let input = input.as_bytes();
+
+    // SAFETY: The borrowed bytes stay alive across detachment. The fresh output is disjoint.
+    let (output, ()) = unsafe {
+        pybytes_with_len(py, encoded_len(input.len()), |output| {
+            let address = output as usize;
+            let encode = move || encode_to_ptr(input, address as *mut u8, urlsafe);
+
+            if input.len() >= BASE64_DETACH_THRESHOLD {
+                py.detach(encode);
+            } else {
+                encode();
+            }
+        })
+    }?;
+
+    Ok(output)
+}
+
 pub(super) fn encode<'py>(
     py: Python<'py>,
     input: &BytesLike<'_, '_>,
@@ -465,12 +489,13 @@ pub(super) fn standard_b64encode<'py>(
     py: Python<'py>,
     s: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyBytes>> {
-    let input = if PyBytes::is_exact_type_of(s) {
-        BytesLike::Bytes(unsafe { s.cast_unchecked::<PyBytes>() })
-    } else {
-        crate::bindings::buffer::binascii_contiguous_bytes_like(s)?
-    };
+    if PyBytes::is_exact_type_of(s) {
+        let bytes = unsafe { s.cast_unchecked::<PyBytes>() };
 
+        return encode_padded_bytes(bytes, false);
+    }
+
+    let input = crate::bindings::buffer::binascii_contiguous_bytes_like(s)?;
     encode(py, &input, None, true, None)
 }
 
@@ -491,10 +516,14 @@ pub(super) fn urlsafe_b64encode<'py>(
     padded: Argument,
 ) -> PyResult<Bound<'py, PyBytes>> {
     if PyBytes::is_exact_type_of(s) {
-        let input = BytesLike::Bytes(unsafe { s.cast_unchecked::<PyBytes>() });
+        let bytes = unsafe { s.cast_unchecked::<PyBytes>() };
         let padded = padded.truthy(py)?;
 
-        return encode(py, &input, Some(*b"-_"), padded, None);
+        return if padded {
+            encode_padded_bytes(bytes, true)
+        } else {
+            encode(py, &BytesLike::Bytes(bytes), Some(*b"-_"), false, None)
+        };
     }
 
     let input = binascii_contiguous_bytes_like_exported(s)?;
@@ -528,13 +557,17 @@ pub(super) fn b64encode<'py>(
     wrapcol: Argument,
 ) -> PyResult<Bound<'py, PyBytes>> {
     if altchars.is_none() && PyBytes::is_exact_type_of(s) {
-        let input = BytesLike::Bytes(unsafe { s.cast_unchecked::<PyBytes>() });
+        let bytes = unsafe { s.cast_unchecked::<PyBytes>() };
         let padded = padded.truthy(py)?;
         let wrapcol = parse_wrapcol(py, wrapcol)?;
 
+        if padded && wrapcol.is_none() {
+            return encode_padded_bytes(bytes, false);
+        }
+
         return encode_with_prepared(
             py,
-            &input,
+            &BytesLike::Bytes(bytes),
             &PreparedEncoder::with_alphabet(EncodeAlphabet::Standard, padded, wrapcol),
         );
     }

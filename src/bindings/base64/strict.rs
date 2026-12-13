@@ -16,6 +16,30 @@ use crate::base64::{
 use crate::bindings::buffer::BytesLike;
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 
+pub(super) fn strict_decoded_len(
+    py: Python<'_>,
+    input: &BytesLike<'_, '_>,
+    alphabet: DecodeAlphabet,
+) -> Result<usize, Base64Error> {
+    let detach = input.detach_safe() && input.len() >= BASE64_DETACH_THRESHOLD;
+
+    // SAFETY: Only detach when the borrowed storage stays valid without the GIL.
+    unsafe {
+        input.with_bytes(|input| {
+            let layout = decode_layout(input)?;
+            let validate = || layout.validate(input, alphabet);
+
+            if detach {
+                py.detach(validate)
+            } else {
+                validate()
+            }?;
+
+            Ok(layout.output_len())
+        })
+    }
+}
+
 pub(super) fn decode_strict<'py>(
     py: Python<'py>,
     input: &BytesLike<'_, '_>,

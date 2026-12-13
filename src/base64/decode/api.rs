@@ -636,6 +636,17 @@ impl DecodeLayout {
     pub(crate) fn output_len(self) -> usize {
         self.output_len
     }
+
+    #[inline]
+    #[cfg(feature = "python")]
+    pub(crate) fn validate(
+        self,
+        input: &[u8],
+        alphabet: DecodeAlphabet,
+    ) -> Result<(), Base64Error> {
+        assert_eq!(input.len(), self.input_len);
+        validate_alphabet(&input[..input.len() - self.padding], alphabet)
+    }
 }
 
 /// # Safety

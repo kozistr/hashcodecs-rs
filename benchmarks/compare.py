@@ -6,7 +6,9 @@ import argparse
 import base64
 import gc
 import importlib.util
+import tracemalloc
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -67,10 +69,13 @@ def compare_base64(args: argparse.Namespace, modules: tuple[ModuleType, ModuleTy
                     else:
                         source = {'bytes': bytes, 'bytearray': bytearray, 'memoryview': memoryview}[kind](source)
                     kwargs = {} if altchars is None else {'altchars': altchars}
+                    name = 'b64encode' if operation == 'encode' else 'b64decode'
+                    if operation == 'encode' and args.named_encoders and alphabet != 'custom':
+                        name = f'{alphabet}_b64encode'
+                        kwargs = {}
                     if operation == 'decode':
                         kwargs['validate'] = True
                     for output in args.outputs:
-                        name = 'b64encode' if operation == 'encode' else 'b64decode'
                         # Use the same address for both builds so alignment
                         # and cache placement cannot favor either kernel.
                         buffer = bytearray(len(expected))
@@ -84,7 +89,7 @@ def compare_base64(args: argparse.Namespace, modules: tuple[ModuleType, ModuleTy
                                 assert buffer == expected
                             else:
                                 assert result == expected
-                            calls.append(lambda f=function, a=arguments, kw=kwargs: f(*a, **kw))
+                            calls.append(partial(function, *arguments, **kwargs))
                         before, after = compare((calls[0], calls[1]), args.samples, args.minimum_sample_seconds)
                         scale = size / 1024**3
                         print(
@@ -92,6 +97,45 @@ def compare_base64(args: argparse.Namespace, modules: tuple[ModuleType, ModuleTy
                             f'{scale / before:.3f},{scale / after:.3f},{(before / after - 1) * 100:+.2f}',
                             flush=True,
                         )
+
+
+def compare_base64_preflight(args: argparse.Namespace, modules: tuple[ModuleType, ModuleType]) -> None:
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            return b'YQ=='
+
+    baseline, candidate = modules
+    print('bytes,baseline_gib_s,candidate_gib_s,change_percent,baseline_peak_bytes,candidate_peak_bytes', flush=True)
+    for size in args.sizes:
+        payload = data(size)
+        items = [base64.b64encode(payload), LaterInput('YQ==')]
+        outputs = [bytearray(size), bytearray(1)]
+
+        calls = (
+            partial(baseline.b64decode_batch_into, items, outputs, validate=True),
+            partial(candidate.b64decode_batch_into, items, outputs, validate=True),
+        )
+        peaks = []
+        for call in calls:
+            outputs[0][:] = bytes(size)
+            outputs[1][0] = 0
+            assert call() == [size, 1]
+            assert outputs == [payload, b'a']
+
+            tracemalloc.start()
+            try:
+                result = call()
+                peaks.append(tracemalloc.get_traced_memory()[1])
+            finally:
+                tracemalloc.stop()
+            assert result == [size, 1]
+
+        before, after = compare(calls, args.samples, args.minimum_sample_seconds, rates=True)
+        scale = (size + 1) / 1024**3
+        print(
+            f'{size},{before * scale:.3f},{after * scale:.3f},{(after / before - 1) * 100:+.2f},{peaks[0]},{peaks[1]}',
+            flush=True,
+        )
 
 
 def compare_xxh3(arguments: argparse.Namespace, modules: tuple[ModuleType, ModuleType]) -> None:
@@ -140,11 +184,14 @@ def main() -> None:
         '--operations', nargs='+', choices=['encode', 'decode', 'lenient', 'mime'], default=['encode', 'decode']
     )
     base.add_argument('--outputs', nargs='+', choices=['returned', 'into'], default=['returned', 'into'])
+    base.add_argument('--named-encoders', action='store_true', help='use the dedicated standard and URL-safe encoders')
+    preflight = codecs.add_parser('base64-preflight', help='compare strict decode batches with a later input callback')
+    preflight.add_argument('--sizes', type=positive_int, nargs='+', default=[1024, 4096, 1048576, 8388608])
     xxh3 = codecs.add_parser('xxh3', help='compare returned XXH3 batch calls')
     xxh3.add_argument('--batch-counts', type=positive_int, nargs='+', default=[32])
     xxh3.add_argument('--sizes', type=positive_int, nargs='+', default=[64, 1024, 4096, 8192])
     xxh3.add_argument('--kinds', choices=['bytes', 'bytearray', 'memoryview'], nargs='+', default=['bytes'])
-    for codec in (base, xxh3):
+    for codec in (base, preflight, xxh3):
         codec.add_argument('baseline', type=Path)
         codec.add_argument('candidate', type=Path)
         add_timing_arguments(codec)
@@ -161,6 +208,8 @@ def main() -> None:
     try:
         if arguments.codec == 'base64':
             compare_base64(arguments, modules)
+        elif arguments.codec == 'base64-preflight':
+            compare_base64_preflight(arguments, modules)
         else:
             compare_xxh3(arguments, modules)
     finally:

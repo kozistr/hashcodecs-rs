@@ -2,7 +2,10 @@ import ast
 import base64 as stdlib_base64
 import binascii
 import inspect
+import os
+import subprocess
 import sys
+import sysconfig
 import warnings
 from collections.abc import Callable
 from pathlib import Path
@@ -56,6 +59,45 @@ def test_public_apis_match_cpython_at_block_boundaries(length: int, urlsafe: boo
         assert encoded == expected + b'\xa5' * extra
         assert decode_into(expected, decoded) == length
         assert decoded == payload + b'\xa5' * extra
+
+
+@pytest.mark.skipif(
+    sys.platform != 'linux' or sysconfig.get_config_var('Py_GIL_DISABLED'),
+    reason='requires Linux address-space limits and the system allocator',
+)
+def test_padded_bytes_encode_reports_allocation_failure(tmp_path: Path) -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            '-c',
+            """
+import os
+import resource
+from pathlib import Path
+
+from hashcodecs import standard_b64encode
+
+payload = bytes(8 * 1024 * 1024)
+pages = int(Path('/proc/self/statm').read_text().split()[0])
+limit = pages * os.sysconf('SC_PAGE_SIZE') + 1024 * 1024
+_, hard = resource.getrlimit(resource.RLIMIT_AS)
+resource.setrlimit(resource.RLIMIT_AS, (limit, hard))
+try:
+    standard_b64encode(payload)
+except MemoryError:
+    pass
+else:
+    raise AssertionError('output allocation must fail')
+""",
+        ],
+        cwd=tmp_path,
+        env={**os.environ, 'PYTHONMALLOC': 'malloc'},
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_alphabets_and_lenient_padding() -> None:

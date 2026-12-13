@@ -4,7 +4,7 @@
 AVX2, SSE4.1, or SSSE3; on AArch64 it can use NEON. MurmurHash3 and the long-input XXH3 paths similarly select
 available vector backends. Every path has a scalar fallback.
 
-The charts below were recorded on Windows 10 x64 with an Intel Core Ultra 7 265K. They include returned-output
+The charts use Windows 10 x64 and Linux (WSL 2) on an Intel Core Ultra 7 265K. They include returned-output
 allocation except where a reusable-buffer chart says otherwise. Higher is better.
 
 ## Rust

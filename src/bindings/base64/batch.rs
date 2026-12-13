@@ -10,11 +10,14 @@ use pyo3::prelude::*;
 use pyo3::sync::critical_section::with_critical_section;
 use pyo3::types::{PyAny, PyByteArray, PyBytes, PyInt, PyList, PyMemoryView, PyString};
 
+use super::decode::BatchDecode;
 #[cfg(not(Py_GIL_DISABLED))]
 use super::encode::encode_small_padded;
 use super::encode::{PreparedEncoder, encode_into, encode_with_prepared};
 use super::policy::{DecodePolicy, PreparedDecoder};
 use super::staging::output_too_small;
+#[cfg(not(Py_GIL_DISABLED))]
+use super::staging::pybytes_with_len;
 use crate::bindings::buffer::{
     BufferRange, BytesLike, ascii_or_bytes, ascii_or_bytes_owned, contiguous_bytes_like,
     contiguous_bytes_like_owned, with_bytearray,
@@ -165,44 +168,55 @@ impl BatchCodec<'_> {
         }
     }
 
-    fn check_output(
+    fn check_output<'py>(
         self,
-        input: &BytesLike<'_, '_>,
-        output: &Bound<'_, PyByteArray>,
-    ) -> Result<Option<u8>, PreflightError> {
-        let (required, warned) = match self {
-            Self::Encode(encoder) => (encoder.output_len(input.len()), None),
+        item: &Bound<'py, PyAny>,
+        prepared: Option<&PreparedBatchItem<'py>>,
+        output: &Bound<'py, PyByteArray>,
+        state: &mut BatchDecode<'py>,
+    ) -> Result<(), PreflightError> {
+        let parsed;
+        let input = if let Some(prepared) = prepared {
+            prepared
+                .input
+                .as_ref()
+                .expect("prepared inputs precede the first error")
+        } else {
+            parsed = self.parse(item).map_err(PreflightError::BeforeWrite)?;
+            &parsed
+        };
+
+        let required = match self {
+            Self::Encode(encoder) => encoder.output_len(input.len()),
             Self::Decode(decoder) => {
                 let (required, warning) = decoder
-                    .batch_decoded_len(output.py(), input)
+                    .batch_decoded_len(output.py(), input, state)
                     .map_err(PreflightError::Replay)?;
                 decoder
-                    .warn(output.py(), warning)
+                    .warn_batch(output.py(), warning, state)
                     .map_err(PreflightError::BeforeWrite)?;
-                (required, warning)
+                required
             }
         };
         let provided = with_bytearray(output, || unsafe { bytearray_size(output.as_ptr()) });
 
         if required > provided {
-            return Err(PreflightError::BeforeWrite(output_too_small(
-                required, provided,
-            )));
+            return Err(PreflightError::Capacity { required, provided });
         }
 
-        Ok(warned)
+        Ok(())
     }
 
     #[inline]
-    fn write(
+    fn write<'py>(
         self,
-        input: &BytesLike<'_, '_>,
-        output: &Bound<'_, PyByteArray>,
-        warned: Option<u8>,
+        input: &BytesLike<'_, 'py>,
+        output: &Bound<'py, PyByteArray>,
+        state: Option<&BatchDecode<'py>>,
     ) -> PyResult<usize> {
         match self {
             Self::Encode(encoder) => encode_into(input, output, encoder),
-            Self::Decode(decoder) => decoder.decode_into(input, output, warned),
+            Self::Decode(decoder) => decoder.decode_into(input, output, state),
         }
     }
 }
@@ -220,13 +234,14 @@ struct PreparedBatchItem<'py> {
 }
 
 enum PreflightError {
+    Capacity { required: usize, provided: usize },
     Replay(PyErr),
     BeforeWrite(PyErr),
 }
 
 struct PreparedBatch<'py> {
     items: Vec<PreparedBatchItem<'py>>,
-    warned: Vec<(usize, u8)>,
+    decoded: Vec<(usize, BatchDecode<'py>)>,
     preflight_error: Option<(usize, PreflightError)>,
 }
 
@@ -262,6 +277,68 @@ fn stage_snapshots<'py>(
     Ok(())
 }
 
+#[cfg(Py_GIL_DISABLED)]
+fn release_batch_exports(_py: Python<'_>, prepared: &mut [PreparedBatchItem<'_>]) -> PyResult<()> {
+    stage_snapshots(prepared, |input, policy| {
+        // A temporary memoryview returned by a string subclass is not retained by the items list.
+        input.snapshot_before_output_write(policy == SnapshotPolicy::ReleaseBeforeWrite)
+    })
+}
+
+#[cfg(not(Py_GIL_DISABLED))]
+fn release_batch_exports<'py>(
+    py: Python<'py>,
+    prepared: &mut [PreparedBatchItem<'py>],
+) -> PyResult<()> {
+    let needs_snapshot = |input: &BytesLike<'_, '_>, policy| {
+        input.needs_snapshot_before_output_write(policy == SnapshotPolicy::ReleaseBeforeWrite)
+    };
+    let mut snapshots = prepared.iter().filter_map(|item| {
+        item.input
+            .as_ref()
+            .ok()
+            .filter(|input| needs_snapshot(input, item.policy))
+    });
+    let Some(first) = snapshots.next() else {
+        return Ok(());
+    };
+    let total = snapshots
+        .clone()
+        .try_fold(first.len(), |total, input| total.checked_add(input.len()))
+        .ok_or_else(|| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+
+    // SAFETY: Each retained export fixes its length. Allocation and copying do not
+    // invoke Python callbacks. The GIL protects all source bytes until copied.
+    let (owner, ()) = unsafe {
+        pybytes_with_len(py, total, |mut destination| {
+            for input in std::iter::once(first).chain(snapshots) {
+                input.with_bytes(|input| {
+                    std::ptr::copy_nonoverlapping(input.as_ptr(), destination, input.len());
+                    destination = destination.add(input.len());
+                });
+            }
+        })
+    }?;
+
+    // Preserve each original export until all inputs have been copied. A release
+    // hook may now change another exporter, but its retained view length is fixed.
+    let mut offset = 0;
+    for item in prepared {
+        if let Ok(input) = &mut item.input
+            && needs_snapshot(input, item.policy)
+        {
+            let len = input.len();
+            *input = BytesLike::OwnedBytesSlice {
+                owner: owner.clone(),
+                offset,
+                len,
+            };
+            offset += len;
+        }
+    }
+    Ok(())
+}
+
 /// Stabilize inputs whose release or destination writes can invalidate them.
 /// Exact immutable values and independent bytearrays remain on the single-pass path.
 /// The function handles these inputs:
@@ -270,6 +347,7 @@ fn stage_snapshots<'py>(
 /// * exact memoryviews that overlap any destination
 /// * string subclasses and custom buffer exporters with reentrant release hooks
 fn prepare_batch_inputs<'py>(
+    py: Python<'py>,
     items: &[Bound<'py, PyAny>],
     outputs: &BatchOutputs<'py>,
     codec: BatchCodec<'_>,
@@ -300,7 +378,7 @@ fn prepare_batch_inputs<'py>(
     if !items.iter().any(|item| snapshot_policy(item).is_some()) {
         return Ok(PreparedBatch {
             items: Vec::new(),
-            warned: Vec::new(),
+            decoded: Vec::new(),
             preflight_error: None,
         });
     }
@@ -316,7 +394,7 @@ fn prepare_batch_inputs<'py>(
         };
 
     let mut preflight_error = None;
-    let mut warned = Vec::new();
+    let mut decoded = Vec::new();
     let mut checked_items = 0;
     let mut checked_prepared = 0;
 
@@ -328,35 +406,52 @@ fn prepare_batch_inputs<'py>(
         if policy == SnapshotPolicy::ReleaseBeforeWrite {
             // Earlier items must pass validation before a later exporter can run.
             // Defer writes until the exports have been stabilized across destinations.
-            let mut pending = prepared[checked_prepared..].iter().peekable();
+            let mut next_prepared = checked_prepared;
 
             for (index, item) in (checked_items..index).zip(&items[checked_items..index]) {
                 let output = outputs.get(index);
-                let result = match pending.next_if(|item| item.index == index) {
-                    Some(item) => codec.check_output(
+                let prepared_index = prepared
+                    .get(next_prepared)
+                    .filter(|item| item.index == index)
+                    .map(|_| next_prepared);
+                next_prepared += usize::from(prepared_index.is_some());
+
+                let mut state = BatchDecode::default();
+                let mut result = codec.check_output(
+                    item,
+                    prepared_index.map(|index| &prepared[index]),
+                    output,
+                    &mut state,
+                );
+
+                if matches!(result, Err(PreflightError::Capacity { .. }))
+                    && prepared.iter().any(|item| {
                         item.input
                             .as_ref()
-                            .expect("prepared inputs precede the first error"),
+                            .is_ok_and(BytesLike::buffer_release_may_reenter)
+                    })
+                {
+                    // A pending release hook can grow this output or change the input length.
+                    // Snapshot every retained export before running any of their hooks.
+                    release_batch_exports(py, &mut prepared)?;
+                    result = codec.check_output(
+                        item,
+                        prepared_index.map(|index| &prepared[index]),
                         output,
-                    ),
-                    None => codec
-                        .parse(item)
-                        .map_err(PreflightError::BeforeWrite)
-                        .and_then(|input| codec.check_output(&input, output)),
-                };
+                        &mut state,
+                    );
+                }
 
-                match result {
-                    Ok(Some(byte)) => {
-                        warned
-                            .try_reserve(1)
-                            .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
-                        warned.push((index, byte));
-                    }
-                    Ok(None) => (),
-                    Err(error) => {
-                        preflight_error = Some((index, error));
-                        break 'prepare;
-                    }
+                if state.has_effects() {
+                    decoded
+                        .try_reserve(1)
+                        .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+                    decoded.push((index, state));
+                }
+
+                if let Err(error) = result {
+                    preflight_error = Some((index, error));
+                    break 'prepare;
                 }
             }
 
@@ -382,18 +477,14 @@ fn prepare_batch_inputs<'py>(
 
     // Release custom exporters before capturing output addresses. Their release
     // hooks can resize a destination. Exact memoryviews remain owned by items.
-    stage_snapshots(&mut prepared, |input, policy| {
-        // ReleaseBeforeWrite also covers a temporary exact memoryview returned by
-        // a string subclass. The items list does not retain that memoryview.
-        input.snapshot_before_output_write(policy == SnapshotPolicy::ReleaseBeforeWrite)
-    })?;
+    release_batch_exports(py, &mut prepared)?;
 
     // Capture destination ranges after every reentrant release, then stage all
     // alias snapshots before dropping any remaining buffer export.
     stage_snapshots(&mut prepared, |input, _| outputs.snapshot_alias(input))?;
     Ok(PreparedBatch {
         items: prepared,
-        warned,
+        decoded,
         preflight_error,
     })
 }
@@ -407,36 +498,39 @@ fn write_batch<'py>(
 ) -> PyResult<Bound<'py, PyList>> {
     let PreparedBatch {
         items: prepared,
-        warned,
+        decoded,
         mut preflight_error,
-    } = prepare_batch_inputs(items, outputs, codec)?;
+    } = prepare_batch_inputs(py, items, outputs, codec)?;
     let mut prepared = prepared.into_iter().peekable();
-    let mut write = |index, warned| {
+    let mut write = |index, state: Option<&BatchDecode<'py>>| {
         let output = outputs.get(index);
         let written = match prepared.next_if(|item| item.index == index) {
-            Some(item) => codec.write(&item.input?, output, warned),
-            None => codec.write(&codec.parse(&items[index])?, output, warned),
+            Some(item) => codec.write(&item.input?, output, state),
+            None => codec.write(&codec.parse(&items[index])?, output, state),
         }?;
         Ok(PyInt::new(py, written))
     };
 
-    if warned.is_empty() && preflight_error.is_none() {
+    if decoded.is_empty() && preflight_error.is_none() {
         return list_from_fn(py, items.len(), |index| write(index, None));
     }
 
-    let mut warned = warned.into_iter().peekable();
+    let mut decoded = decoded.iter().peekable();
 
     list_from_fn(py, items.len(), |index| {
-        let warned = warned
+        let state = decoded
             .next_if(|(item, _)| *item == index)
-            .map(|(_, byte)| byte);
+            .map(|(_, state)| state);
         let failure = preflight_error.take_if(|(item, _)| *item == index);
         let error = match failure {
+            Some((_, PreflightError::Capacity { required, provided })) => {
+                return Err(output_too_small(required, provided));
+            }
             Some((_, PreflightError::BeforeWrite(error))) => return Err(error),
             Some((_, PreflightError::Replay(error))) => Some(error),
             None => None,
         };
-        let written = write(index, warned)?;
+        let written = write(index, state)?;
 
         if let Some(error) = error {
             // An earlier release hook can repair input or grow a destination after validation.

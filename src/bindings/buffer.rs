@@ -373,10 +373,11 @@ impl<'py> BytesLike<'_, 'py> {
         &self,
         release_borrowed_views: bool,
     ) -> PyResult<Option<Vec<u8>>> {
-        self.snapshot_if(
-            self.buffer_release_may_reenter()
-                || (release_borrowed_views && self.has_borrowed_buffer()),
-        )
+        self.snapshot_if(self.needs_snapshot_before_output_write(release_borrowed_views))
+    }
+
+    pub(super) fn needs_snapshot_before_output_write(&self, release_borrowed_views: bool) -> bool {
+        self.buffer_release_may_reenter() || (release_borrowed_views && self.has_borrowed_buffer())
     }
 
     /// Snapshot exported inputs after callback-capable argument conversion.
@@ -423,7 +424,7 @@ impl<'py> BytesLike<'_, 'py> {
         }
     }
 
-    fn try_snapshot(&self) -> PyResult<Vec<u8>> {
+    pub(super) fn try_snapshot(&self) -> PyResult<Vec<u8>> {
         #[cfg(Py_GIL_DISABLED)]
         if let Self::Buffer(buffer) = self {
             return buffer.try_snapshot();

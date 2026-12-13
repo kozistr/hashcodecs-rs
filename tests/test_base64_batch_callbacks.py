@@ -193,6 +193,85 @@ def test_decode_into_checks_fallback_length_before_later_string_callback(monkeyp
     assert outputs == [b'..', b'......']
 
 
+@pytest.mark.parametrize('mode', ['success', 'error', 'changed'])
+def test_decode_batch_into_reuses_fallback_for_unchanged_input(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+    source = bytearray(b'YWJj=')
+    outputs = [bytearray(3), bytearray(3)]
+    calls: list[bytes] = []
+    error = binascii.Error('fallback error')
+
+    def fallback(data: bytes, **kwargs: object) -> bytes:
+        calls.append(data)
+        if mode == 'error':
+            raise error
+        return b'abc' if data == b'YWJj=' else b'def'
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            if mode == 'error':
+                pytest.fail('the later input callback ran')
+            if mode == 'changed':
+                source[:] = b'ZGVm='
+            return b'Z2hp'
+
+    monkeypatch.setattr(binascii, 'a2b_base64', fallback)
+    items = [source, LaterInput('Z2hp')]
+
+    if mode == 'error':
+        with pytest.raises(binascii.Error) as raised:
+            base64.b64decode_batch_into(items, outputs, validate=True)
+        assert raised.value is error
+        assert outputs == [bytearray(3), bytearray(3)]
+    else:
+        assert base64.b64decode_batch_into(items, outputs, validate=True) == [3, 3]
+        assert outputs == [b'def' if mode == 'changed' else b'abc', b'ghi']
+
+    assert calls == ([b'YWJj=', b'ZGVm='] if mode == 'changed' else [b'YWJj='])
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
+@pytest.mark.parametrize('decode', [False, True])
+@pytest.mark.parametrize('repair', ['grow-output', 'shrink-input', 'none'])
+def test_batch_into_rechecks_capacity_after_pending_release(decode: bool, repair: str) -> None:
+    first, middle, shorter, last = (b'YWJj', b'ZGVm', b'ZA==', b'Z2hp') if decode else (b'abc', b'def', b'', b'ghi')
+    expected = [b'abc', b'def', b'ghi'] if decode else [b'YWJj', b'ZGVm', b'Z2hp']
+    source = bytearray(middle)
+    outputs = [bytearray(len(expected[0])), bytearray(1), bytearray(len(expected[2]))]
+    events: list[str] = []
+
+    class RepairOnRelease:
+        def __buffer__(self, flags: int) -> memoryview:
+            return memoryview(first)
+
+        def __release_buffer__(self, view: memoryview) -> None:
+            events.append('release')
+            if repair == 'grow-output':
+                outputs[1].extend(b'.' * (len(expected[1]) - 1))
+            elif repair == 'shrink-input':
+                source[:] = shorter
+
+    class LaterInput:
+        def __buffer__(self, flags: int) -> memoryview:
+            events.append('later')
+            return memoryview(last)
+
+    operation = base64.b64decode_batch_into if decode else base64.b64encode_batch_into
+    items = [RepairOnRelease(), source, LaterInput()]
+    if repair == 'none':
+        with pytest.raises(ValueError, match='destination has 1'):
+            operation(items, outputs)
+        assert events == ['release']
+        assert outputs == [expected[0], bytearray(1), bytearray(len(expected[2]))]
+        return
+
+    middle_written = len(expected[1]) if repair == 'grow-output' else int(decode)
+    assert operation(items, outputs) == [len(expected[0]), middle_written, len(expected[2])]
+    assert events == ['release', 'later']
+    if repair == 'shrink-input':
+        expected[1] = b'd' if decode else b'\0'
+    assert outputs == expected
+
+
 @pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')
 def test_decode_into_reports_error_when_a_release_hook_repairs_the_input() -> None:
     bad_input = bytearray(b'YWJ!')

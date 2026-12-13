@@ -29,7 +29,7 @@ The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart v
 affected series and retain the other measurements, so the charts combine results from multiple runs.
 The Linux measurements use logical CPU 2 and cover hashcodecs Rust Base64 decode, Python Base64 memoryview and
 batch charts, and the Python XXH3 batch panels. The Rust Base64 decode values average two Criterion runs.
-The focused CPython 3.12 measurements below also use Linux. The other measurements use Windows.
+The other measurements use Windows.
 
 ## Base64 results
 
@@ -48,47 +48,6 @@ The focused CPython 3.12 measurements below also use Linux. The other measuremen
 
 Batch charts use item count on the horizontal axis. Reusable Base64 batches provide one destination per item.
 Lenient cases insert CRLF or `!` after each line of 76 characters.
-
-### Small padded Python encodes
-
-Measurements use CPython 3.12.15 on Linux with the process pinned to logical CPU 2. Each call takes an immutable
-`bytes` input and returns padded, unwrapped `bytes`. Latencies include result allocation and deallocation.
-
-| Input | `b64encode` | `standard_b64encode` | `urlsafe_b64encode` |
-| --- | ---: | ---: | ---: |
-| 16 B | 23.37 ns | 21.58 ns | 21.50 ns |
-| 64 B | 23.55 ns | 22.48 ns | 22.28 ns |
-| 256 B | 34.72 ns | 26.33 ns | 26.21 ns |
-
-Compare two built extensions with the commands below.
-
-```sh
-uv run --frozen --no-sync python benchmarks/compare.py base64 BASELINE CANDIDATE \
-  --cpu 2 --operations encode --outputs returned --sizes 16 64 256 --alphabets standard
-uv run --frozen --no-sync python benchmarks/compare.py base64 BASELINE CANDIDATE \
-  --cpu 2 --operations encode --outputs returned --sizes 16 64 256 --named-encoders
-```
-
-### Strict batch decoding before an input callback
-
-This workload calls `b64decode_batch_into` with a `bytes` payload followed by a `str` subclass whose `encode`
-method returns the Base64 encoding of one byte. The decoder validates the first item before invoking the
-callback. Both inputs and their reusable destinations are prepared before timing. Measurements use CPython
-3.12.15 on Linux, pinned to logical CPU 2. A separate `tracemalloc` measurement reports peak Python-traced
-allocations during one call.
-
-| First payload | Throughput | Peak traced allocation |
-| --- | ---: | ---: |
-| 1 KiB | 3.400 GiB/s | 198 B |
-| 4 KiB | 9.112 GiB/s | 198 B |
-| 1 MiB | 19.973 GiB/s | 198 B |
-| 8 MiB | 11.396 GiB/s | 198 B |
-
-Use the following command to compare two built CPython 3.12 extension modules.
-
-```sh
-uv run --frozen --no-sync python benchmarks/compare.py base64-preflight BASELINE CANDIDATE --cpu 2
-```
 
 ## MurmurHash3 results
 

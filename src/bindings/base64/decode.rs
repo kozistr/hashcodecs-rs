@@ -176,7 +176,6 @@ impl PreparedDecoder {
             return self.batch_decoded_len(py, &BytesLike::OwnedVec(input));
         }
 
-        // Preflight needs the length and validity before later callbacks run.
         if self.route == (DecodeRoute::Strict { urlsafe_315: false })
             && let NativeDecoder::Direct(alphabet, Padding::Padded) =
                 self.strict_decoder(self.policy.padding)

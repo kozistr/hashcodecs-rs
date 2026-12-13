@@ -145,10 +145,11 @@ def test_decode_into_stops_before_later_string_callback() -> None:
     assert outputs == [b'abc...', b'abc...', b'......']
 
 
-def test_decode_into_checks_padded_length_before_later_string_callback() -> None:
+@pytest.mark.parametrize('blocks', [64, 64 * 1024], ids=['small', 'detached'])
+def test_decode_into_checks_padded_length_before_later_string_callback(blocks: int) -> None:
     events: list[str] = []
-    encoded = b'YWJj' * 64 + b'YR=='
-    expected = b'abc' * 64 + b'a'
+    encoded = b'YWJj' * blocks + b'YR=='
+    expected = b'abc' * blocks + b'a'
     outputs = [bytearray(b'.' * (len(expected) - 1)), bytearray(b'......')]
 
     class LaterInput(str):
@@ -168,6 +169,28 @@ def test_decode_into_checks_padded_length_before_later_string_callback() -> None
     assert base64.b64decode_batch_into(items, outputs, validate=True) == [len(expected), 3]
     assert events == ['encode']
     assert outputs == [expected + b'.', b'ghi...']
+
+
+def test_decode_into_checks_fallback_length_before_later_string_callback(monkeypatch: pytest.MonkeyPatch) -> None:
+    encoded = b'YWJj='
+    calls: list[bytes] = []
+
+    def fallback(data: bytes, **kwargs: object) -> bytes:
+        calls.append(data)
+        return b'abc'
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            pytest.fail('the later input callback ran')
+
+    monkeypatch.setattr(binascii, 'a2b_base64', fallback)
+    outputs = [bytearray(b'..'), bytearray(b'......')]
+
+    with pytest.raises(ValueError, match='requires 3 bytes'):
+        base64.b64decode_batch_into([encoded, LaterInput('Z2hp')], outputs, validate=True)
+
+    assert calls == [encoded]
+    assert outputs == [b'..', b'......']
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')

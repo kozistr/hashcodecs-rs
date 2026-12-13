@@ -311,7 +311,7 @@ fn release_batch_exports<'py>(
     // SAFETY: Live exports fix the source lengths. The destination is fresh, and
     // the GIL protects the sources through allocation and copying without callbacks.
     // pybytes_with_len rejects a saturated length before invoking the copy.
-    let (owner, ()) = unsafe {
+    let allocated = unsafe {
         pybytes_with_len(py, total, |mut destination| {
             for input in std::iter::once(first).chain(snapshots) {
                 input.with_bytes(|input| {
@@ -320,24 +320,25 @@ fn release_batch_exports<'py>(
                 });
             }
         })
-    }?;
+    };
 
-    // A release hook can mutate other inputs, so release only after every copy.
-    let mut offset = 0;
-    for item in prepared {
-        if let Ok(input) = &mut item.input
-            && needs_snapshot(input, item.policy)
-        {
-            let len = input.len();
-            *input = BytesLike::OwnedBytesSlice {
-                owner: owner.clone(),
-                offset,
-                len,
-            };
-            offset += len;
+    allocated.map(|(owner, ())| {
+        // A release hook can mutate other inputs, so release only after every copy.
+        let mut offset = 0;
+        for item in prepared {
+            if let Ok(input) = &mut item.input
+                && needs_snapshot(input, item.policy)
+            {
+                let len = input.len();
+                *input = BytesLike::OwnedBytesSlice {
+                    owner: owner.clone(),
+                    offset,
+                    len,
+                };
+                offset += len;
+            }
         }
-    }
-    Ok(())
+    })
 }
 
 /// Stabilize inputs whose release or destination writes can invalidate them.

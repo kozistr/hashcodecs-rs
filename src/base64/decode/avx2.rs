@@ -143,10 +143,9 @@ pub(crate) fn validate<A: Decoder>(input: &[u8]) -> Result<usize, Base64Error> {
 pub(crate) unsafe fn decode_prefix<A: Decoder>(input: &[u8], output: *mut u8) -> (usize, usize) {
     let mut source = 0;
     let mut destination = 0;
-    // Match `decode`'s store shape after this group validates.
     let use_wide_overlapping_stores = output.addr() & 63 == 32;
 
-    let tail = 'blocks: {
+    let rejected_block = 'blocks: {
         while source + 128 <= input.len() {
             let (first, first_error) = unsafe { A::decode_indices_32(input.as_ptr().add(source)) };
             let (second, second_error) =
@@ -155,13 +154,12 @@ pub(crate) unsafe fn decode_prefix<A: Decoder>(input: &[u8], output: *mut u8) ->
                 unsafe { A::decode_indices_32(input.as_ptr().add(source + 64)) };
             let (fourth, fourth_error) =
                 unsafe { A::decode_indices_32(input.as_ptr().add(source + 96)) };
-            let errors = _mm256_or_si256(
+            let group_errors = _mm256_or_si256(
                 _mm256_or_si256(first_error, second_error),
                 _mm256_or_si256(third_error, fourth_error),
             );
 
-            if _mm256_testz_si256(errors, errors) == 0 {
-                // Reuse the classified blocks up to the first invalid one.
+            if _mm256_testz_si256(group_errors, group_errors) == 0 {
                 for (indices, errors) in [
                     (first, first_error),
                     (second, second_error),
@@ -176,12 +174,9 @@ pub(crate) unsafe fn decode_prefix<A: Decoder>(input: &[u8], output: *mut u8) ->
                     destination += 24;
                 }
 
-                // The group failed validation, so the fourth block is invalid.
                 break 'blocks Some((fourth, fourth_error));
             }
 
-            // All four blocks are valid. Each following store replaces the
-            // preceding overlap; the final exact store bounds writes to this prefix.
             if use_wide_overlapping_stores {
                 unsafe { store_24_padded_wide(output.add(destination), pack_32(first)) };
                 unsafe { store_24_padded_wide(output.add(destination + 24), pack_32(second)) };
@@ -210,11 +205,11 @@ pub(crate) unsafe fn decode_prefix<A: Decoder>(input: &[u8], output: *mut u8) ->
             source += 32;
             destination += 24;
         }
+
         None
     };
 
-    let (indices, errors) = match tail {
-        // The lower half of a rejected block can still be valid.
+    let (indices, errors) = match rejected_block {
         Some((indices, errors)) => (
             _mm256_castsi256_si128(indices),
             _mm256_castsi256_si128(errors),

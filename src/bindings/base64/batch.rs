@@ -320,8 +320,7 @@ fn release_batch_exports<'py>(
         })
     }?;
 
-    // Preserve each original export until all inputs have been copied. A release
-    // hook may now change another exporter, but its retained view length is fixed.
+    // A release hook can mutate other inputs, so release only after every copy.
     let mut offset = 0;
     for item in prepared {
         if let Ok(input) = &mut item.input
@@ -431,8 +430,7 @@ fn prepare_batch_inputs<'py>(
                             .is_ok_and(BytesLike::buffer_release_may_reenter)
                     })
                 {
-                    // A pending release hook can grow this output or change the input length.
-                    // Snapshot every retained export before running any of their hooks.
+                    // A pending release hook can grow the output or change the input length.
                     release_batch_exports(py, &mut prepared)?;
                     result = codec.check_output(
                         item,

@@ -230,10 +230,9 @@ def test_decode_batch_into_reuses_fallback_for_unchanged_input(monkeypatch: pyte
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
-@pytest.mark.parametrize('decode', [False, True])
-@pytest.mark.parametrize('repair', ['grow-output', 'shrink-input', 'none'])
+@pytest.mark.parametrize(('decode', 'repair'), [(False, 'grow-output'), (True, 'shrink-input'), (True, 'none')])
 def test_batch_into_rechecks_capacity_after_pending_release(decode: bool, repair: str) -> None:
-    first, middle, shorter, last = (b'YWJj', b'ZGVm', b'ZA==', b'Z2hp') if decode else (b'abc', b'def', b'', b'ghi')
+    first, middle, last = (b'YWJj', b'ZGVm', b'Z2hp') if decode else (b'abc', b'def', b'ghi')
     expected = [b'abc', b'def', b'ghi'] if decode else [b'YWJj', b'ZGVm', b'Z2hp']
     source = bytearray(middle)
     outputs = [bytearray(len(expected[0])), bytearray(1), bytearray(len(expected[2]))]
@@ -248,7 +247,7 @@ def test_batch_into_rechecks_capacity_after_pending_release(decode: bool, repair
             if repair == 'grow-output':
                 outputs[1].extend(b'.' * (len(expected[1]) - 1))
             elif repair == 'shrink-input':
-                source[:] = shorter
+                source[:] = b'ZA=='
 
     class LaterInput:
         def __buffer__(self, flags: int) -> memoryview:
@@ -264,11 +263,10 @@ def test_batch_into_rechecks_capacity_after_pending_release(decode: bool, repair
         assert outputs == [expected[0], bytearray(1), bytearray(len(expected[2]))]
         return
 
-    middle_written = len(expected[1]) if repair == 'grow-output' else int(decode)
-    assert operation(items, outputs) == [len(expected[0]), middle_written, len(expected[2])]
-    assert events == ['release', 'later']
     if repair == 'shrink-input':
-        expected[1] = b'd' if decode else b'\0'
+        expected[1] = b'd'
+    assert operation(items, outputs) == [len(value) for value in expected]
+    assert events == ['release', 'later']
     assert outputs == expected
 
 

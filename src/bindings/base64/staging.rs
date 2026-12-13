@@ -344,7 +344,6 @@ pub(super) unsafe fn decode_configured_bytes<'py>(
         const SCRATCH_CAPACITY: usize = 256;
 
         if capacity <= SCRATCH_CAPACITY {
-            // Small configured results fit on the stack without a heap-allocated writer.
             let mut scratch = MaybeUninit::<[u8; SCRATCH_CAPACITY]>::uninit();
             let output = scratch.as_mut_ptr().cast::<u8>();
             let Some(written) = decode(output) else {

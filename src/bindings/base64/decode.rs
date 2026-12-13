@@ -272,8 +272,7 @@ impl<'py> Fallback<'_, 'py> {
                     return result;
                 }
 
-                // Exporters and warning handlers can change mutable inputs before the write.
-                // Reuse the outcome only if it describes the same input bytes.
+                // An exporter or warning handler can mutate the input before the write.
                 let input = input.try_snapshot()?;
                 let result = decode();
                 let returned = result

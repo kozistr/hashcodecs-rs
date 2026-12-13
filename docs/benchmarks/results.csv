@@ -199,10 +199,10 @@ Python Base64 throughput,Standard encode,1 KiB,CPython,3.37
 Python Base64 throughput,Standard encode,4 KiB,CPython,4.10
 Python Base64 throughput,Standard encode,1 MiB,CPython,4.45
 Python Base64 throughput,Standard encode,8 MiB,CPython,4.17
-Python Base64 throughput,Standard encode,1 KiB,pybase64,10.19
-Python Base64 throughput,Standard encode,4 KiB,pybase64,22.39
-Python Base64 throughput,Standard encode,1 MiB,pybase64,31.11
-Python Base64 throughput,Standard encode,8 MiB,pybase64,19.37
+Python Base64 throughput,Standard encode,1 KiB,pybase64,8.71
+Python Base64 throughput,Standard encode,4 KiB,pybase64,22.10
+Python Base64 throughput,Standard encode,1 MiB,pybase64,31.26
+Python Base64 throughput,Standard encode,8 MiB,pybase64,19.42
 Python Base64 throughput,Standard decode,1 KiB,hashcodecs,10.38
 Python Base64 throughput,Standard decode,4 KiB,hashcodecs,20.27
 Python Base64 throughput,Standard decode,1 MiB,hashcodecs,29.06
@@ -211,10 +211,10 @@ Python Base64 throughput,Standard decode,1 KiB,CPython,2.41
 Python Base64 throughput,Standard decode,4 KiB,CPython,3.47
 Python Base64 throughput,Standard decode,1 MiB,CPython,3.97
 Python Base64 throughput,Standard decode,8 MiB,CPython,3.84
-Python Base64 throughput,Standard decode,1 KiB,pybase64,4.60
-Python Base64 throughput,Standard decode,4 KiB,pybase64,11.83
-Python Base64 throughput,Standard decode,1 MiB,pybase64,18.65
-Python Base64 throughput,Standard decode,8 MiB,pybase64,15.24
+Python Base64 throughput,Standard decode,1 KiB,pybase64,5.46
+Python Base64 throughput,Standard decode,4 KiB,pybase64,14.11
+Python Base64 throughput,Standard decode,1 MiB,pybase64,27.59
+Python Base64 throughput,Standard decode,8 MiB,pybase64,19.23
 Python Base64 throughput,URL-safe encode,1 KiB,hashcodecs,18.11
 Python Base64 throughput,URL-safe encode,4 KiB,hashcodecs,28.38
 Python Base64 throughput,URL-safe encode,1 MiB,hashcodecs,37.65
@@ -223,10 +223,10 @@ Python Base64 throughput,URL-safe encode,1 KiB,CPython,3.32
 Python Base64 throughput,URL-safe encode,4 KiB,CPython,4.07
 Python Base64 throughput,URL-safe encode,1 MiB,CPython,4.45
 Python Base64 throughput,URL-safe encode,8 MiB,CPython,4.17
-Python Base64 throughput,URL-safe encode,1 KiB,pybase64,4.75
-Python Base64 throughput,URL-safe encode,4 KiB,pybase64,9.81
-Python Base64 throughput,URL-safe encode,1 MiB,pybase64,13.87
-Python Base64 throughput,URL-safe encode,8 MiB,pybase64,10.92
+Python Base64 throughput,URL-safe encode,1 KiB,pybase64,4.37
+Python Base64 throughput,URL-safe encode,4 KiB,pybase64,9.77
+Python Base64 throughput,URL-safe encode,1 MiB,pybase64,13.81
+Python Base64 throughput,URL-safe encode,8 MiB,pybase64,11.09
 Python Base64 throughput,URL-safe decode,1 KiB,hashcodecs,9.16
 Python Base64 throughput,URL-safe decode,4 KiB,hashcodecs,18.82
 Python Base64 throughput,URL-safe decode,1 MiB,hashcodecs,29.03
@@ -235,10 +235,10 @@ Python Base64 throughput,URL-safe decode,1 KiB,CPython,1.04
 Python Base64 throughput,URL-safe decode,4 KiB,CPython,1.53
 Python Base64 throughput,URL-safe decode,1 MiB,CPython,1.77
 Python Base64 throughput,URL-safe decode,8 MiB,CPython,1.48
-Python Base64 throughput,URL-safe decode,1 KiB,pybase64,0.84
-Python Base64 throughput,URL-safe decode,4 KiB,pybase64,0.96
-Python Base64 throughput,URL-safe decode,1 MiB,pybase64,1.00
-Python Base64 throughput,URL-safe decode,8 MiB,pybase64,0.99
+Python Base64 throughput,URL-safe decode,1 KiB,pybase64,4.33
+Python Base64 throughput,URL-safe decode,4 KiB,pybase64,7.84
+Python Base64 throughput,URL-safe decode,1 MiB,pybase64,10.57
+Python Base64 throughput,URL-safe decode,8 MiB,pybase64,8.91
 Python Base64 ASCII string throughput,Standard decode,1 KiB,returned bytes,9.62
 Python Base64 ASCII string throughput,Standard decode,4 KiB,returned bytes,19.79
 Python Base64 ASCII string throughput,Standard decode,1 MiB,returned bytes,29.08
@@ -251,10 +251,10 @@ Python Base64 ASCII string throughput,Standard decode,1 KiB,CPython,2.27
 Python Base64 ASCII string throughput,Standard decode,4 KiB,CPython,3.31
 Python Base64 ASCII string throughput,Standard decode,1 MiB,CPython,3.51
 Python Base64 ASCII string throughput,Standard decode,8 MiB,CPython,3.11
-Python Base64 ASCII string throughput,Standard decode,1 KiB,pybase64,4.66
-Python Base64 ASCII string throughput,Standard decode,4 KiB,pybase64,12.10
-Python Base64 ASCII string throughput,Standard decode,1 MiB,pybase64,18.68
-Python Base64 ASCII string throughput,Standard decode,8 MiB,pybase64,15.24
+Python Base64 ASCII string throughput,Standard decode,1 KiB,pybase64,5.60
+Python Base64 ASCII string throughput,Standard decode,4 KiB,pybase64,14.20
+Python Base64 ASCII string throughput,Standard decode,1 MiB,pybase64,28.04
+Python Base64 ASCII string throughput,Standard decode,8 MiB,pybase64,19.61
 Lenient Python Base64 throughput,MIME whitespace,1 KiB,returned bytes,3.97
 Lenient Python Base64 throughput,MIME whitespace,4 KiB,returned bytes,5.15
 Lenient Python Base64 throughput,MIME whitespace,1 MiB,returned bytes,5.66
@@ -267,10 +267,10 @@ Lenient Python Base64 throughput,MIME whitespace,1 KiB,CPython,2.05
 Lenient Python Base64 throughput,MIME whitespace,4 KiB,CPython,2.79
 Lenient Python Base64 throughput,MIME whitespace,1 MiB,CPython,3.13
 Lenient Python Base64 throughput,MIME whitespace,8 MiB,CPython,3.08
-Lenient Python Base64 throughput,MIME whitespace,1 KiB,pybase64,3.21
-Lenient Python Base64 throughput,MIME whitespace,4 KiB,pybase64,4.28
-Lenient Python Base64 throughput,MIME whitespace,1 MiB,pybase64,4.68
-Lenient Python Base64 throughput,MIME whitespace,8 MiB,pybase64,4.52
+Lenient Python Base64 throughput,MIME whitespace,1 KiB,pybase64,3.26
+Lenient Python Base64 throughput,MIME whitespace,4 KiB,pybase64,4.09
+Lenient Python Base64 throughput,MIME whitespace,1 MiB,pybase64,4.38
+Lenient Python Base64 throughput,MIME whitespace,8 MiB,pybase64,4.18
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,returned bytes,4.06
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,returned bytes,5.32
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,returned bytes,5.85
@@ -283,10 +283,10 @@ Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,CPython,2.06
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,CPython,2.84
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,CPython,3.18
 Lenient Python Base64 throughput,Ignored non-alphabet bytes,8 MiB,CPython,3.12
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,pybase64,3.34
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,pybase64,4.52
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,pybase64,4.99
-Lenient Python Base64 throughput,Ignored non-alphabet bytes,8 MiB,pybase64,4.87
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 KiB,pybase64,3.47
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,4 KiB,pybase64,4.40
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,1 MiB,pybase64,4.81
+Lenient Python Base64 throughput,Ignored non-alphabet bytes,8 MiB,pybase64,4.62
 Lenient Python Base64 throughput,Custom @# clean input,1 KiB,returned bytes,5.29
 Lenient Python Base64 throughput,Custom @# clean input,4 KiB,returned bytes,9.12
 Lenient Python Base64 throughput,Custom @# clean input,1 MiB,returned bytes,10.92
@@ -299,10 +299,10 @@ Lenient Python Base64 throughput,Custom @# clean input,1 KiB,CPython,1.04
 Lenient Python Base64 throughput,Custom @# clean input,4 KiB,CPython,1.54
 Lenient Python Base64 throughput,Custom @# clean input,1 MiB,CPython,1.78
 Lenient Python Base64 throughput,Custom @# clean input,8 MiB,CPython,1.50
-Lenient Python Base64 throughput,Custom @# clean input,1 KiB,pybase64,0.76
-Lenient Python Base64 throughput,Custom @# clean input,4 KiB,pybase64,0.85
-Lenient Python Base64 throughput,Custom @# clean input,1 MiB,pybase64,0.88
-Lenient Python Base64 throughput,Custom @# clean input,8 MiB,pybase64,0.87
+Lenient Python Base64 throughput,Custom @# clean input,1 KiB,pybase64,2.74
+Lenient Python Base64 throughput,Custom @# clean input,4 KiB,pybase64,3.70
+Lenient Python Base64 throughput,Custom @# clean input,1 MiB,pybase64,4.00
+Lenient Python Base64 throughput,Custom @# clean input,8 MiB,pybase64,2.97
 Lenient Python Base64 throughput,Custom @# ignored bytes,1 KiB,returned bytes,1.98
 Lenient Python Base64 throughput,Custom @# ignored bytes,4 KiB,returned bytes,2.16
 Lenient Python Base64 throughput,Custom @# ignored bytes,1 MiB,returned bytes,2.18
@@ -315,10 +315,10 @@ Lenient Python Base64 throughput,Custom @# ignored bytes,1 KiB,CPython,0.97
 Lenient Python Base64 throughput,Custom @# ignored bytes,4 KiB,CPython,1.36
 Lenient Python Base64 throughput,Custom @# ignored bytes,1 MiB,CPython,1.59
 Lenient Python Base64 throughput,Custom @# ignored bytes,8 MiB,CPython,1.37
-Lenient Python Base64 throughput,Custom @# ignored bytes,1 KiB,pybase64,0.76
-Lenient Python Base64 throughput,Custom @# ignored bytes,4 KiB,pybase64,0.84
-Lenient Python Base64 throughput,Custom @# ignored bytes,1 MiB,pybase64,0.88
-Lenient Python Base64 throughput,Custom @# ignored bytes,8 MiB,pybase64,0.87
+Lenient Python Base64 throughput,Custom @# ignored bytes,1 KiB,pybase64,2.57
+Lenient Python Base64 throughput,Custom @# ignored bytes,4 KiB,pybase64,3.42
+Lenient Python Base64 throughput,Custom @# ignored bytes,1 MiB,pybase64,3.68
+Lenient Python Base64 throughput,Custom @# ignored bytes,8 MiB,pybase64,2.77
 Python MurmurHash3 throughput,x86 32-bit one-shot,1 KiB,hashcodecs,3.56
 Python MurmurHash3 throughput,x86 32-bit one-shot,4 KiB,hashcodecs,3.86
 Python MurmurHash3 throughput,x86 32-bit one-shot,1 MiB,hashcodecs,4.00
@@ -485,9 +485,9 @@ Python Base64 batch throughput,16 B encode,"1,024",hashcodecs,0.43
 Python Base64 batch throughput,16 B encode,8,hashcodecs loop,0.45
 Python Base64 batch throughput,16 B encode,64,hashcodecs loop,0.47
 Python Base64 batch throughput,16 B encode,"1,024",hashcodecs loop,0.50
-Python Base64 batch throughput,16 B encode,8,pybase64,0.22
-Python Base64 batch throughput,16 B encode,64,pybase64,0.24
-Python Base64 batch throughput,16 B encode,"1,024",pybase64,0.24
+Python Base64 batch throughput,16 B encode,8,pybase64,0.23
+Python Base64 batch throughput,16 B encode,64,pybase64,0.25
+Python Base64 batch throughput,16 B encode,"1,024",pybase64,0.25
 Python Base64 batch throughput,16 B encode,8,CPython,0.21
 Python Base64 batch throughput,16 B encode,64,CPython,0.22
 Python Base64 batch throughput,16 B encode,"1,024",CPython,0.23
@@ -497,9 +497,9 @@ Python Base64 batch throughput,16 B decode,"1,024",hashcodecs,0.39
 Python Base64 batch throughput,16 B decode,8,hashcodecs loop,0.29
 Python Base64 batch throughput,16 B decode,64,hashcodecs loop,0.32
 Python Base64 batch throughput,16 B decode,"1,024",hashcodecs loop,0.31
-Python Base64 batch throughput,16 B decode,8,pybase64,0.10
-Python Base64 batch throughput,16 B decode,64,pybase64,0.11
-Python Base64 batch throughput,16 B decode,"1,024",pybase64,0.11
+Python Base64 batch throughput,16 B decode,8,pybase64,0.11
+Python Base64 batch throughput,16 B decode,64,pybase64,0.12
+Python Base64 batch throughput,16 B decode,"1,024",pybase64,0.12
 Python Base64 batch throughput,16 B decode,8,CPython,0.11
 Python Base64 batch throughput,16 B decode,64,CPython,0.12
 Python Base64 batch throughput,16 B decode,"1,024",CPython,0.12
@@ -509,9 +509,9 @@ Python Base64 batch throughput,256 B encode,"1,024",hashcodecs,5.25
 Python Base64 batch throughput,256 B encode,8,hashcodecs loop,5.24
 Python Base64 batch throughput,256 B encode,64,hashcodecs loop,5.24
 Python Base64 batch throughput,256 B encode,"1,024",hashcodecs loop,5.11
-Python Base64 batch throughput,256 B encode,8,pybase64,3.41
-Python Base64 batch throughput,256 B encode,64,pybase64,3.45
-Python Base64 batch throughput,256 B encode,"1,024",pybase64,3.33
+Python Base64 batch throughput,256 B encode,8,pybase64,3.44
+Python Base64 batch throughput,256 B encode,64,pybase64,3.59
+Python Base64 batch throughput,256 B encode,"1,024",pybase64,3.54
 Python Base64 batch throughput,256 B encode,8,CPython,1.87
 Python Base64 batch throughput,256 B encode,64,CPython,1.87
 Python Base64 batch throughput,256 B encode,"1,024",CPython,1.84
@@ -521,9 +521,9 @@ Python Base64 batch throughput,256 B decode,"1,024",hashcodecs,5.06
 Python Base64 batch throughput,256 B decode,8,hashcodecs loop,4.05
 Python Base64 batch throughput,256 B decode,64,hashcodecs loop,4.14
 Python Base64 batch throughput,256 B decode,"1,024",hashcodecs loop,4.04
-Python Base64 batch throughput,256 B decode,8,pybase64,1.68
-Python Base64 batch throughput,256 B decode,64,pybase64,1.69
-Python Base64 batch throughput,256 B decode,"1,024",pybase64,1.65
+Python Base64 batch throughput,256 B decode,8,pybase64,1.64
+Python Base64 batch throughput,256 B decode,64,pybase64,1.73
+Python Base64 batch throughput,256 B decode,"1,024",pybase64,1.72
 Python Base64 batch throughput,256 B decode,8,CPython,1.18
 Python Base64 batch throughput,256 B decode,64,CPython,1.19
 Python Base64 batch throughput,256 B decode,"1,024",CPython,1.15
@@ -533,9 +533,9 @@ Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs,16.35
 Python Base64 batch throughput,4 KiB encode,8,hashcodecs loop,26.88
 Python Base64 batch throughput,4 KiB encode,64,hashcodecs loop,25.70
 Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs loop,17.02
-Python Base64 batch throughput,4 KiB encode,8,pybase64,21.35
-Python Base64 batch throughput,4 KiB encode,64,pybase64,19.80
-Python Base64 batch throughput,4 KiB encode,"1,024",pybase64,13.35
+Python Base64 batch throughput,4 KiB encode,8,pybase64,21.81
+Python Base64 batch throughput,4 KiB encode,64,pybase64,20.17
+Python Base64 batch throughput,4 KiB encode,"1,024",pybase64,14.65
 Python Base64 batch throughput,4 KiB encode,8,CPython,4.06
 Python Base64 batch throughput,4 KiB encode,64,CPython,3.99
 Python Base64 batch throughput,4 KiB encode,"1,024",CPython,3.70
@@ -545,9 +545,9 @@ Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs,14.65
 Python Base64 batch throughput,4 KiB decode,8,hashcodecs loop,19.30
 Python Base64 batch throughput,4 KiB decode,64,hashcodecs loop,19.90
 Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs loop,13.99
-Python Base64 batch throughput,4 KiB decode,8,pybase64,13.90
-Python Base64 batch throughput,4 KiB decode,64,pybase64,13.66
-Python Base64 batch throughput,4 KiB decode,"1,024",pybase64,10.72
+Python Base64 batch throughput,4 KiB decode,8,pybase64,14.21
+Python Base64 batch throughput,4 KiB decode,64,pybase64,14.06
+Python Base64 batch throughput,4 KiB decode,"1,024",pybase64,11.47
 Python Base64 batch throughput,4 KiB decode,8,CPython,3.22
 Python Base64 batch throughput,4 KiB decode,64,CPython,3.11
 Python Base64 batch throughput,4 KiB decode,"1,024",CPython,2.95

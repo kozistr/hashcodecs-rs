@@ -13,7 +13,7 @@ behind the results, read [Architecture](docs/ARCHITECTURE.md).
 | Rust | Criterion, 50 samples per case, release optimization |
 | Python timing | Median of 15 samples, calibrated to at least 0.2 seconds per sample |
 | Python | Free-threaded CPython 3.15.0 (`3.15t`), GIL disabled |
-| Python baselines | pybase64 1.5.0, mmh3 5.3.0, xxhash 4.0.1 |
+| Python baselines | pybase64 1.5.2, mmh3 5.3.0, xxhash 4.0.1 |
 | Allocation | `mimalloc` for Rust benchmark allocations and Rust allocations in the Python extension |
 | XXH3 C baseline | xxHash 0.8.3 through `xxhash-c-sys`, compiled with AVX2 to match this host's selected backend |
 
@@ -27,9 +27,9 @@ sizes, and output models. These measurements describe this host and workload.
 
 The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart values. Focused updates replace the
 affected series and retain the other measurements, so the charts combine results from multiple runs.
-The Linux measurements use logical CPU 2 and cover hashcodecs Rust Base64 decode, the Python Base64 encode panels,
-Python Base64 memoryview and batch charts, and the Python XXH3 batch panels. The Rust Base64 decode values average
-two Criterion runs.
+The Linux measurements use logical CPU 2 and cover the pybase64 series, hashcodecs Rust Base64 decode, the Python
+Base64 encode panels, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels. The Rust Base64
+decode values average two Criterion runs.
 The other measurements use Windows.
 
 ## Base64 results

@@ -44,15 +44,15 @@
 <text x="436.0" y="373.6" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.45</text>
 <circle cx="600.0" cy="358.1" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>Standard encode: CPython, 8 MiB, 4.17 GiB/s</title></circle>
 <text x="581.8" y="375.1" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.17</text>
-<polyline points="108.0,326.5 272.0,262.5 436.0,216.7 600.0,278.3" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="326.5" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 1 KiB, 10.19 GiB/s</title></circle>
-<text x="129.5" y="316.5" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">10.19</text>
-<circle cx="272.0" cy="262.5" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 4 KiB, 22.39 GiB/s</title></circle>
-<text x="272.0" y="252.5" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">22.39</text>
-<circle cx="436.0" cy="216.7" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 1 MiB, 31.11 GiB/s</title></circle>
-<text x="436.0" y="233.7" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">31.11</text>
-<circle cx="600.0" cy="278.3" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 8 MiB, 19.37 GiB/s</title></circle>
-<text x="578.5" y="268.3" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.37</text>
+<polyline points="108.0,334.3 272.0,264.0 436.0,215.9 600.0,278.0" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="334.3" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 1 KiB, 8.71 GiB/s</title></circle>
+<text x="126.2" y="324.3" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.71</text>
+<circle cx="272.0" cy="264.0" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 4 KiB, 22.10 GiB/s</title></circle>
+<text x="272.0" y="254.0" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">22.10</text>
+<circle cx="436.0" cy="215.9" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 1 MiB, 31.26 GiB/s</title></circle>
+<text x="436.0" y="232.9" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">31.26</text>
+<circle cx="600.0" cy="278.0" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard encode: pybase64, 8 MiB, 19.42 GiB/s</title></circle>
+<text x="578.5" y="268.0" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.42</text>
 <text x="660" y="124" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">Standard decode</text>
 <line x1="718" y1="380" x2="1210" y2="380" stroke="#9aa5b4"/>
 <line x1="660" y1="148" x2="680" y2="148" stroke="#007f73" stroke-width="3"/>
@@ -93,15 +93,15 @@
 <text x="1046.0" y="369.2" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.97</text>
 <circle cx="1210.0" cy="353.1" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>Standard decode: CPython, 8 MiB, 3.84 GiB/s</title></circle>
 <text x="1191.8" y="370.1" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.84</text>
-<polyline points="718.0,347.8 882.0,297.2 1046.0,249.5 1210.0,273.3" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="347.8" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 1 KiB, 4.60 GiB/s</title></circle>
-<text x="736.2" y="337.8" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.60</text>
-<circle cx="882.0" cy="297.2" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 4 KiB, 11.83 GiB/s</title></circle>
-<text x="882.0" y="287.2" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.83</text>
-<circle cx="1046.0" cy="249.5" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 1 MiB, 18.65 GiB/s</title></circle>
-<text x="1046.0" y="239.5" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.65</text>
-<circle cx="1210.0" cy="273.3" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 8 MiB, 15.24 GiB/s</title></circle>
-<text x="1188.5" y="263.3" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15.24</text>
+<polyline points="718.0,341.8 882.0,281.2 1046.0,186.9 1210.0,245.4" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="341.8" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 1 KiB, 5.46 GiB/s</title></circle>
+<text x="736.2" y="331.8" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.46</text>
+<circle cx="882.0" cy="281.2" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 4 KiB, 14.11 GiB/s</title></circle>
+<text x="882.0" y="271.2" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">14.11</text>
+<circle cx="1046.0" cy="186.9" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 1 MiB, 27.59 GiB/s</title></circle>
+<text x="1046.0" y="219.9" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">27.59</text>
+<circle cx="1210.0" cy="245.4" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>Standard decode: pybase64, 8 MiB, 19.23 GiB/s</title></circle>
+<text x="1188.5" y="262.4" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.23</text>
 <text x="50" y="454" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">URL-safe encode</text>
 <line x1="108" y1="710" x2="600" y2="710" stroke="#9aa5b4"/>
 <line x1="50" y1="478" x2="70" y2="478" stroke="#007f73" stroke-width="3"/>
@@ -142,15 +142,15 @@
 <text x="436.0" y="703.6" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.45</text>
 <circle cx="600.0" cy="688.1" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: CPython, 8 MiB, 4.17 GiB/s</title></circle>
 <text x="581.8" y="705.1" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.17</text>
-<polyline points="108.0,685.1 272.0,658.5 436.0,637.2 600.0,652.7" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="685.1" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 1 KiB, 4.75 GiB/s</title></circle>
-<text x="126.2" y="702.1" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.75</text>
-<circle cx="272.0" cy="658.5" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 4 KiB, 9.81 GiB/s</title></circle>
-<text x="272.0" y="648.5" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">9.81</text>
-<circle cx="436.0" cy="637.2" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 1 MiB, 13.87 GiB/s</title></circle>
-<text x="436.0" y="627.2" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">13.87</text>
-<circle cx="600.0" cy="652.7" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 8 MiB, 10.92 GiB/s</title></circle>
-<text x="578.5" y="642.7" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">10.92</text>
+<polyline points="108.0,687.1 272.0,658.7 436.0,637.5 600.0,651.8" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="687.1" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 1 KiB, 4.37 GiB/s</title></circle>
+<text x="126.2" y="704.1" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.37</text>
+<circle cx="272.0" cy="658.7" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 4 KiB, 9.77 GiB/s</title></circle>
+<text x="272.0" y="648.7" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">9.77</text>
+<circle cx="436.0" cy="637.5" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 1 MiB, 13.81 GiB/s</title></circle>
+<text x="436.0" y="627.5" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">13.81</text>
+<circle cx="600.0" cy="651.8" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: pybase64, 8 MiB, 11.09 GiB/s</title></circle>
+<text x="578.5" y="641.8" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.09</text>
 <text x="660" y="454" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">URL-safe decode</text>
 <line x1="718" y1="710" x2="1210" y2="710" stroke="#9aa5b4"/>
 <line x1="660" y1="478" x2="680" y2="478" stroke="#007f73" stroke-width="3"/>
@@ -191,13 +191,13 @@
 <text x="1046.0" y="687.6" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.77</text>
 <circle cx="1210.0" cy="699.6" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: CPython, 8 MiB, 1.48 GiB/s</title></circle>
 <text x="1191.8" y="689.6" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.48</text>
-<polyline points="718.0,704.1 882.0,703.3 1046.0,703.0 1210.0,703.1" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="704.1" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 1 KiB, 0.84 GiB/s</title></circle>
-<text x="736.2" y="678.1" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.84</text>
-<circle cx="882.0" cy="703.3" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 4 KiB, 0.96 GiB/s</title></circle>
-<text x="882.0" y="661.3" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.96</text>
-<circle cx="1046.0" cy="703.0" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 1 MiB, 1.00 GiB/s</title></circle>
-<text x="1046.0" y="661.0" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.00</text>
-<circle cx="1210.0" cy="703.1" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 8 MiB, 0.99 GiB/s</title></circle>
-<text x="1191.8" y="661.1" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.99</text>
+<polyline points="718.0,679.7 882.0,655.1 1046.0,636.0 1210.0,647.6" fill="none" stroke="#8f4a73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="679.7" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 1 KiB, 4.33 GiB/s</title></circle>
+<text x="736.2" y="669.7" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.33</text>
+<circle cx="882.0" cy="655.1" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 4 KiB, 7.84 GiB/s</title></circle>
+<text x="882.0" y="645.1" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">7.84</text>
+<circle cx="1046.0" cy="636.0" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 1 MiB, 10.57 GiB/s</title></circle>
+<text x="1046.0" y="626.0" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">10.57</text>
+<circle cx="1210.0" cy="647.6" r="4.5" fill="#8f4a73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: pybase64, 8 MiB, 8.91 GiB/s</title></circle>
+<text x="1191.8" y="637.6" text-anchor="middle" fill="#8f4a73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.91</text>
 </svg>

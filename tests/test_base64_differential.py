@@ -279,7 +279,9 @@ def test_canonical_trailing_bits() -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-@pytest.mark.parametrize('encoded_length', [4092, 4095, 4096, 4097, 4100, 8191, 8192, 8193])
+@pytest.mark.parametrize(
+    'encoded_length', [0, 1, 4, 340, 341, 342, 343, 344, 4092, 4095, 4096, 4097, 4100, 8191, 8192, 8193]
+)
 def test_staging_boundaries(encoded_length: int) -> None:
     symbols = (b'QUJD' * ((encoded_length + 3) // 4))[:encoded_length]
     insertion = min(encoded_length, 4096)

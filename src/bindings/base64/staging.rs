@@ -325,6 +325,48 @@ pub(super) fn output_too_small(required: usize, provided: usize) -> PyErr {
     ))
 }
 
+/// Decode into temporary storage and publish only the initialized prefix.
+///
+/// # Safety
+/// The callback may write at most the bound for this input. A successful result
+/// must give the number of initialized bytes at the start of the output.
+#[inline]
+pub(super) unsafe fn decode_configured_bytes<'py>(
+    py: Python<'py>,
+    input: &[u8],
+    table: &[u8; 256],
+    decode: impl FnOnce(*mut u8) -> Option<usize>,
+) -> PyResult<Option<Bound<'py, PyBytes>>> {
+    let capacity = BytesWriter::capacity_for_input(input, table);
+
+    #[cfg(Py_3_15)]
+    {
+        const SCRATCH_CAPACITY: usize = 256;
+
+        if capacity <= SCRATCH_CAPACITY {
+            // Small configured results fit on the stack without a heap-allocated writer.
+            let mut scratch = MaybeUninit::<[u8; SCRATCH_CAPACITY]>::uninit();
+            let output = scratch.as_mut_ptr().cast::<u8>();
+            let Some(written) = decode(output) else {
+                return Ok(None);
+            };
+
+            // SAFETY: The callback initialized this prefix, which fits in Py_ssize_t.
+            let bytes = unsafe {
+                ffi::PyBytes_FromStringAndSize(output.cast(), written as ffi::Py_ssize_t)
+            };
+            return unsafe { Bound::from_owned_ptr_or_err(py, bytes) }
+                .map(|bytes| Some(unsafe { bytes.cast_into_unchecked() }));
+        }
+    }
+
+    let writer = BytesWriter::try_new(py, capacity)?;
+    let written = decode(unsafe { writer.data() });
+    written
+        .map(|written| unsafe { writer.finish(py, written) })
+        .transpose()
+}
+
 pub(super) struct BytesWriter(*mut ffi::compat::PyBytesWriter);
 
 impl BytesWriter {

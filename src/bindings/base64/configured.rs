@@ -6,7 +6,7 @@ use pyo3::types::{PyByteArray, PyBytes};
 use super::lenient::{decoded_symbol_len, lenient_decode_table};
 use super::policy::{ErrorWrites, Padding, PreparedPolicy, Validation};
 use super::scan::{AlphanumericPrefix, TranslateBytes, decode_byte_kernels};
-use super::staging::{BytesWriter, StagingValidator, StagingWriter};
+use super::staging::{StagingValidator, StagingWriter, decode_configured_bytes};
 use crate::base64::{
     Base64Error, DecodeAlphabet, STANDARD_ALPHABET, decode_layout, decode_unpadded_layout,
     validate_alphabet,
@@ -375,22 +375,20 @@ pub(super) fn decode_configured<'py>(
             };
 
             let input = &input[start..];
-            let writer =
-                BytesWriter::try_new(py, BytesWriter::capacity_for_input(input, &decoder.table))?;
-            let output_address = writer.data() as usize;
-            let decode = move || {
-                decoder.decode_checked_to_ptr(
-                    input,
-                    output_address as *mut u8,
-                    continue_after_padding,
-                )
-            };
+            let decoded = decode_configured_bytes(py, input, &decoder.table, |output| {
+                let output_address = output as usize;
+                let decode = move || {
+                    decoder.decode_checked_to_ptr(
+                        input,
+                        output_address as *mut u8,
+                        continue_after_padding,
+                    )
+                };
 
-            let Some(written) = (if detach { py.detach(decode) } else { decode() }) else {
-                return Ok(Err(Base64Error::InvalidInput));
-            };
+                if detach { py.detach(decode) } else { decode() }
+            })?;
 
-            writer.finish(py, written).map(Ok)
+            Ok(decoded.ok_or(Base64Error::InvalidInput))
         })
     }
 }

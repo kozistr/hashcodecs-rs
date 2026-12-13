@@ -35,12 +35,18 @@ fn snapshot_before_writes() {
         );
 
         let buffer = acquire_buffer(owner.as_any(), ptr::null_mut(), ffi::PyBUF_FULL_RO).unwrap();
+        #[cfg(Py_GIL_DISABLED)]
         let guarded = BytesLike::GuardedBytes {
             bytes: b"mutable".to_vec(),
             buffer,
         };
+        #[cfg(not(Py_GIL_DISABLED))]
+        let guarded = BytesLike::Buffer(buffer);
         assert!(!guarded.buffer_release_may_reenter());
+        #[cfg(Py_GIL_DISABLED)]
         assert!(!guarded.overlaps(&owner));
+        #[cfg(not(Py_GIL_DISABLED))]
+        assert!(guarded.overlaps(&owner));
         assert!(guarded.needs_snapshot_before_write(true));
         assert_eq!(guarded.try_snapshot().unwrap(), b"mutable");
         drop(guarded);
@@ -48,10 +54,13 @@ fn snapshot_before_writes() {
 
         let bytes = PyBytes::new(py, b"exported");
         let buffer = acquire_buffer(bytes.as_any(), ptr::null_mut(), ffi::PyBUF_FULL_RO).unwrap();
+        #[cfg(Py_GIL_DISABLED)]
         let guarded = BytesLike::GuardedBytes {
             bytes: bytes.as_bytes().to_vec(),
             buffer,
         };
+        #[cfg(not(Py_GIL_DISABLED))]
+        let guarded = BytesLike::Buffer(buffer);
         assert!(guarded.buffer_release_may_reenter());
         let stable = guarded.into_stable_before_callbacks(true).unwrap();
         assert!(matches!(stable, BytesLike::OwnedVec(_)));
@@ -237,8 +246,6 @@ fn copy_temporary_buffer_without_exporter() {
         assert_eq!(result, 0);
         let mut buffer = BorrowedBuffer {
             view,
-            memoryview_source: ptr::null_mut(),
-            release_may_reenter: false,
             metadata: C_CONTIGUOUS,
             _python: PhantomData,
         };

@@ -377,7 +377,15 @@ fn prepare_batch_inputs<'py>(
         Some(SnapshotPolicy::ReleaseBeforeWrite)
     };
 
-    if !items.iter().any(|item| snapshot_policy(item).is_some()) {
+    let prepared_count = if items.iter().all(PyMemoryView::is_exact_type_of) {
+        items.len()
+    } else {
+        items
+            .iter()
+            .filter(|item| snapshot_policy(item).is_some())
+            .count()
+    };
+    if prepared_count == 0 {
         return Ok(PreparedBatch {
             items: Vec::new(),
             decoded: Vec::new(),
@@ -388,12 +396,7 @@ fn prepare_batch_inputs<'py>(
     // Acquiring a buffer or encoding a string subclass can run arbitrary
     // Python. Keep every acquired value alive until every exporter has run,
     // then stabilize those uncommon inputs before any destination write.
-    let mut prepared: Vec<PreparedBatchItem<'py>> =
-        if items.iter().all(PyMemoryView::is_exact_type_of) {
-            batch_results(items.len(), BATCH_TOO_LARGE)?
-        } else {
-            Vec::new()
-        };
+    let mut prepared: Vec<PreparedBatchItem<'py>> = batch_results(prepared_count, BATCH_TOO_LARGE)?;
 
     let mut preflight_error = None;
     let mut decoded = Vec::new();

@@ -12,7 +12,7 @@ use pyo3::types::{PyByteArray, PyBytes, PyDict, PyMemoryView, PyString, PyType};
 use super::configured::{
     ConfiguredDecoder, decode_configured, decode_configured_into, decode_configured_strict_into,
 };
-use super::lenient::{try_decode_lenient, try_decode_lenient_into};
+use super::lenient::{lenient_decoded_len, try_decode_lenient, try_decode_lenient_into};
 use super::policy::{
     ConfiguredShortcut, DecodeAttempt, DecodePolicy, DecodeRoute, ErrorWrites, Padding,
     PreparedDecoder, Validation, WarningScan,
@@ -165,43 +165,156 @@ impl<'py> DecodeOutput<'py> for Bound<'py, PyByteArray> {
     }
 }
 
+struct DecodedLength;
+
+impl<'py> DecodeOutput<'py> for DecodedLength {
+    type Value = usize;
+    const REUSABLE: bool = false;
+
+    fn native(
+        &self,
+        py: Python<'py>,
+        input: &BytesLike<'_, 'py>,
+        decoder: NativeDecoder<'_>,
+        prepared: &PreparedDecoder,
+        writes: ErrorWrites,
+    ) -> PyResult<Result<usize, Base64Error>> {
+        if let NativeDecoder::Direct(alphabet, Padding::Padded) = decoder {
+            return Ok(strict_decoded_len(py, input, alphabet));
+        }
+
+        Allocating
+            .native(py, input, decoder, prepared, writes)
+            .map(|result| result.map(|bytes| bytes.as_bytes().len()))
+    }
+
+    fn lenient(
+        &self,
+        py: Python<'py>,
+        input: &BytesLike<'_, 'py>,
+        prepared: &PreparedDecoder,
+    ) -> PyResult<Result<usize, Base64Error>> {
+        let detach = input.detach_safe() && input.len() >= BASE64_DETACH_THRESHOLD;
+
+        Ok(unsafe {
+            input.with_bytes(|input| {
+                let count = || {
+                    lenient_decoded_len(
+                        input,
+                        prepared.policy.altchars,
+                        prepared.policy.padding.is_padded(),
+                        prepared.semantics.continues_after_padding,
+                    )
+                };
+                (if detach { py.detach(count) } else { count() })
+                    .map_err(|_| Base64Error::InvalidInput)
+            })
+        })
+    }
+
+    fn store_fallback(&self, bytes: Bound<'py, PyBytes>) -> PyResult<usize> {
+        Ok(bytes.as_bytes().len())
+    }
+}
+
+#[derive(Default)]
+pub(super) struct BatchDecode<'py> {
+    warning: Option<u8>,
+    fallback: Option<CachedFallback<'py>>,
+}
+
+impl BatchDecode<'_> {
+    pub(super) fn has_effects(&self) -> bool {
+        self.warning.is_some() || self.fallback.is_some()
+    }
+}
+
+struct CachedFallback<'py> {
+    input: Vec<u8>,
+    result: PyResult<Bound<'py, PyBytes>>,
+}
+
+impl<'py> CachedFallback<'py> {
+    fn get(
+        &self,
+        py: Python<'py>,
+        input: &BytesLike<'_, 'py>,
+    ) -> Option<PyResult<Bound<'py, PyBytes>>> {
+        unsafe { input.with_bytes(|input| input == self.input) }.then(|| {
+            self.result
+                .as_ref()
+                .cloned()
+                .map_err(|error| error.clone_ref(py))
+        })
+    }
+}
+
+enum Fallback<'cache, 'py> {
+    Call,
+    Record(&'cache mut Option<CachedFallback<'py>>),
+    Replay(&'cache CachedFallback<'py>),
+}
+
+impl<'py> Fallback<'_, 'py> {
+    fn decode(
+        self,
+        py: Python<'py>,
+        input: &BytesLike<'_, 'py>,
+        decode: impl FnOnce() -> PyResult<Bound<'py, PyBytes>>,
+    ) -> PyResult<Bound<'py, PyBytes>> {
+        match self {
+            Self::Call => decode(),
+            Self::Replay(cached) => cached.get(py, input).unwrap_or_else(decode),
+            Self::Record(cache) => {
+                if let Some(result) = cache.as_ref().and_then(|cached| cached.get(py, input)) {
+                    return result;
+                }
+
+                // An exporter or warning handler can mutate the input before the write.
+                let input = input.try_snapshot()?;
+                let result = decode();
+                let returned = result
+                    .as_ref()
+                    .cloned()
+                    .map_err(|error| error.clone_ref(py));
+                *cache = Some(CachedFallback { input, result });
+                returned
+            }
+        }
+    }
+}
+
 impl PreparedDecoder {
     pub(super) fn batch_decoded_len<'py>(
         &self,
         py: Python<'py>,
         input: &BytesLike<'_, 'py>,
+        state: &mut BatchDecode<'py>,
     ) -> PyResult<(usize, Option<u8>)> {
         #[cfg(Py_GIL_DISABLED)]
         if let Some(input) = input.snapshot_mutable()? {
-            return self.batch_decoded_len(py, &BytesLike::OwnedVec(input));
+            return self.batch_decoded_len(py, &BytesLike::OwnedVec(input), state);
         }
 
-        let decoder = match self.route {
-            DecodeRoute::Strict { urlsafe_315: false } => {
-                Some(self.strict_decoder(self.policy.padding))
-            }
-            _ => None,
-        };
+        let length = self.execute(
+            py,
+            input,
+            &DecodedLength,
+            WarningScan::Complete(None),
+            Fallback::Record(&mut state.fallback),
+        )?;
+        Ok((length, self.legacy_warning_byte(input)))
+    }
 
-        if let Some(NativeDecoder::Direct(alphabet, Padding::Padded)) = decoder {
-            let length = match strict_decoded_len(py, input, alphabet) {
-                Ok(length) => length,
-                Err(_) => decode_with_binascii(
-                    py,
-                    self.semantics,
-                    input,
-                    self.policy.altchars,
-                    Validation::Strict,
-                    Padding::Padded,
-                )?
-                .as_bytes()
-                .len(),
-            };
-            return Ok((length, self.legacy_warning_byte(input)));
-        }
-
-        let decoded = self.execute(py, input, &Allocating, WarningScan::Complete(None))?;
-        Ok((decoded.as_bytes().len(), self.legacy_warning_byte(input)))
+    pub(super) fn warn_batch(
+        &self,
+        py: Python<'_>,
+        warning: Option<u8>,
+        state: &mut BatchDecode<'_>,
+    ) -> PyResult<()> {
+        self.warn(py, warning.filter(|&byte| Some(byte) != state.warning))?;
+        state.warning = warning;
+        Ok(())
     }
 
     pub(super) fn decode_allocating<'py>(
@@ -219,41 +332,46 @@ impl PreparedDecoder {
             WarningScan::Pending => WarningScan::Pending,
             WarningScan::Complete(_) => WarningScan::Complete(self.legacy_warning_byte(input)),
         };
-        self.execute(py, input, &Allocating, warning)
+        self.execute(py, input, &Allocating, warning, Fallback::Call)
     }
 
     pub(super) fn decode_into<'py>(
         &self,
         input: &BytesLike<'_, 'py>,
         output: &Bound<'py, PyByteArray>,
-        reported_warning: Option<u8>,
+        batch: Option<&BatchDecode<'py>>,
     ) -> PyResult<usize> {
         #[cfg(Py_GIL_DISABLED)]
         if let Some(input) = input.snapshot_mutable()? {
-            return self.decode_into(&BytesLike::OwnedVec(input), output, reported_warning);
+            return self.decode_into(&BytesLike::OwnedVec(input), output, batch);
         }
 
         if let Some(input) = input.snapshot_for_output(output)? {
-            return self.decode_into(&BytesLike::OwnedVec(input), output, reported_warning);
+            return self.decode_into(&BytesLike::OwnedVec(input), output, batch);
         }
 
         let py = output.py();
+        let fallback = batch
+            .and_then(|state| state.fallback.as_ref())
+            .map_or(Fallback::Call, Fallback::Replay);
         let warning = self.legacy_warning_byte(input);
 
         if warning.is_some() {
             // Batch validation can report this warning before a later input callback.
-            let pending_warning = warning.filter(|&byte| Some(byte) != reported_warning);
+            let pending_warning =
+                warning.filter(|&byte| Some(byte) != batch.and_then(|state| state.warning));
             let decoded = self.execute(
                 py,
                 input,
                 &Allocating,
                 WarningScan::Complete(pending_warning),
+                fallback,
             )?;
 
             return copy_decoded_into(&decoded, output);
         }
 
-        self.execute(py, input, output, WarningScan::Complete(None))
+        self.execute(py, input, output, WarningScan::Complete(None), fallback)
     }
 
     fn execute<'py, O: DecodeOutput<'py>>(
@@ -262,6 +380,7 @@ impl PreparedDecoder {
         input: &BytesLike<'_, 'py>,
         output: &O,
         warning: WarningScan,
+        fallback: Fallback<'_, 'py>,
     ) -> PyResult<O::Value> {
         let scan_warning = || match warning {
             WarningScan::Pending => self.legacy_warning_byte(input),
@@ -363,14 +482,16 @@ impl PreparedDecoder {
 
         let value = match value {
             Some(value) => value,
-            None => output.store_fallback(decode_with_binascii(
-                py,
-                self.semantics,
-                input,
-                self.policy.altchars,
-                self.policy.validation,
-                self.policy.padding,
-            )?)?,
+            None => output.store_fallback(fallback.decode(py, input, || {
+                decode_with_binascii(
+                    py,
+                    self.semantics,
+                    input,
+                    self.policy.altchars,
+                    self.policy.validation,
+                    self.policy.padding,
+                )
+            })?)?,
         };
 
         self.finish(py, warning, value)
@@ -549,7 +670,7 @@ impl PreparedDecoder {
             .and_then(|altchars| legacy_altchar_badchar(input, altchars))
     }
 
-    pub(super) fn warn(&self, py: Python<'_>, warning: Option<u8>) -> PyResult<()> {
+    fn warn(&self, py: Python<'_>, warning: Option<u8>) -> PyResult<()> {
         warn_legacy_altchars(
             py,
             warning,

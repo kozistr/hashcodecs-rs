@@ -41,10 +41,8 @@ fn snapshot_before_writes() {
         };
         assert!(!guarded.buffer_release_may_reenter());
         assert!(!guarded.overlaps(&owner));
-        assert_eq!(
-            guarded.snapshot_before_output_write(true).unwrap().unwrap(),
-            b"mutable"
-        );
+        assert!(guarded.needs_snapshot_before_write(true));
+        assert_eq!(guarded.try_snapshot().unwrap(), b"mutable");
         drop(guarded);
         owner.resize(1).unwrap();
 

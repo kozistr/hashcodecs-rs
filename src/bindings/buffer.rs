@@ -365,18 +365,8 @@ impl<'py> BytesLike<'_, 'py> {
         }
     }
 
-    /// Stage a copy before releasing an export that may reenter Python.
-    /// Include borrowed views when their owner does not retain them through
-    /// the write. Callers with multiple inputs must stage all copies before
-    /// dropping any guards, since release hooks can mutate other inputs.
-    pub(super) fn snapshot_before_output_write(
-        &self,
-        release_borrowed_views: bool,
-    ) -> PyResult<Option<Vec<u8>>> {
-        self.snapshot_if(
-            self.buffer_release_may_reenter()
-                || (release_borrowed_views && self.has_borrowed_buffer()),
-        )
+    pub(super) fn needs_snapshot_before_write(&self, release_borrowed_views: bool) -> bool {
+        self.buffer_release_may_reenter() || (release_borrowed_views && self.has_borrowed_buffer())
     }
 
     /// Snapshot exported inputs after callback-capable argument conversion.
@@ -387,11 +377,7 @@ impl<'py> BytesLike<'_, 'py> {
             return self.snapshot_if(true);
         }
 
-        if before_output_write {
-            self.snapshot_before_output_write(false)
-        } else {
-            Ok(None)
-        }
+        self.snapshot_if(before_output_write && self.buffer_release_may_reenter())
     }
 
     #[inline]
@@ -423,7 +409,7 @@ impl<'py> BytesLike<'_, 'py> {
         }
     }
 
-    fn try_snapshot(&self) -> PyResult<Vec<u8>> {
+    pub(super) fn try_snapshot(&self) -> PyResult<Vec<u8>> {
         #[cfg(Py_GIL_DISABLED)]
         if let Self::Buffer(buffer) = self {
             return buffer.try_snapshot();

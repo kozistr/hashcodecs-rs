@@ -64,6 +64,7 @@ fn propagate_storage_errors() {
                     &BytesLike::OwnedVec(encoded.to_vec()),
                     &output,
                     WarningScan::Complete(None),
+                    Fallback::Call,
                 )
                 .unwrap_err();
             assert!(error.is_instance_of::<PyMemoryError>(py));

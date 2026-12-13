@@ -393,7 +393,7 @@ impl PreparedDecoder {
         let (urlsafe_315, direct, strict) = match self.route {
             DecodeRoute::Configured(shortcut) => {
                 let warning = scan_warning();
-                let value = self.configured_output(py, input, output, shortcut, fallback)?;
+                let value = self.configured_output(py, input, output, shortcut)?;
 
                 return self.finish(py, warning, value);
             }
@@ -537,7 +537,6 @@ impl PreparedDecoder {
         input: &BytesLike<'_, 'py>,
         output: &O,
         shortcut: ConfiguredShortcut,
-        fallback: Fallback<'_, 'py>,
     ) -> PyResult<O::Value> {
         if shortcut == ConfiguredShortcut::StandardStrict {
             // Reusable output must reject noncanonical bits before writing. Allocating
@@ -594,10 +593,9 @@ impl PreparedDecoder {
             ErrorWrites::ValidatedPrefix,
         )? {
             Ok(value) => Ok(value),
-            Err(Base64Error::InvalidInput) if self.semantics.binascii_accepts_padding() => output
-                .store_fallback(fallback.decode(py, input, || {
-                    self.decode_configured_with_binascii(py, input)
-                })?),
+            Err(Base64Error::InvalidInput) if self.semantics.binascii_accepts_padding() => {
+                output.store_fallback(self.decode_configured_with_binascii(py, input)?)
+            }
             Err(error) => Err(native_error(py, error)),
         }
     }

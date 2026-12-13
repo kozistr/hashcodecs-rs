@@ -304,13 +304,13 @@ fn release_batch_exports<'py>(
     let Some(first) = snapshots.next() else {
         return Ok(());
     };
-    let total = snapshots
-        .clone()
-        .try_fold(first.len(), |total, input| total.checked_add(input.len()))
-        .ok_or_else(|| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+    let total = snapshots.clone().fold(first.len(), |total, input| {
+        total.saturating_add(input.len())
+    });
 
     // SAFETY: Live exports fix the source lengths. The destination is fresh, and
     // the GIL protects the sources through allocation and copying without callbacks.
+    // pybytes_with_len rejects a saturated length before invoking the copy.
     let (owner, ()) = unsafe {
         pybytes_with_len(py, total, |mut destination| {
             for input in std::iter::once(first).chain(snapshots) {

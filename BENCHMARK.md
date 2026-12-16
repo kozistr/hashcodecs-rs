@@ -22,6 +22,7 @@ payload size for both encoding and decoding. Batch throughput counts the total p
 Python Base64 comparisons use immutable `bytes` and strict decoding (`validate=True`).
 
 Cases that return output include result allocation. Cases with reusable output allocate destinations before timing.
+The allocating `bytearray` encode benchmark holds one reference to the input.
 The harnesses reuse inputs across iterations, so cache residency affects the results. Compare like input types,
 sizes, and output models. These measurements describe this host and workload.
 

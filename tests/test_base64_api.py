@@ -100,6 +100,12 @@ else:
     assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.parametrize('length', [0, 1, 2, 15, 16, 17, 262144, 262145])
+def test_bytearray_encode_matches_cpython(length: int) -> None:
+    payload = (bytes(range(256)) * (length // 256 + 1))[:length]
+    assert base64.b64encode(bytearray(payload)) == stdlib_base64.b64encode(payload)
+
+
 def test_alphabets_and_lenient_padding() -> None:
     assert base64.urlsafe_b64encode(b'\xfb\xff') == b'-_8='
     assert base64.urlsafe_b64decode(b'-_8=') == b'\xfb\xff'

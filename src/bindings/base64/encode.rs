@@ -572,6 +572,36 @@ pub(super) fn b64encode<'py>(
         );
     }
 
+    #[cfg(all(Py_GIL_DISABLED, Py_3_14, not(any(Py_LIMITED_API, PyPy, GraalPy))))]
+    if altchars.is_none()
+        && padded.as_ptr().is_null()
+        && wrapcol.as_ptr().is_null()
+        && let Ok(bytes) = s.cast_exact::<PyByteArray>()
+        // Shared inputs keep the snapshot so multiple encoders can run in parallel.
+        && unsafe { ffi::PyUnstable_Object_IsUniquelyReferenced(bytes.as_ptr()) != 0 }
+    {
+        let input_len = bytes.len();
+
+        // SAFETY: Verify the length under the bytearray lock before filling
+        // the output. The kernel stays attached and invokes no Python code.
+        let (output, initialized) = unsafe {
+            pybytes_with_len(py, encoded_len(input_len), |output| {
+                BytesLike::ByteArray(bytes).with_bytes(|input| {
+                    if input.len() != input_len {
+                        return false;
+                    }
+
+                    encode_to_ptr(input, output, false);
+                    true
+                })
+            })
+        }?;
+
+        if initialized {
+            return Ok(output);
+        }
+    }
+
     let python_315 = python_at_least(py, (3, 15));
 
     let constructed_alphabet = if python_315 {

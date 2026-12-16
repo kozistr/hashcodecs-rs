@@ -251,6 +251,33 @@ impl<'py> BytesLike<'_, 'py> {
         )
     }
 
+    #[cfg(Py_GIL_DISABLED)]
+    pub(super) fn immutable_view(&self) -> PyResult<Option<Self>> {
+        let Self::Buffer(buffer) = self else {
+            return Ok(None);
+        };
+
+        if buffer.metadata & (MEMORYVIEW_EXPORT | C_CONTIGUOUS) != MEMORYVIEW_EXPORT | C_CONTIGUOUS
+            || buffer.view.readonly == 0
+        {
+            return Ok(None);
+        }
+
+        let Some(owner) = buffer.memoryview_owner()? else {
+            return Ok(None);
+        };
+
+        let Ok(owner) = owner.cast_into_exact::<PyBytes>() else {
+            return Ok(None);
+        };
+
+        Ok(immutable_bytes_like(
+            owner,
+            buffer.view.buf.cast(),
+            buffer.len(),
+        ))
+    }
+
     pub(super) fn python_bytes(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyBytes>>> {
         match self {
             Self::Bytes(bytes) => Ok(Some((*bytes).clone())),
@@ -895,19 +922,9 @@ fn exact_memoryview_bytes_like<'py>(
     if let Some(owner) = owner {
         if PyBytes::is_exact_type_of(&owner) {
             let owner = owner.cast_into::<PyBytes>()?;
-            let owner_len = unsafe { bytes_size(owner.as_ptr()) };
-            let owner_data = unsafe { bytes_data(owner.as_ptr()) };
 
-            if let Some(offset) = subslice_offset(owner_data, owner_len, data, nbytes) {
-                if offset == 0 && nbytes == owner_len {
-                    return Ok(BytesLike::OwnedBytes(owner));
-                }
-
-                return Ok(BytesLike::OwnedBytesSlice {
-                    owner,
-                    offset,
-                    len: nbytes,
-                });
+            if let Some(bytes) = immutable_bytes_like(owner, data, nbytes) {
+                return Ok(bytes);
             }
         } else if PyByteArray::is_exact_type_of(&owner) {
             let owner = owner.cast_into::<PyByteArray>()?;
@@ -935,6 +952,22 @@ fn exact_memoryview_bytes_like<'py>(
         let mut buffer = buffer;
         copy_buffer(memoryview.py(), &mut buffer).map(BytesLike::OwnedBytes)
     }
+}
+
+fn immutable_bytes_like<'py>(
+    owner: Bound<'py, PyBytes>,
+    data: *const u8,
+    len: usize,
+) -> Option<BytesLike<'py, 'py>> {
+    let owner_len = unsafe { bytes_size(owner.as_ptr()) };
+    let owner_data = unsafe { bytes_data(owner.as_ptr()) };
+    let offset = subslice_offset(owner_data, owner_len, data, len)?;
+
+    if offset == 0 && len == owner_len {
+        return Some(BytesLike::OwnedBytes(owner));
+    }
+
+    Some(BytesLike::OwnedBytesSlice { owner, offset, len })
 }
 
 fn subslice_offset(

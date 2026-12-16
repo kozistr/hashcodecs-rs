@@ -447,14 +447,14 @@ Reusable Python Base64 buffers,URL-safe decode,1 KiB,hashcodecs,8.49
 Reusable Python Base64 buffers,URL-safe decode,4 KiB,hashcodecs,15.49
 Reusable Python Base64 buffers,URL-safe decode,1 MiB,hashcodecs,22.18
 Reusable Python Base64 buffers,URL-safe decode,8 MiB,hashcodecs,12.84
-Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,full view,7.11
-Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,full view,16.00
-Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,full view,20.79
-Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,full view,11.51
-Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,nonzero offset,6.92
-Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,nonzero offset,15.80
-Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,nonzero offset,20.20
-Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,nonzero offset,11.15
+Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,full view,8.57
+Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,full view,19.98
+Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,full view,36.89
+Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,full view,27.18
+Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,nonzero offset,8.63
+Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,nonzero offset,20.06
+Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,nonzero offset,36.80
+Python Base64 memoryview inputs,"Encode, returned bytes",8 MiB,nonzero offset,27.61
 Python Base64 memoryview inputs,"Encode, reusable bytearray",1 KiB,full view,9.32
 Python Base64 memoryview inputs,"Encode, reusable bytearray",4 KiB,full view,21.48
 Python Base64 memoryview inputs,"Encode, reusable bytearray",1 MiB,full view,37.75

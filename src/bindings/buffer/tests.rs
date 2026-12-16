@@ -18,6 +18,34 @@ fn exported_readonly_view_retains_backing_owner() {
 
         assert!(owner.is(view.getattr("obj").unwrap()));
         assert_eq!(buffer.try_snapshot().unwrap(), b"abc");
+        assert!(
+            BytesLike::Buffer(buffer)
+                .immutable_view()
+                .unwrap()
+                .is_none()
+        );
+    });
+}
+
+#[cfg(Py_GIL_DISABLED)]
+#[test]
+fn exported_immutable_view_borrows_bytes_slice() {
+    Python::initialize();
+    Python::attach(|py| {
+        let view = py.eval(c"memoryview(b'_abc_')[1:-1]", None, None).unwrap();
+        let input = binascii_contiguous_bytes_like_exported(&view).unwrap();
+        let bytes = input.immutable_view().unwrap().unwrap();
+
+        assert!(matches!(
+            bytes,
+            BytesLike::OwnedBytesSlice {
+                offset: 1,
+                len: 3,
+                ..
+            }
+        ));
+        assert!(bytes.detach_safe());
+        assert_eq!(bytes.stable_bytes(), b"abc");
     });
 }
 

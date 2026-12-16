@@ -607,6 +607,15 @@ pub(super) fn b64encode<'py>(
         |(alphabet, _)| *alphabet,
     );
     let encoder = PreparedEncoder::with_alphabet(alphabet, padded, wrapcol);
+    #[cfg(Py_GIL_DISABLED)]
+    if let Some(bytes) = input.immutable_view()? {
+        // Read the immutable owner while retaining the original input export.
+        let result = encode_with_prepared(py, &bytes, &encoder);
+        drop(input);
+        drop(parsed_alphabet);
+        return result;
+    }
+
     let input = input.into_stable_after_callbacks(false)?;
     let result = encode_with_prepared(py, &input, &encoder);
     #[cfg(Py_GIL_DISABLED)]

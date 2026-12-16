@@ -3,7 +3,6 @@ use std::mem::{ManuallyDrop, forget};
 use std::ptr::NonNull;
 
 use pyo3::PyTypeInfo;
-use pyo3::exceptions::PyMemoryError;
 use pyo3::ffi;
 use pyo3::intern;
 use pyo3::prelude::*;
@@ -13,6 +12,7 @@ use super::{
     BorrowedBuffer, BytesLike, C_CONTIGUOUS, MEMORYVIEW_EXPORT, MEMORYVIEW_OWNER_THRESHOLD,
     acquire_buffer, bytes_data, bytes_size, subslice_offset,
 };
+use crate::bindings::objects::reserve_batch;
 
 struct SimpleView {
     data: NonNull<c_void>,
@@ -134,9 +134,7 @@ impl<'a, 'py> CompactMemoryViews<'a, 'py> {
                 // The compact record still owns this export during the check.
                 let input = ManuallyDrop::new(BytesLike::Buffer(view.buffer(item)));
                 if let Some(copy) = snapshot(&input)? {
-                    snapshots
-                        .try_reserve(1)
-                        .map_err(|_| PyMemoryError::new_err("Base64 batch is too large"))?;
+                    reserve_batch(&mut snapshots, 1, "Base64 batch is too large")?;
                     snapshots.push((index, copy));
                 }
             }
@@ -171,5 +169,53 @@ impl Drop for CompactMemoryViews<'_, '_> {
                 drop(view.buffer(item));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pyo3::exceptions::PyBufferError;
+
+    #[test]
+    fn release_retained_prefix_when_next_export_has_an_item_format() {
+        Python::initialize();
+        Python::attach(|py| {
+            let items = [
+                py.eval(c"memoryview(b'abc')", None, None).unwrap(),
+                py.eval(c"memoryview(b'abcd').cast('H')", None, None)
+                    .unwrap(),
+            ];
+            let views = CompactMemoryViews::try_acquire(&items).unwrap();
+            assert_eq!(views.len(), 1);
+            drop(views);
+
+            for view in &items {
+                view.call_method0("release").unwrap();
+            }
+        });
+    }
+
+    #[test]
+    fn snapshot_readonly_view_of_mutable_storage() {
+        Python::initialize();
+        Python::attach(|py| {
+            let items = [
+                py.eval(c"memoryview(bytearray(b'abc')).toreadonly()", None, None)
+                    .unwrap(),
+                py.eval(c"memoryview(b'def')", None, None).unwrap(),
+            ];
+            let mut views = CompactMemoryViews::try_acquire(&items).unwrap();
+            let snapshots = views
+                .snapshot_aliases(|input| input.try_snapshot().map(Some))
+                .unwrap();
+
+            assert_eq!(snapshots, [(0, b"abc".to_vec())]);
+            items[0].call_method0("release").unwrap();
+            let retained_error = items[1].call_method0("release").unwrap_err();
+            assert!(retained_error.is_instance_of::<PyBufferError>(py));
+            drop(views);
+            items[1].call_method0("release").unwrap();
+        });
     }
 }

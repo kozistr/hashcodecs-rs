@@ -381,6 +381,14 @@ impl Drop for BytesWriter {
     }
 }
 
+#[cfg(all(
+    test,
+    Py_GIL_DISABLED,
+    Py_3_14,
+    not(any(Py_LIMITED_API, PyPy, GraalPy))
+))]
+mod allocation_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;

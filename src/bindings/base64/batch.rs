@@ -29,7 +29,9 @@ use crate::bindings::buffer::{
 use crate::bindings::compatibility::parse_altchars;
 #[cfg(not(Py_GIL_DISABLED))]
 use crate::bindings::objects::list_items_and_all;
-use crate::bindings::objects::{batch_results, bytearray_size, list_from_fn, list_items};
+use crate::bindings::objects::{
+    batch_results, bytearray_size, list_from_fn, list_items, reserve_batch,
+};
 
 const BATCH_TOO_LARGE: &str = "Base64 batch is too large";
 const LINEAR_OUTPUT_IDENTITIES_MAX: usize = 32;
@@ -451,9 +453,7 @@ fn prepare_batch_inputs<'py>(
                 }
 
                 if state.has_effects() {
-                    decoded
-                        .try_reserve(1)
-                        .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+                    reserve_batch(&mut decoded, 1, BATCH_TOO_LARGE)?;
                     decoded.push((index, state));
                 }
 
@@ -469,9 +469,7 @@ fn prepare_batch_inputs<'py>(
 
         let input = codec.parse_owned(item);
         let failed = input.is_err();
-        prepared
-            .try_reserve(1)
-            .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+        reserve_batch(&mut prepared, 1, BATCH_TOO_LARGE)?;
         prepared.push(PreparedBatchItem {
             index,
             input,

@@ -50,6 +50,47 @@ fn exported_immutable_view_borrows_bytes_slice() {
 }
 
 #[test]
+fn exported_memoryview_retains_immutable_owner() {
+    Python::initialize();
+    Python::attach(|py| {
+        let owner = PyBytes::new(py, b"abc");
+        let view = PyMemoryView::from(owner.as_any()).unwrap();
+        let input = binascii_contiguous_bytes_like_exported(view.as_any()).unwrap();
+
+        assert!(input.has_borrowed_buffer());
+        assert!(!input.buffer_release_may_reenter());
+        assert!(input.python_bytes(py).unwrap().unwrap().is(&owner));
+    });
+}
+
+#[cfg(Py_GIL_DISABLED)]
+#[test]
+fn exported_view_without_owner_is_snapshotted() {
+    Python::initialize();
+    Python::attach(|py| {
+        let source = b"abc";
+        // SAFETY: The view is read-only and its backing bytes have static lifetime.
+        let view = unsafe {
+            Bound::from_owned_ptr_or_err(
+                py,
+                ffi::PyMemoryView_FromMemory(
+                    source.as_ptr().cast_mut().cast(),
+                    source.len() as ffi::Py_ssize_t,
+                    ffi::PyBUF_READ,
+                ),
+            )
+            .unwrap()
+        };
+        let input = binascii_contiguous_bytes_like_exported(&view).unwrap();
+        assert!(input.immutable_view().unwrap().is_none());
+
+        let stable = input.into_stable_after_callbacks(false).unwrap();
+        assert!(matches!(stable, BytesLike::GuardedBytes { .. }));
+        assert_eq!(stable.stable_bytes(), source);
+    });
+}
+
+#[test]
 fn snapshot_before_writes() {
     Python::initialize();
     Python::attach(|py| {

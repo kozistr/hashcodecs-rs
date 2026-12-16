@@ -229,7 +229,14 @@ impl<'py> BytesLike<'_, 'py> {
         match self {
             Self::Bytes(bytes) => unsafe { bytes_size(bytes.as_ptr()) },
             Self::ByteArray(value) => {
-                with_critical_section(value.as_any(), || unsafe { bytearray_size(value.as_ptr()) })
+                #[cfg(Py_GIL_DISABLED)]
+                {
+                    value.len()
+                }
+                #[cfg(not(Py_GIL_DISABLED))]
+                unsafe {
+                    bytearray_size(value.as_ptr())
+                }
             }
             Self::OwnedBytes(bytes) => unsafe { bytes_size(bytes.as_ptr()) },
             Self::OwnedBytesSlice { len, .. } => *len,

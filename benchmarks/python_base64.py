@@ -265,23 +265,23 @@ def main() -> None:
                 continue
 
             if args.bytearray_input:
-                # Give the timed allocating call a single reference to its input.
+                # Give each timed allocating call a single reference to its input.
                 benchmark_ours(
                     'bytearray encode',
                     size,
                     partial(hashcodecs_base64.b64encode, bytearray(payload)),
                     standard,
                 )
+                benchmark_ours(
+                    'bytearray decode',
+                    size,
+                    partial(hashcodecs_base64.b64decode, bytearray(standard), validate=True),
+                    payload,
+                )
                 mutable_payload = bytearray(payload)
                 mutable_standard = bytearray(standard)
                 encoded_output = bytearray(len(standard))
                 decoded_output = bytearray(size)
-                benchmark_ours(
-                    'bytearray decode',
-                    size,
-                    lambda standard=mutable_standard: hashcodecs_base64.b64decode(standard, validate=True),
-                    payload,
-                )
                 benchmark_into(
                     'bytearray encode into',
                     size,

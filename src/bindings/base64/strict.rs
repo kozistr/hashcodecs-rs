@@ -1,4 +1,6 @@
 use core::slice;
+#[cfg(Py_GIL_DISABLED)]
+use std::mem::MaybeUninit;
 
 use pyo3::exceptions::PyMemoryError;
 use pyo3::prelude::*;
@@ -46,8 +48,11 @@ pub(super) fn decode_strict<'py>(
     alphabet: DecodeAlphabet,
 ) -> PyResult<Result<Bound<'py, PyBytes>, Base64Error>> {
     #[cfg(Py_GIL_DISABLED)]
-    if let Some(input) = input.snapshot_mutable()? {
-        return decode_strict(py, &BytesLike::OwnedVec(input), alphabet);
+    if matches!(
+        input,
+        BytesLike::ByteArray(_) | BytesLike::OwnedByteArray(_)
+    ) {
+        return decode_strict_bytearray(py, input, alphabet);
     }
 
     let detach_safe = input.detach_safe();
@@ -85,6 +90,68 @@ pub(super) fn decode_strict<'py>(
             })
         })
     }
+}
+
+#[cfg(Py_GIL_DISABLED)]
+fn decode_strict_bytearray<'py>(
+    py: Python<'py>,
+    input: &BytesLike<'_, '_>,
+    alphabet: DecodeAlphabet,
+) -> PyResult<Result<Bound<'py, PyBytes>, Base64Error>> {
+    // Decode up to one 256-byte encoded block before releasing the input lock.
+    let mut small_output = [MaybeUninit::<u8>::uninit(); 192];
+    // SAFETY: The locked borrow covers sizing and decoding into the stack buffer.
+    let layout = unsafe {
+        input.with_bytes(|input| {
+            let layout = decode_layout(input)?;
+
+            if layout.output_len() <= small_output.len() {
+                decode_to_ptr_with_layout(
+                    input,
+                    small_output.as_mut_ptr().cast(),
+                    layout,
+                    alphabet,
+                    false,
+                )?;
+            }
+
+            Ok(layout)
+        })
+    };
+    let output_len = match layout {
+        Ok(layout) => layout.output_len(),
+        Err(error) => return Ok(Err(error)),
+    };
+
+    if output_len <= small_output.len() {
+        // SAFETY: A successful decode initialized this prefix of the stack buffer.
+        let (output, ()) = unsafe {
+            pybytes_with_len(py, output_len, |output| {
+                small_output
+                    .as_ptr()
+                    .cast::<u8>()
+                    .copy_to_nonoverlapping(output, output_len);
+            })
+        }?;
+        return Ok(Ok(output));
+    }
+
+    // SAFETY: Allocate outside the bytearray's lock. Recompute the layout
+    // under the lock and initialize the output only if its length matches.
+    let (output, decoded) = unsafe {
+        pybytes_with_len(py, output_len, |output| {
+            input.with_bytes(|input| {
+                let layout = decode_layout(input)?;
+
+                if layout.output_len() != output_len {
+                    return Err(Base64Error::InvalidInput);
+                }
+
+                decode_to_ptr_with_layout(input, output, layout, alphabet, false)
+            })
+        })
+    }?;
+    Ok(decoded.map(|()| output))
 }
 
 /// Decode an input stabilized by `PreparedDecoder::decode_into`.

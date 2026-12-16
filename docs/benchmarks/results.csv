@@ -661,10 +661,10 @@ Mutable Python Base64 inputs,Encode,1 KiB,reusable bytearray,10.47
 Mutable Python Base64 inputs,Encode,4 KiB,reusable bytearray,23.15
 Mutable Python Base64 inputs,Encode,1 MiB,reusable bytearray,39.70
 Mutable Python Base64 inputs,Encode,8 MiB,reusable bytearray,31.03
-Mutable Python Base64 inputs,Decode,1 KiB,returned bytes,6.56
-Mutable Python Base64 inputs,Decode,4 KiB,returned bytes,14.09
-Mutable Python Base64 inputs,Decode,1 MiB,returned bytes,14.64
-Mutable Python Base64 inputs,Decode,8 MiB,returned bytes,8.20
+Mutable Python Base64 inputs,Decode,1 KiB,returned bytes,7.74
+Mutable Python Base64 inputs,Decode,4 KiB,returned bytes,16.67
+Mutable Python Base64 inputs,Decode,1 MiB,returned bytes,27.31
+Mutable Python Base64 inputs,Decode,8 MiB,returned bytes,13.60
 Mutable Python Base64 inputs,Decode,1 KiB,reusable bytearray,6.68
 Mutable Python Base64 inputs,Decode,4 KiB,reusable bytearray,14.58
 Mutable Python Base64 inputs,Decode,1 MiB,reusable bytearray,14.67

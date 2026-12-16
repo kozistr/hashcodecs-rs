@@ -328,6 +328,14 @@ impl PreparedDecoder {
             return self.decode_allocating(py, &BytesLike::OwnedVec(input));
         }
 
+        self.decode_allocating_prepared_input(py, input)
+    }
+
+    fn decode_allocating_prepared_input<'py>(
+        &self,
+        py: Python<'py>,
+        input: &BytesLike<'_, 'py>,
+    ) -> PyResult<Bound<'py, PyBytes>> {
         let warning = match self.policy.warning_scan {
             WarningScan::Pending => WarningScan::Pending,
             WarningScan::Complete(_) => WarningScan::Complete(self.legacy_warning_byte(input)),
@@ -1022,7 +1030,22 @@ pub(super) fn b64decode<'py>(
             canonical,
             before_output_write: false,
         },
-        |decoder, input| decoder.decode_allocating(py, input),
+        |decoder, input| {
+            #[cfg(all(Py_GIL_DISABLED, Py_3_14, not(any(Py_LIMITED_API, PyPy, GraalPy))))]
+            if altchars.is_none()
+                && ignorechars.is_none()
+                && validate.has_builtin_truthiness()
+                && padded.as_ptr().is_null()
+                && canonical.as_ptr().is_null()
+                && let BytesLike::ByteArray(bytes) = input
+                // Shared inputs keep one snapshot for all decode attempts.
+                && unsafe { ffi::PyUnstable_Object_IsUniquelyReferenced(bytes.as_ptr()) != 0 }
+            {
+                return decoder.decode_allocating_prepared_input(py, input);
+            }
+
+            decoder.decode_allocating(py, input)
+        },
     )
 }
 

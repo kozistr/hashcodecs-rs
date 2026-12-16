@@ -12,6 +12,11 @@ use std::ptr::NonNull;
 
 use super::objects::{bytearray_data, bytearray_size, bytes_data, bytes_size};
 
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+mod compact;
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+pub(super) use compact::CompactMemoryViews;
+
 #[cfg(not(Py_GIL_DISABLED))]
 // Below the first detach threshold, retaining the acquired buffer avoids a
 // Python attribute lookup without preventing any operation from detaching.

@@ -353,6 +353,19 @@ def test_base64_batch_into_snapshots_large_exact_memoryview_owner() -> None:
     assert storage[: len(payload)] == payload
 
 
+def test_base64_batch_into_keeps_order_with_a_strided_last_view() -> None:
+    outputs = [bytearray(3), bytearray(3)]
+    encoded = [memoryview(b'YWJj'), memoryview(b'ZxGxVxmx')[::2]]
+    assert base64.b64decode_batch_into(encoded, outputs, validate=True) == [3, 3]
+    assert outputs == [b'abc', b'def']
+
+    encoded_outputs = [bytearray(4), bytearray(4)]
+    payloads = [memoryview(b'abc'), memoryview(b'dxexfx')[::2]]
+    with pytest.raises(BufferError):
+        base64.b64encode_batch_into(payloads, encoded_outputs)
+    assert encoded_outputs == [b'YWJj', b'\0' * 4]
+
+
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
 def test_base64_batch_snapshots_altchars_once() -> None:
     encode_altchars = _ChangingBuffer()

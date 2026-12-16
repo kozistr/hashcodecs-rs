@@ -10,6 +10,8 @@ use pyo3::prelude::*;
 use pyo3::sync::critical_section::with_critical_section;
 use pyo3::types::{PyAny, PyByteArray, PyBytes, PyInt, PyList, PyMemoryView, PyString};
 
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+use super::batch_result::BatchResult;
 use super::decode::BatchDecode;
 #[cfg(not(Py_GIL_DISABLED))]
 use super::encode::encode_small_padded;
@@ -18,6 +20,8 @@ use super::policy::{DecodePolicy, PreparedDecoder};
 use super::staging::output_too_small;
 #[cfg(not(Py_GIL_DISABLED))]
 use super::staging::pybytes_with_len;
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+use crate::bindings::buffer::CompactMemoryViews;
 use crate::bindings::buffer::{
     BufferRange, BytesLike, ascii_or_bytes, ascii_or_bytes_owned, contiguous_bytes_like,
     contiguous_bytes_like_owned, with_bytearray,
@@ -500,6 +504,45 @@ fn write_batch<'py>(
     outputs: &BatchOutputs<'py>,
     codec: BatchCodec<'_>,
 ) -> PyResult<Bound<'py, PyList>> {
+    #[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+    if let Some(mut inputs) = CompactMemoryViews::try_acquire(items) {
+        let prefix = inputs.len();
+        let mut remaining = if prefix == items.len() {
+            Vec::new()
+        } else {
+            // Every input is an exact memoryview. The general path can
+            // prepare the suffix without replaying any Python callbacks.
+            let remaining = prepare_batch_inputs(py, &items[prefix..], outputs, codec)?;
+            debug_assert!(remaining.decoded.is_empty() && remaining.preflight_error.is_none());
+            remaining.items
+        }
+        .into_iter();
+        let mut snapshots = inputs
+            .snapshot_aliases(|input| outputs.snapshot_alias(input))?
+            .into_iter();
+        return list_from_fn(py, items.len(), |index| {
+            let input = if index < prefix {
+                match inputs.next() {
+                    Some(buffer) => BytesLike::Buffer(buffer),
+                    None => {
+                        let (snapshotted, bytes) =
+                            snapshots.next().expect("released exports have snapshots");
+                        debug_assert_eq!(index, snapshotted);
+                        BytesLike::OwnedVec(bytes)
+                    }
+                }
+            } else {
+                remaining
+                    .next()
+                    .expect("every remaining view is prepared")
+                    .input?
+            };
+            codec
+                .write(&input, outputs.get(index), None)
+                .map(|written| PyInt::new(py, written))
+        });
+    }
+
     let PreparedBatch {
         items: prepared,
         decoded,
@@ -563,6 +606,28 @@ pub(super) fn b64encode_batch<'py>(
     b64encode_batch_parsed(py, items, altchars)
 }
 
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+pub(super) fn b64encode_batch_parsed<'py>(
+    py: Python<'py>,
+    items: &Bound<'py, PyList>,
+    altchars: Option<[u8; 2]>,
+) -> PyResult<Bound<'py, PyList>> {
+    let result = BatchResult::new(items)?;
+    let encoder = PreparedEncoder::new(altchars, true, None);
+    result.map(|item| {
+        if PyBytes::is_exact_type_of(item) {
+            let bytes = unsafe { item.cast_unchecked::<PyBytes>() }.as_bytes();
+            if bytes.len() <= EXACT_BYTES_BATCH_MAX {
+                return encode_small_padded(py, bytes, &encoder);
+            }
+        }
+
+        let input = crate::bindings::buffer::binascii_contiguous_bytes_like(item)?;
+        encode_with_prepared(py, &input, &encoder)
+    })
+}
+
+#[cfg(any(not(Py_3_12), Py_GIL_DISABLED, PyPy, GraalPy))]
 pub(super) fn b64encode_batch_parsed<'py>(
     py: Python<'py>,
     items: &Bound<'py, PyList>,

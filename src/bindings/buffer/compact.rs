@@ -14,14 +14,14 @@ use super::{
 };
 use crate::bindings::objects::reserve_batch;
 
-struct SimpleView {
+struct CompactViewExport {
     data: NonNull<c_void>,
     len: u32,
     readonly: bool,
     immutable: bool,
 }
 
-impl SimpleView {
+impl CompactViewExport {
     fn export(&self, exporter: *mut ffi::PyObject) -> ffi::Py_buffer {
         ffi::Py_buffer {
             buf: self.data.as_ptr(),
@@ -45,7 +45,7 @@ impl SimpleView {
 
 pub(in crate::bindings) struct CompactMemoryViews<'a, 'py> {
     items: &'a [Bound<'py, PyAny>],
-    views: Vec<Option<SimpleView>>,
+    views: Vec<Option<CompactViewExport>>,
     consumed: usize,
 }
 
@@ -80,7 +80,7 @@ impl<'a, 'py> CompactMemoryViews<'a, 'py> {
             return None;
         }
 
-        let mut compact = SimpleView {
+        let mut compact = CompactViewExport {
             data: NonNull::new(view.buf)?,
             len,
             readonly: view.readonly != 0,

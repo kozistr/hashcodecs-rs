@@ -239,22 +239,38 @@ Python Base64 throughput,URL-safe decode,1 KiB,pybase64,4.33
 Python Base64 throughput,URL-safe decode,4 KiB,pybase64,7.84
 Python Base64 throughput,URL-safe decode,1 MiB,pybase64,10.57
 Python Base64 throughput,URL-safe decode,8 MiB,pybase64,8.91
-Python Base64 ASCII string throughput,Standard decode,1 KiB,returned bytes,9.62
-Python Base64 ASCII string throughput,Standard decode,4 KiB,returned bytes,19.79
-Python Base64 ASCII string throughput,Standard decode,1 MiB,returned bytes,29.08
-Python Base64 ASCII string throughput,Standard decode,8 MiB,returned bytes,19.02
+Python Base64 ASCII string throughput,Standard decode,1 KiB,returned bytes,8.87
+Python Base64 ASCII string throughput,Standard decode,4 KiB,returned bytes,18.70
+Python Base64 ASCII string throughput,Standard decode,1 MiB,returned bytes,28.24
+Python Base64 ASCII string throughput,Standard decode,8 MiB,returned bytes,16.84
 Python Base64 ASCII string throughput,Standard decode,1 KiB,reusable bytearray,9.78
-Python Base64 ASCII string throughput,Standard decode,4 KiB,reusable bytearray,19.38
-Python Base64 ASCII string throughput,Standard decode,1 MiB,reusable bytearray,29.22
-Python Base64 ASCII string throughput,Standard decode,8 MiB,reusable bytearray,19.01
-Python Base64 ASCII string throughput,Standard decode,1 KiB,CPython,2.27
-Python Base64 ASCII string throughput,Standard decode,4 KiB,CPython,3.31
-Python Base64 ASCII string throughput,Standard decode,1 MiB,CPython,3.51
-Python Base64 ASCII string throughput,Standard decode,8 MiB,CPython,3.11
-Python Base64 ASCII string throughput,Standard decode,1 KiB,pybase64,5.60
-Python Base64 ASCII string throughput,Standard decode,4 KiB,pybase64,14.20
-Python Base64 ASCII string throughput,Standard decode,1 MiB,pybase64,28.04
-Python Base64 ASCII string throughput,Standard decode,8 MiB,pybase64,19.61
+Python Base64 ASCII string throughput,Standard decode,4 KiB,reusable bytearray,18.57
+Python Base64 ASCII string throughput,Standard decode,1 MiB,reusable bytearray,28.44
+Python Base64 ASCII string throughput,Standard decode,8 MiB,reusable bytearray,16.90
+Python Base64 ASCII string throughput,Standard decode,1 KiB,CPython,2.23
+Python Base64 ASCII string throughput,Standard decode,4 KiB,CPython,3.00
+Python Base64 ASCII string throughput,Standard decode,1 MiB,CPython,3.22
+Python Base64 ASCII string throughput,Standard decode,8 MiB,CPython,2.67
+Python Base64 ASCII string throughput,Standard decode,1 KiB,pybase64,6.60
+Python Base64 ASCII string throughput,Standard decode,4 KiB,pybase64,15.71
+Python Base64 ASCII string throughput,Standard decode,1 MiB,pybase64,27.81
+Python Base64 ASCII string throughput,Standard decode,8 MiB,pybase64,18.65
+Python Base64 ASCII string throughput,URL-safe decode,1 KiB,returned bytes,8.11
+Python Base64 ASCII string throughput,URL-safe decode,4 KiB,returned bytes,17.52
+Python Base64 ASCII string throughput,URL-safe decode,1 MiB,returned bytes,28.00
+Python Base64 ASCII string throughput,URL-safe decode,8 MiB,returned bytes,16.71
+Python Base64 ASCII string throughput,URL-safe decode,1 KiB,reusable bytearray,8.18
+Python Base64 ASCII string throughput,URL-safe decode,4 KiB,reusable bytearray,15.16
+Python Base64 ASCII string throughput,URL-safe decode,1 MiB,reusable bytearray,21.32
+Python Base64 ASCII string throughput,URL-safe decode,8 MiB,reusable bytearray,11.94
+Python Base64 ASCII string throughput,URL-safe decode,1 KiB,CPython,1.20
+Python Base64 ASCII string throughput,URL-safe decode,4 KiB,CPython,1.78
+Python Base64 ASCII string throughput,URL-safe decode,1 MiB,CPython,1.82
+Python Base64 ASCII string throughput,URL-safe decode,8 MiB,CPython,1.47
+Python Base64 ASCII string throughput,URL-safe decode,1 KiB,pybase64,4.53
+Python Base64 ASCII string throughput,URL-safe decode,4 KiB,pybase64,8.06
+Python Base64 ASCII string throughput,URL-safe decode,1 MiB,pybase64,10.70
+Python Base64 ASCII string throughput,URL-safe decode,8 MiB,pybase64,8.25
 Lenient Python Base64 throughput,MIME whitespace,1 KiB,returned bytes,4.23
 Lenient Python Base64 throughput,MIME whitespace,4 KiB,returned bytes,5.49
 Lenient Python Base64 throughput,MIME whitespace,1 MiB,returned bytes,5.75

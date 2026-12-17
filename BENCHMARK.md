@@ -29,9 +29,9 @@ sizes, and output models. These measurements describe this host and workload.
 The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart values. Focused updates replace the
 affected series and retain the other measurements, so the charts combine results from multiple runs.
 The Linux measurements use logical CPU 2 and cover the pybase64 series, hashcodecs Rust Base64 decode, the Python
-Base64 encode panels, allocating Python Base64 calls with `bytearray` input, hashcodecs lenient decoding with the
-standard alphabet, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels. The Rust Base64
-decode values average two Criterion runs.
+Base64 encode and ASCII string panels, allocating Python Base64 calls with `bytearray` input, hashcodecs lenient
+decoding with the standard alphabet, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels.
+The Rust Base64 decode values average two Criterion runs.
 The other measurements use Windows.
 
 ## Base64 results
@@ -132,7 +132,7 @@ uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_murmur3.py
 uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_xxhash.py
 ```
 
-For a complete chart refresh, use `benchmarks/python_suite.py`. It selects the 17 runs needed for all 502 Python
+For a complete chart refresh, use `benchmarks/python_suite.py`. It selects the 17 runs needed for all 518 Python
 measurements, skips unpublished diagnostics and unused competitor comparisons, and writes progress, logs, and
 a command manifest under `target/python-benchmarks/publication`. Select groups or preview commands before running:
 
@@ -156,7 +156,7 @@ Use that interpreter for both setup commands and the benchmark. These modes cove
 encoding with newlines after 76 output characters.
 
 The four scripts and the suite accept `--hashcodecs-only` to skip competitor timing. Combine it with any workload
-mode, including `--into` and `--lenient`. The complete suite then measures 324 hashcodecs cases. All four scripts
+mode, including `--into` and `--lenient`. The complete suite then measures 332 hashcodecs cases. All four scripts
 and the suite accept `--samples` and `--minimum-sample-seconds`. Keep the defaults for published comparisons:
 15 samples of at least 0.2 seconds.
 That is at least 25 minutes of sampling for a complete chart refresh, before calibration and setup. Calibration

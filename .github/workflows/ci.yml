@@ -223,6 +223,22 @@ jobs:
       - name: Lint all Rust workspace targets
         run: cargo clippy --workspace --all-targets --features python -- -D warnings
 
+      - name: Test Rust Python feature
+        run: cargo test --features python
+
+      - name: Install Rust coverage tool
+        uses: taiki-e/install-action@6c6fd71fe4fb72c3697d269963d0e15df8adedad # v2.85.10
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Check Rust core line coverage
+        run: |
+          # Use one core test binary to avoid conflicting generic coverage maps.
+          if ! cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines; then
+            cargo llvm-cov report --text --show-instantiations --ignore-filename-regex 'avx512\.rs$'
+            exit 1
+          fi
+
   rust_release_test:
     name: Rust / Release Test
     runs-on: ubuntu-latest
@@ -242,40 +258,6 @@ jobs:
 
       - name: Test optimized Rust library
         run: cargo test --release --features python
-
-  rust_arm_test:
-    name: Rust / Test / ubuntu-24.04-arm
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-
-      - name: Test Rust Python feature
-        run: cargo test --features python
-
-      - name: Install Rust coverage tool
-        uses: taiki-e/install-action@6c6fd71fe4fb72c3697d269963d0e15df8adedad # v2.85.10
-        with:
-          tool: cargo-llvm-cov
-
-      - name: Check Rust core line coverage
-        run: |
-          # Use one core test binary so generic coverage maps do not conflict
-          # with the separately built sanitizer executable.
-          if ! cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines; then
-            cargo llvm-cov report --text --show-instantiations --ignore-filename-regex 'avx512\.rs$'
-            exit 1
-          fi
 
   rust_sanitizers:
     name: Rust / Safety / ${{ matrix.name }}

@@ -7,6 +7,7 @@ import base64 as stdlib_base64
 import gc
 import sys
 from collections.abc import Callable
+from functools import partial
 
 import pybase64
 from support import (
@@ -264,22 +265,23 @@ def main() -> None:
                 continue
 
             if args.bytearray_input:
-                mutable_payload = bytearray(payload)
-                mutable_standard = bytearray(standard)
-                encoded_output = bytearray(len(standard))
-                decoded_output = bytearray(size)
+                # Give each timed allocating call a single reference to its input.
                 benchmark_ours(
                     'bytearray encode',
                     size,
-                    lambda payload=mutable_payload: hashcodecs_base64.b64encode(payload),
+                    partial(hashcodecs_base64.b64encode, bytearray(payload)),
                     standard,
                 )
                 benchmark_ours(
                     'bytearray decode',
                     size,
-                    lambda standard=mutable_standard: hashcodecs_base64.b64decode(standard, validate=True),
+                    partial(hashcodecs_base64.b64decode, bytearray(standard), validate=True),
                     payload,
                 )
+                mutable_payload = bytearray(payload)
+                mutable_standard = bytearray(standard)
+                encoded_output = bytearray(len(standard))
+                decoded_output = bytearray(size)
                 benchmark_into(
                     'bytearray encode into',
                     size,

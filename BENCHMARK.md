@@ -22,14 +22,16 @@ payload size for both encoding and decoding. Batch throughput counts the total p
 Python Base64 comparisons use immutable `bytes` and strict decoding (`validate=True`).
 
 Cases that return output include result allocation. Cases with reusable output allocate destinations before timing.
+The allocating `bytearray` benchmarks each hold one reference to the input.
 The harnesses reuse inputs across iterations, so cache residency affects the results. Compare like input types,
 sizes, and output models. These measurements describe this host and workload.
 
 The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart values. Focused updates replace the
 affected series and retain the other measurements, so the charts combine results from multiple runs.
 The Linux measurements use logical CPU 2 and cover the pybase64 series, hashcodecs Rust Base64 decode, the Python
-Base64 encode panels, hashcodecs lenient decoding with the standard alphabet, Python Base64 memoryview and batch
-charts, and the Python XXH3 batch panels. The Rust Base64 decode values average two Criterion runs.
+Base64 encode panels, allocating Python Base64 calls with `bytearray` input, hashcodecs lenient decoding with the
+standard alphabet, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels. The Rust Base64
+decode values average two Criterion runs.
 The other measurements use Windows.
 
 ## Base64 results

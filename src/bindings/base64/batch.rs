@@ -10,6 +10,8 @@ use pyo3::prelude::*;
 use pyo3::sync::critical_section::with_critical_section;
 use pyo3::types::{PyAny, PyByteArray, PyBytes, PyInt, PyList, PyMemoryView, PyString};
 
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+use super::batch_result::map_batch_results;
 use super::decode::BatchDecode;
 #[cfg(not(Py_GIL_DISABLED))]
 use super::encode::encode_small_padded;
@@ -22,10 +24,14 @@ use crate::bindings::buffer::{
     BufferRange, BytesLike, ascii_or_bytes, ascii_or_bytes_owned, contiguous_bytes_like,
     contiguous_bytes_like_owned, with_bytearray,
 };
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+use crate::bindings::buffer::{CompactMemoryViews, exact_bytes_like};
 use crate::bindings::compatibility::parse_altchars;
 #[cfg(not(Py_GIL_DISABLED))]
 use crate::bindings::objects::list_items_and_all;
-use crate::bindings::objects::{batch_results, bytearray_size, list_from_fn, list_items};
+use crate::bindings::objects::{
+    batch_results, bytearray_size, list_from_fn, list_items, reserve_batch,
+};
 
 const BATCH_TOO_LARGE: &str = "Base64 batch is too large";
 const LINEAR_OUTPUT_IDENTITIES_MAX: usize = 32;
@@ -377,7 +383,15 @@ fn prepare_batch_inputs<'py>(
         Some(SnapshotPolicy::ReleaseBeforeWrite)
     };
 
-    if !items.iter().any(|item| snapshot_policy(item).is_some()) {
+    let prepared_count = if items.iter().all(PyMemoryView::is_exact_type_of) {
+        items.len()
+    } else {
+        items
+            .iter()
+            .filter(|item| snapshot_policy(item).is_some())
+            .count()
+    };
+    if prepared_count == 0 {
         return Ok(PreparedBatch {
             items: Vec::new(),
             decoded: Vec::new(),
@@ -388,12 +402,9 @@ fn prepare_batch_inputs<'py>(
     // Acquiring a buffer or encoding a string subclass can run arbitrary
     // Python. Keep every acquired value alive until every exporter has run,
     // then stabilize those uncommon inputs before any destination write.
-    let mut prepared: Vec<PreparedBatchItem<'py>> =
-        if items.iter().all(PyMemoryView::is_exact_type_of) {
-            batch_results(items.len(), BATCH_TOO_LARGE)?
-        } else {
-            Vec::new()
-        };
+    let mut prepared: Vec<PreparedBatchItem<'py>> = Vec::new();
+    // A reservation for the whole batch must not hide an error in its prefix.
+    let _ = prepared.try_reserve_exact(prepared_count);
 
     let mut preflight_error = None;
     let mut decoded = Vec::new();
@@ -444,9 +455,7 @@ fn prepare_batch_inputs<'py>(
                 }
 
                 if state.has_effects() {
-                    decoded
-                        .try_reserve(1)
-                        .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+                    reserve_batch(&mut decoded, 1, BATCH_TOO_LARGE)?;
                     decoded.push((index, state));
                 }
 
@@ -462,9 +471,7 @@ fn prepare_batch_inputs<'py>(
 
         let input = codec.parse_owned(item);
         let failed = input.is_err();
-        prepared
-            .try_reserve(1)
-            .map_err(|_| PyMemoryError::new_err(BATCH_TOO_LARGE))?;
+        reserve_batch(&mut prepared, 1, BATCH_TOO_LARGE)?;
         prepared.push(PreparedBatchItem {
             index,
             input,
@@ -497,6 +504,45 @@ fn write_batch<'py>(
     outputs: &BatchOutputs<'py>,
     codec: BatchCodec<'_>,
 ) -> PyResult<Bound<'py, PyList>> {
+    #[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+    if let Some(mut inputs) = CompactMemoryViews::try_acquire(items) {
+        let prefix = inputs.len();
+        let mut remaining = if prefix == items.len() {
+            Vec::new()
+        } else {
+            // Every input is an exact memoryview. The general path can
+            // prepare the suffix without replaying any Python callbacks.
+            let remaining = prepare_batch_inputs(py, &items[prefix..], outputs, codec)?;
+            debug_assert!(remaining.decoded.is_empty() && remaining.preflight_error.is_none());
+            remaining.items
+        }
+        .into_iter();
+        let mut snapshots = inputs
+            .snapshot_aliases(|input| outputs.snapshot_alias(input))?
+            .into_iter();
+        return list_from_fn(py, items.len(), |index| {
+            let input = if index < prefix {
+                match inputs.next() {
+                    Some(buffer) => BytesLike::Buffer(buffer),
+                    None => {
+                        let (snapshotted, bytes) =
+                            snapshots.next().expect("released exports have snapshots");
+                        debug_assert_eq!(index, snapshotted);
+                        BytesLike::OwnedVec(bytes)
+                    }
+                }
+            } else {
+                remaining
+                    .next()
+                    .expect("every remaining view is prepared")
+                    .input?
+            };
+            codec
+                .write(&input, outputs.get(index), None)
+                .map(|written| PyInt::new(py, written))
+        });
+    }
+
     let PreparedBatch {
         items: prepared,
         decoded,
@@ -543,7 +589,7 @@ fn write_batch<'py>(
 }
 
 #[cfg(not(Py_GIL_DISABLED))]
-const EXACT_BYTES_BATCH_MAX: usize = 256;
+const SMALL_BATCH_INPUT_MAX: usize = 256;
 
 /// Encode each bytes-like item and return the results in input order.
 ///
@@ -560,6 +606,30 @@ pub(super) fn b64encode_batch<'py>(
     b64encode_batch_parsed(py, items, altchars)
 }
 
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+pub(super) fn b64encode_batch_parsed<'py>(
+    py: Python<'py>,
+    items: &Bound<'py, PyList>,
+    altchars: Option<[u8; 2]>,
+) -> PyResult<Bound<'py, PyList>> {
+    let encoder = PreparedEncoder::new(altchars, true, None);
+    map_batch_results(items, |item| {
+        let input = if let Some(input) = exact_bytes_like(item) {
+            let bytes = input.stable_bytes();
+            if bytes.len() <= SMALL_BATCH_INPUT_MAX {
+                return encode_small_padded(py, bytes, &encoder);
+            }
+
+            input
+        } else {
+            crate::bindings::buffer::binascii_contiguous_bytes_like(item)?
+        };
+
+        encode_with_prepared(py, &input, &encoder)
+    })
+}
+
+#[cfg(any(not(Py_3_12), Py_GIL_DISABLED, PyPy, GraalPy))]
 pub(super) fn b64encode_batch_parsed<'py>(
     py: Python<'py>,
     items: &Bound<'py, PyList>,
@@ -571,7 +641,7 @@ pub(super) fn b64encode_batch_parsed<'py>(
             // Only the length is needed while retaining the list; avoid acquiring
             // the bytes pointer through the C API for every tiny item.
             ffi::PyBytes_CheckExact(item.as_ptr()) != 0
-                && ffi::Py_SIZE(item.as_ptr()) as usize <= EXACT_BYTES_BATCH_MAX
+                && ffi::Py_SIZE(item.as_ptr()) as usize <= SMALL_BATCH_INPUT_MAX
         })?
     };
     #[cfg(Py_GIL_DISABLED)]

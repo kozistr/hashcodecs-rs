@@ -20,6 +20,8 @@ use crate::bindings::buffer::{
     BytesLike, binascii_contiguous_bytes_like_exported, contiguous_bytes_like,
     contiguous_bytes_like_exported,
 };
+#[cfg(Py_GIL_DISABLED)]
+use crate::bindings::compatibility::bytearray_has_unique_reference;
 use crate::bindings::compatibility::{parse_altchars, python_at_least};
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 use crate::bindings::schema::Argument;
@@ -572,6 +574,36 @@ pub(super) fn b64encode<'py>(
         );
     }
 
+    #[cfg(Py_GIL_DISABLED)]
+    if altchars.is_none()
+        && padded.as_ptr().is_null()
+        && wrapcol.as_ptr().is_null()
+        && let Ok(bytes) = s.cast_exact::<PyByteArray>()
+        // Shared inputs keep the snapshot so multiple encoders can run in parallel.
+        && bytearray_has_unique_reference(bytes)
+    {
+        let input_len = bytes.len();
+
+        // SAFETY: Verify the length under the bytearray lock before filling
+        // the output. The kernel stays attached and invokes no Python code.
+        let (output, initialized) = unsafe {
+            pybytes_with_len(py, encoded_len(input_len), |output| {
+                BytesLike::ByteArray(bytes).with_bytes(|input| {
+                    if input.len() != input_len {
+                        return false;
+                    }
+
+                    encode_to_ptr(input, output, false);
+                    true
+                })
+            })
+        }?;
+
+        if initialized {
+            return Ok(output);
+        }
+    }
+
     let python_315 = python_at_least(py, (3, 15));
 
     let constructed_alphabet = if python_315 {
@@ -607,15 +639,15 @@ pub(super) fn b64encode<'py>(
         |(alphabet, _)| *alphabet,
     );
     let encoder = PreparedEncoder::with_alphabet(alphabet, padded, wrapcol);
-    let input = input.into_stable_after_callbacks(false)?;
-    let result = encode_with_prepared(py, &input, &encoder);
     #[cfg(Py_GIL_DISABLED)]
-    {
-        // CPython's free-threaded converter releases the input export before
-        // the custom alphabet export after both have been consumed.
-        drop(input);
-        drop(parsed_alphabet);
-    }
+    let stable = input.stable_buffer()?;
+    #[cfg(Py_GIL_DISABLED)]
+    let result = encode_with_prepared(py, stable.as_ref().unwrap_or(&input), &encoder);
+    #[cfg(not(Py_GIL_DISABLED))]
+    let result = encode_with_prepared(py, &input, &encoder);
+    // CPython releases the input export before the custom alphabet export.
+    drop(input);
+    drop(parsed_alphabet);
     result
 }
 

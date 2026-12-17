@@ -3,6 +3,8 @@
 use super::buffer::{ascii_or_bytes, contiguous_bytes_like};
 use pyo3::exceptions::{PyAssertionError, PyValueError};
 use pyo3::prelude::*;
+#[cfg(Py_GIL_DISABLED)]
+use pyo3::types::PyByteArray;
 use pyo3::types::PyBytes;
 use std::sync::OnceLock;
 
@@ -75,6 +77,23 @@ pub(super) fn python_semantics(py: Python<'_>) -> PythonSemantics {
         let version = py.version_info();
         PythonSemantics::from_version((version.major, version.minor, version.patch))
     })
+}
+
+/// Check for a single reference owned by the calling thread via CPython's full
+/// C API. PyO3's free-threaded support starts at 3.14, when this check was added.
+#[cfg(Py_GIL_DISABLED)]
+#[inline]
+pub(super) fn bytearray_has_unique_reference(value: &Bound<'_, PyByteArray>) -> bool {
+    #[cfg(not(any(Py_LIMITED_API, PyPy, GraalPy)))]
+    {
+        // SAFETY: The bound bytearray is live and the calling thread is attached.
+        unsafe { pyo3::ffi::PyUnstable_Object_IsUniquelyReferenced(value.as_ptr()) != 0 }
+    }
+    #[cfg(any(Py_LIMITED_API, PyPy, GraalPy))]
+    {
+        let _ = value;
+        false
+    }
 }
 
 pub(super) fn parse_altchars(

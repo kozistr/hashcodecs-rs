@@ -14,6 +14,17 @@ pub(super) fn batch_results<T>(length: usize, error: &'static str) -> PyResult<V
     Ok(results)
 }
 
+#[inline]
+pub(super) fn reserve_batch<T>(
+    items: &mut Vec<T>,
+    additional: usize,
+    error: &'static str,
+) -> PyResult<()> {
+    items
+        .try_reserve(additional)
+        .map_err(|_| PyMemoryError::new_err(error))
+}
+
 pub(super) fn list_from_fn<'py, T>(
     py: Python<'py>,
     length: usize,
@@ -169,6 +180,10 @@ mod tests {
     #[test]
     fn reject_oversized_batch() {
         assert!(batch_results::<u8>(usize::MAX, "batch is too large").is_err());
+
+        let mut snapshots = vec![(0_usize, vec![1_u8])];
+        assert!(reserve_batch(&mut snapshots, usize::MAX, "batch is too large").is_err());
+        assert_eq!(snapshots, [(0, vec![1])]);
     }
 
     #[test]

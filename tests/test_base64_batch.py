@@ -115,6 +115,12 @@ def test_base64_batch_alphabets_and_wrappers() -> None:
     assert base64.b64decode_batch(standard, b'+/', validate=True) == payloads
 
 
+def test_encode_batch_bytearray_boundaries_with_custom_alphabet() -> None:
+    payloads = [bytearray(b'\xfb' * size) for size in (0, 15, 16, 255, 256, 257)]
+    expected = [stdlib_base64.b64encode(payload, b'@#') for payload in payloads]
+    assert base64.b64encode_batch(payloads, b'@#') == expected
+
+
 def test_base64_batch_into_alphabets_wrappers_and_alias() -> None:
     payloads = _BatchList([b'', bytearray(b'abc'), memoryview(b'\xfb\xff'), bytes(range(64))])
     standard = [stdlib_base64.b64encode(payload) for payload in payloads]
@@ -351,6 +357,19 @@ def test_base64_batch_into_snapshots_large_exact_memoryview_owner() -> None:
 
     assert base64.b64decode_batch_into([memoryview(storage)], [storage], validate=True) == [len(payload)]
     assert storage[: len(payload)] == payload
+
+
+def test_base64_batch_into_keeps_order_with_a_strided_last_view() -> None:
+    outputs = [bytearray(3), bytearray(3)]
+    encoded = [memoryview(b'YWJj'), memoryview(b'ZxGxVxmx')[::2]]
+    assert base64.b64decode_batch_into(encoded, outputs, validate=True) == [3, 3]
+    assert outputs == [b'abc', b'def']
+
+    encoded_outputs = [bytearray(4), bytearray(4)]
+    payloads = [memoryview(b'abc'), memoryview(b'dxexfx')[::2]]
+    with pytest.raises(BufferError):
+        base64.b64encode_batch_into(payloads, encoded_outputs)
+    assert encoded_outputs == [b'YWJj', b'\0' * 4]
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')

@@ -2,6 +2,8 @@
 
 pub(in crate::bindings) mod api;
 mod batch;
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+mod batch_result;
 mod configured;
 mod decode;
 mod encode;

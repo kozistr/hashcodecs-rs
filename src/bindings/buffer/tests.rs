@@ -18,6 +18,75 @@ fn exported_readonly_view_retains_backing_owner() {
 
         assert!(owner.is(view.getattr("obj").unwrap()));
         assert_eq!(buffer.try_snapshot().unwrap(), b"abc");
+        let input = BytesLike::Buffer(buffer);
+        let stable = input.stable_buffer().unwrap().unwrap();
+        assert!(matches!(stable, BytesLike::OwnedVec(_)));
+        assert_eq!(stable.stable_bytes(), b"abc");
+    });
+}
+
+#[cfg(Py_GIL_DISABLED)]
+#[test]
+fn exported_immutable_view_borrows_bytes_slice() {
+    Python::initialize();
+    Python::attach(|py| {
+        let view = py.eval(c"memoryview(b'_abc_')[1:-1]", None, None).unwrap();
+        let input = binascii_contiguous_bytes_like_exported(&view).unwrap();
+        let bytes = input.stable_buffer().unwrap().unwrap();
+
+        assert!(matches!(
+            bytes,
+            BytesLike::OwnedBytesSlice {
+                offset: 1,
+                len: 3,
+                ..
+            }
+        ));
+        assert!(bytes.detach_safe());
+        assert_eq!(bytes.stable_bytes(), b"abc");
+    });
+}
+
+#[test]
+fn exported_memoryview_retains_immutable_owner() {
+    Python::initialize();
+    Python::attach(|py| {
+        let owner = PyBytes::new(py, b"abc");
+        let view = PyMemoryView::from(owner.as_any()).unwrap();
+        let input = binascii_contiguous_bytes_like_exported(view.as_any()).unwrap();
+
+        assert!(input.has_borrowed_buffer());
+        assert!(!input.buffer_release_may_reenter());
+        assert!(input.python_bytes(py).unwrap().unwrap().is(&owner));
+    });
+}
+
+#[cfg(Py_GIL_DISABLED)]
+#[test]
+fn exported_view_without_owner_is_snapshotted() {
+    Python::initialize();
+    Python::attach(|py| {
+        let source = b"abc";
+        // SAFETY: The view is read-only and its backing bytes have static lifetime.
+        let view = unsafe {
+            Bound::from_owned_ptr_or_err(
+                py,
+                ffi::PyMemoryView_FromMemory(
+                    source.as_ptr().cast_mut().cast(),
+                    source.len() as ffi::Py_ssize_t,
+                    ffi::PyBUF_READ,
+                ),
+            )
+            .unwrap()
+        };
+        let input = binascii_contiguous_bytes_like_exported(&view).unwrap();
+        let stable = input.stable_buffer().unwrap().unwrap();
+        assert!(matches!(stable, BytesLike::OwnedVec(_)));
+        assert_eq!(stable.stable_bytes(), source);
+
+        let stable = input.into_stable_after_callbacks(false).unwrap();
+        assert!(matches!(stable, BytesLike::GuardedBytes { .. }));
+        assert_eq!(stable.stable_bytes(), source);
     });
 }
 
@@ -35,12 +104,18 @@ fn snapshot_before_writes() {
         );
 
         let buffer = acquire_buffer(owner.as_any(), ptr::null_mut(), ffi::PyBUF_FULL_RO).unwrap();
+        #[cfg(Py_GIL_DISABLED)]
         let guarded = BytesLike::GuardedBytes {
             bytes: b"mutable".to_vec(),
             buffer,
         };
+        #[cfg(not(Py_GIL_DISABLED))]
+        let guarded = BytesLike::Buffer(buffer);
         assert!(!guarded.buffer_release_may_reenter());
+        #[cfg(Py_GIL_DISABLED)]
         assert!(!guarded.overlaps(&owner));
+        #[cfg(not(Py_GIL_DISABLED))]
+        assert!(guarded.overlaps(&owner));
         assert!(guarded.needs_snapshot_before_write(true));
         assert_eq!(guarded.try_snapshot().unwrap(), b"mutable");
         drop(guarded);
@@ -48,10 +123,13 @@ fn snapshot_before_writes() {
 
         let bytes = PyBytes::new(py, b"exported");
         let buffer = acquire_buffer(bytes.as_any(), ptr::null_mut(), ffi::PyBUF_FULL_RO).unwrap();
+        #[cfg(Py_GIL_DISABLED)]
         let guarded = BytesLike::GuardedBytes {
             bytes: bytes.as_bytes().to_vec(),
             buffer,
         };
+        #[cfg(not(Py_GIL_DISABLED))]
+        let guarded = BytesLike::Buffer(buffer);
         assert!(guarded.buffer_release_may_reenter());
         let stable = guarded.into_stable_before_callbacks(true).unwrap();
         assert!(matches!(stable, BytesLike::OwnedVec(_)));
@@ -237,8 +315,6 @@ fn copy_temporary_buffer_without_exporter() {
         assert_eq!(result, 0);
         let mut buffer = BorrowedBuffer {
             view,
-            memoryview_source: ptr::null_mut(),
-            release_may_reenter: false,
             metadata: C_CONTIGUOUS,
             _python: PhantomData,
         };

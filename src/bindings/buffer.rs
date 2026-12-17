@@ -12,6 +12,11 @@ use std::ptr::NonNull;
 
 use super::objects::{bytearray_data, bytearray_size, bytes_data, bytes_size};
 
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+mod compact;
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+pub(super) use compact::CompactMemoryViews;
+
 #[cfg(not(Py_GIL_DISABLED))]
 // Below the first detach threshold, retaining the acquired buffer avoids a
 // Python attribute lookup without preventing any operation from detaching.
@@ -22,6 +27,8 @@ const MEMORYVIEW_OWNER_THRESHOLD: usize = 4 * 1024;
 const INLINE_SHAPE: u8 = 1;
 const INLINE_STRIDES: u8 = 2;
 const C_CONTIGUOUS: u8 = 4;
+const MEMORYVIEW_EXPORT: u8 = 8;
+const REENTRANT_RELEASE: u8 = 16;
 
 struct MemoryViewInfo<'py> {
     nbytes: usize,
@@ -38,9 +45,6 @@ struct MemoryViewInfo<'py> {
 /// Critical sections synchronize exact mutable builtins.
 pub(super) struct BorrowedBuffer<'py> {
     view: ffi::Py_buffer,
-    memoryview_source: *mut ffi::PyObject,
-    release_may_reenter: bool,
-    // A flag byte keeps the guard's size and existing enum niche unchanged.
     metadata: u8,
     _python: PhantomData<Python<'py>>,
 }
@@ -124,11 +128,15 @@ impl<'py> BorrowedBuffer<'py> {
 
     #[cfg(Py_GIL_DISABLED)]
     fn try_snapshot(&self) -> PyResult<Vec<u8>> {
+        self.snapshot_with_owner(self.memoryview_owner()?.as_ref())
+    }
+
+    #[cfg(Py_GIL_DISABLED)]
+    fn snapshot_with_owner(&self, owner: Option<&Bound<'py, PyAny>>) -> PyResult<Vec<u8>> {
         debug_assert!(!self.view.obj.is_null());
         let py = unsafe { Python::assume_attached() };
         let exporter = unsafe { Bound::ref_from_ptr(py, &self.view.obj) };
-        let owner = self.memoryview_owner()?;
-        let storage = owner.as_ref().unwrap_or(exporter);
+        let storage = owner.unwrap_or(exporter);
 
         // A memoryview's lock protects its descriptor. Mutations use the backing object's lock.
         with_critical_section(storage, || unsafe { try_copy_bytes(self.bytes()) })
@@ -196,13 +204,7 @@ pub(super) enum BytesLike<'borrow, 'py> {
         len: usize,
     },
     OwnedByteArray(Bound<'py, PyByteArray>),
-    #[cfg_attr(
-        not(Py_GIL_DISABLED),
-        allow(
-            dead_code,
-            reason = "only free-threaded snapshots keep the export guard"
-        )
-    )]
+    #[cfg(Py_GIL_DISABLED)]
     GuardedBytes {
         bytes: Vec<u8>,
         buffer: BorrowedBuffer<'py>,
@@ -231,14 +233,23 @@ impl<'py> BytesLike<'_, 'py> {
         match self {
             Self::Bytes(bytes) => unsafe { bytes_size(bytes.as_ptr()) },
             Self::ByteArray(value) => {
-                with_critical_section(value.as_any(), || unsafe { bytearray_size(value.as_ptr()) })
+                #[cfg(Py_GIL_DISABLED)]
+                {
+                    value.len()
+                }
+                #[cfg(not(Py_GIL_DISABLED))]
+                unsafe {
+                    bytearray_size(value.as_ptr())
+                }
             }
             Self::OwnedBytes(bytes) => unsafe { bytes_size(bytes.as_ptr()) },
             Self::OwnedBytesSlice { len, .. } => *len,
             Self::OwnedByteArray(value) => {
                 with_critical_section(value.as_any(), || unsafe { bytearray_size(value.as_ptr()) })
             }
-            Self::GuardedBytes { bytes, .. } | Self::OwnedVec(bytes) => bytes.len(),
+            #[cfg(Py_GIL_DISABLED)]
+            Self::GuardedBytes { bytes, .. } => bytes.len(),
+            Self::OwnedVec(bytes) => bytes.len(),
             Self::Buffer(buffer) => buffer.len(),
             Self::Text(text) => text.len(),
         }
@@ -251,17 +262,37 @@ impl<'py> BytesLike<'_, 'py> {
         )
     }
 
+    /// Borrow immutable storage or copy mutable storage while the export stays alive.
+    #[cfg(Py_GIL_DISABLED)]
+    pub(super) fn stable_buffer(&self) -> PyResult<Option<Self>> {
+        let Self::Buffer(buffer) = self else {
+            return Ok(None);
+        };
+
+        let owner = buffer.memoryview_owner()?;
+        if buffer.metadata & (MEMORYVIEW_EXPORT | C_CONTIGUOUS) == MEMORYVIEW_EXPORT | C_CONTIGUOUS
+            && buffer.view.readonly != 0
+            && let Some(owner) = owner.as_ref()
+            && let Ok(owner) = owner.cast_exact::<PyBytes>()
+            && let Some(bytes) =
+                immutable_bytes_like(owner.clone(), buffer.view.buf.cast(), buffer.len())
+        {
+            return Ok(Some(bytes));
+        }
+
+        buffer
+            .snapshot_with_owner(owner.as_ref())
+            .map(Self::OwnedVec)
+            .map(Some)
+    }
+
     pub(super) fn python_bytes(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyBytes>>> {
         match self {
             Self::Bytes(bytes) => Ok(Some((*bytes).clone())),
             Self::OwnedBytes(bytes) => Ok(Some(bytes.clone())),
-            Self::Buffer(buffer)
-                if !buffer.memoryview_source.is_null()
-                    && buffer.view.obj == buffer.memoryview_source =>
-            {
-                // The active export owns `view.obj`.
-                // Equality proves that the exact memoryview source remains alive during access.
-                let memoryview = unsafe { Bound::ref_from_ptr(py, &buffer.memoryview_source) };
+            Self::Buffer(buffer) if buffer.metadata & MEMORYVIEW_EXPORT != 0 => {
+                // The active export owns the exact memoryview in `view.obj`.
+                let memoryview = unsafe { Bound::ref_from_ptr(py, &buffer.view.obj) };
                 let owner = memoryview.getattr(intern!(py, "obj"))?;
 
                 if !PyBytes::is_exact_type_of(&owner) {
@@ -299,12 +330,21 @@ impl<'py> BytesLike<'_, 'py> {
     }
 
     fn has_borrowed_buffer(&self) -> bool {
-        matches!(self, Self::Buffer(_) | Self::GuardedBytes { .. })
+        match self {
+            Self::Buffer(_) => true,
+            #[cfg(Py_GIL_DISABLED)]
+            Self::GuardedBytes { .. } => true,
+            _ => false,
+        }
     }
 
     pub(super) fn buffer_release_may_reenter(&self) -> bool {
-        matches!(self, Self::Buffer(buffer) if buffer.release_may_reenter)
-            || matches!(self, Self::GuardedBytes { buffer, .. } if buffer.release_may_reenter)
+        match self {
+            Self::Buffer(buffer) => buffer.metadata & REENTRANT_RELEASE != 0,
+            #[cfg(Py_GIL_DISABLED)]
+            Self::GuardedBytes { buffer, .. } => buffer.metadata & REENTRANT_RELEASE != 0,
+            _ => false,
+        }
     }
 
     #[cfg(Py_GIL_DISABLED)]
@@ -333,9 +373,10 @@ impl<'py> BytesLike<'_, 'py> {
             Self::Bytes(_)
             | Self::OwnedBytes(_)
             | Self::OwnedBytesSlice { .. }
-            | Self::GuardedBytes { .. }
             | Self::Text(_)
             | Self::OwnedVec(_) => false,
+            #[cfg(Py_GIL_DISABLED)]
+            Self::GuardedBytes { .. } => false,
         }
     }
 
@@ -435,7 +476,9 @@ impl<'py> BytesLike<'_, 'py> {
             Self::OwnedByteArray(value) => with_critical_section(value.as_any(), || {
                 callback(unsafe { bytearray_bytes(value) })
             }),
-            Self::GuardedBytes { bytes, .. } | Self::OwnedVec(bytes) => callback(bytes),
+            #[cfg(Py_GIL_DISABLED)]
+            Self::GuardedBytes { bytes, .. } => callback(bytes),
+            Self::OwnedVec(bytes) => callback(bytes),
             Self::Buffer(buffer) => callback(unsafe { buffer.bytes() }),
             Self::Text(text) => callback(text.as_bytes()),
         }
@@ -495,7 +538,9 @@ impl<'py> BytesLike<'_, 'py> {
             Self::OwnedBytesSlice { owner, offset, len } => {
                 &owner.as_bytes()[*offset..*offset + *len]
             }
-            Self::GuardedBytes { bytes, .. } | Self::OwnedVec(bytes) => bytes,
+            #[cfg(Py_GIL_DISABLED)]
+            Self::GuardedBytes { bytes, .. } => bytes,
+            Self::OwnedVec(bytes) => bytes,
             Self::Buffer(buffer) => unsafe { buffer.bytes() },
             Self::Text(text) => text.as_bytes(),
         }
@@ -790,7 +835,9 @@ fn encode_ascii<'py>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
 }
 
 #[inline]
-fn exact_bytes_like<'a, 'py>(value: &'a Bound<'py, PyAny>) -> Option<BytesLike<'a, 'py>> {
+pub(super) fn exact_bytes_like<'a, 'py>(
+    value: &'a Bound<'py, PyAny>,
+) -> Option<BytesLike<'a, 'py>> {
     if PyBytes::is_exact_type_of(value) {
         // Exact builtins cannot override their storage behavior.
         let bytes = unsafe { value.cast_unchecked::<PyBytes>() };
@@ -885,19 +932,9 @@ fn exact_memoryview_bytes_like<'py>(
     if let Some(owner) = owner {
         if PyBytes::is_exact_type_of(&owner) {
             let owner = owner.cast_into::<PyBytes>()?;
-            let owner_len = unsafe { bytes_size(owner.as_ptr()) };
-            let owner_data = unsafe { bytes_data(owner.as_ptr()) };
 
-            if let Some(offset) = subslice_offset(owner_data, owner_len, data, nbytes) {
-                if offset == 0 && nbytes == owner_len {
-                    return Ok(BytesLike::OwnedBytes(owner));
-                }
-
-                return Ok(BytesLike::OwnedBytesSlice {
-                    owner,
-                    offset,
-                    len: nbytes,
-                });
+            if let Some(bytes) = immutable_bytes_like(owner, data, nbytes) {
+                return Ok(bytes);
             }
         } else if PyByteArray::is_exact_type_of(&owner) {
             let owner = owner.cast_into::<PyByteArray>()?;
@@ -925,6 +962,22 @@ fn exact_memoryview_bytes_like<'py>(
         let mut buffer = buffer;
         copy_buffer(memoryview.py(), &mut buffer).map(BytesLike::OwnedBytes)
     }
+}
+
+fn immutable_bytes_like<'py>(
+    owner: Bound<'py, PyBytes>,
+    data: *const u8,
+    len: usize,
+) -> Option<BytesLike<'py, 'py>> {
+    let owner_len = unsafe { bytes_size(owner.as_ptr()) };
+    let owner_data = unsafe { bytes_data(owner.as_ptr()) };
+    let offset = subslice_offset(owner_data, owner_len, data, len)?;
+
+    if offset == 0 && len == owner_len {
+        return Some(BytesLike::OwnedBytes(owner));
+    }
+
+    Some(BytesLike::OwnedBytesSlice { owner, offset, len })
 }
 
 fn subslice_offset(
@@ -981,8 +1034,13 @@ fn acquire_buffer<'py>(
         return Err(PyErr::fetch(py));
     }
 
-    let release_may_reenter = !PyByteArray::is_exact_type_of(value)
-        && (memoryview_source.is_null() || view.obj != memoryview_source);
+    let export_metadata = if !memoryview_source.is_null() && view.obj == memoryview_source {
+        MEMORYVIEW_EXPORT
+    } else if !PyByteArray::is_exact_type_of(value) {
+        REENTRANT_RELEASE
+    } else {
+        0
+    };
     let c_contiguous =
         flags == ffi::PyBUF_SIMPLE || unsafe { ffi::PyBuffer_IsContiguous(&view, b'C' as _) != 0 };
     let metadata = if flags == ffi::PyBUF_SIMPLE {
@@ -994,9 +1052,7 @@ fn acquire_buffer<'py>(
     };
     Ok(BorrowedBuffer {
         view,
-        memoryview_source,
-        release_may_reenter,
-        metadata,
+        metadata: metadata | export_metadata,
         _python: PhantomData,
     })
 }

@@ -381,6 +381,10 @@ impl Drop for BytesWriter {
     }
 }
 
+// The allocation tests exercise the free-threaded CPython uniqueness fast path.
+#[cfg(all(test, Py_GIL_DISABLED, not(any(Py_LIMITED_API, PyPy, GraalPy))))]
+mod allocation_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;

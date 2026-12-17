@@ -163,8 +163,10 @@ jobs:
           eval "$(cargo llvm-cov show-env --export-prefix)"
           uv build --wheel --out-dir coverage-dist
           uv pip install --python .venv --reinstall --no-index --find-links coverage-dist hashcodecs
-          uv run --frozen --no-sync pytest tests
-          cargo test --release --features python --lib
+          uv run --no-sync pytest tests
+          python_libdir="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
+          LD_LIBRARY_PATH="$python_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            uv run --no-sync cargo test --release --features python --lib
           cargo llvm-cov report --release --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path rust-bindings-coverage.xml
 
       - name: Upload Rust binding coverage to Codecov

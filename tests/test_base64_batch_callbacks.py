@@ -1,5 +1,6 @@
 import base64 as stdlib_base64
 import binascii
+import gc
 import sys
 import warnings
 from collections.abc import Callable
@@ -203,6 +204,44 @@ def test_decode_into_checks_fallback_length_before_later_string_callback(monkeyp
 
     assert calls == [encoded]
     assert outputs == [b'..', b'......']
+
+
+@pytest.mark.skipif(FREE_THREADED, reason='requires retained memoryview exports')
+def test_decode_into_keeps_immutable_views_exported_during_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    first = memoryview(b'YWJj=')
+    last = memoryview(b'_ZGVm')[1:]
+    outputs = [bytearray(3), bytearray(3)]
+
+    def fallback(data: bytes, **kwargs: object) -> bytes:
+        assert data == b'YWJj='
+        with pytest.raises(BufferError):
+            first.release()
+        with pytest.raises(BufferError):
+            last.release()
+        return b'abc'
+
+    monkeypatch.setattr(binascii, 'a2b_base64', fallback)
+    assert base64.b64decode_batch_into([first, last], outputs, validate=True) == [3, 3]
+    assert outputs == [b'abc', b'def']
+    first.release()
+    last.release()
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-defined buffer exporters')
+def test_encode_batch_retains_input_order_when_exporter_clears_the_list() -> None:
+    class ClearingBuffer:
+        def __buffer__(self, flags: int) -> memoryview:
+            items.clear()
+            gc.collect()
+            return memoryview(b'abc')
+
+    items = [ClearingBuffer(), memoryview(b'def')]
+
+    result = base64.b64encode_batch(items)
+    if not FREE_THREADED and sys.implementation.name == 'cpython':
+        assert gc.is_tracked(result)
+    assert result == [b'YWJj', b'ZGVm']
+    assert items == []
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')

@@ -29,6 +29,8 @@ use crate::bindings::buffer::{
     binascii_decode_type_error, contiguous_bytes_like, contiguous_bytes_like_exported,
     decode_data_object,
 };
+#[cfg(Py_GIL_DISABLED)]
+use crate::bindings::compatibility::bytearray_has_unique_reference;
 use crate::bindings::compatibility::{PythonSemantics, parse_altchars, python_at_least};
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 use crate::bindings::schema::Argument;
@@ -328,6 +330,14 @@ impl PreparedDecoder {
             return self.decode_allocating(py, &BytesLike::OwnedVec(input));
         }
 
+        self.decode_allocating_prepared_input(py, input)
+    }
+
+    fn decode_allocating_prepared_input<'py>(
+        &self,
+        py: Python<'py>,
+        input: &BytesLike<'_, 'py>,
+    ) -> PyResult<Bound<'py, PyBytes>> {
         let warning = match self.policy.warning_scan {
             WarningScan::Pending => WarningScan::Pending,
             WarningScan::Complete(_) => WarningScan::Complete(self.legacy_warning_byte(input)),
@@ -1022,7 +1032,22 @@ pub(super) fn b64decode<'py>(
             canonical,
             before_output_write: false,
         },
-        |decoder, input| decoder.decode_allocating(py, input),
+        |decoder, input| {
+            #[cfg(Py_GIL_DISABLED)]
+            if altchars.is_none()
+                && ignorechars.is_none()
+                && validate.has_builtin_truthiness()
+                && padded.as_ptr().is_null()
+                && canonical.as_ptr().is_null()
+                && let BytesLike::ByteArray(bytes) = input
+                // Shared inputs keep one snapshot for all decode attempts.
+                && bytearray_has_unique_reference(bytes)
+            {
+                return decoder.decode_allocating_prepared_input(py, input);
+            }
+
+            decoder.decode_allocating(py, input)
+        },
     )
 }
 

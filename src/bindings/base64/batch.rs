@@ -11,7 +11,7 @@ use pyo3::sync::critical_section::with_critical_section;
 use pyo3::types::{PyAny, PyByteArray, PyBytes, PyInt, PyList, PyMemoryView, PyString};
 
 #[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
-use super::batch_result::BatchResult;
+use super::batch_result::map_batch_results;
 use super::decode::BatchDecode;
 #[cfg(not(Py_GIL_DISABLED))]
 use super::encode::encode_small_padded;
@@ -610,9 +610,8 @@ pub(super) fn b64encode_batch_parsed<'py>(
     items: &Bound<'py, PyList>,
     altchars: Option<[u8; 2]>,
 ) -> PyResult<Bound<'py, PyList>> {
-    let result = BatchResult::new(items)?;
     let encoder = PreparedEncoder::new(altchars, true, None);
-    result.map(|item| {
+    map_batch_results(items, |item| {
         if PyBytes::is_exact_type_of(item) {
             let bytes = unsafe { item.cast_unchecked::<PyBytes>() }.as_bytes();
             if bytes.len() <= EXACT_BYTES_BATCH_MAX {

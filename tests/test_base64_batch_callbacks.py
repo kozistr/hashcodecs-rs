@@ -237,7 +237,10 @@ def test_encode_batch_retains_input_order_when_exporter_clears_the_list() -> Non
 
     items = [ClearingBuffer(), memoryview(b'def')]
 
-    assert base64.b64encode_batch(items) == [b'YWJj', b'ZGVm']
+    result = base64.b64encode_batch(items)
+    if not FREE_THREADED and sys.implementation.name == 'cpython':
+        assert gc.is_tracked(result)
+    assert result == [b'YWJj', b'ZGVm']
     assert items == []
 
 

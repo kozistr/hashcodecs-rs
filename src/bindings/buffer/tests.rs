@@ -18,12 +18,10 @@ fn exported_readonly_view_retains_backing_owner() {
 
         assert!(owner.is(view.getattr("obj").unwrap()));
         assert_eq!(buffer.try_snapshot().unwrap(), b"abc");
-        assert!(
-            BytesLike::Buffer(buffer)
-                .immutable_view()
-                .unwrap()
-                .is_none()
-        );
+        let input = BytesLike::Buffer(buffer);
+        let stable = input.stable_buffer().unwrap().unwrap();
+        assert!(matches!(stable, BytesLike::OwnedVec(_)));
+        assert_eq!(stable.stable_bytes(), b"abc");
     });
 }
 
@@ -34,7 +32,7 @@ fn exported_immutable_view_borrows_bytes_slice() {
     Python::attach(|py| {
         let view = py.eval(c"memoryview(b'_abc_')[1:-1]", None, None).unwrap();
         let input = binascii_contiguous_bytes_like_exported(&view).unwrap();
-        let bytes = input.immutable_view().unwrap().unwrap();
+        let bytes = input.stable_buffer().unwrap().unwrap();
 
         assert!(matches!(
             bytes,
@@ -82,7 +80,9 @@ fn exported_view_without_owner_is_snapshotted() {
             .unwrap()
         };
         let input = binascii_contiguous_bytes_like_exported(&view).unwrap();
-        assert!(input.immutable_view().unwrap().is_none());
+        let stable = input.stable_buffer().unwrap().unwrap();
+        assert!(matches!(stable, BytesLike::OwnedVec(_)));
+        assert_eq!(stable.stable_bytes(), source);
 
         let stable = input.into_stable_after_callbacks(false).unwrap();
         assert!(matches!(stable, BytesLike::GuardedBytes { .. }));

@@ -128,11 +128,15 @@ impl<'py> BorrowedBuffer<'py> {
 
     #[cfg(Py_GIL_DISABLED)]
     fn try_snapshot(&self) -> PyResult<Vec<u8>> {
+        self.snapshot_with_owner(self.memoryview_owner()?.as_ref())
+    }
+
+    #[cfg(Py_GIL_DISABLED)]
+    fn snapshot_with_owner(&self, owner: Option<&Bound<'py, PyAny>>) -> PyResult<Vec<u8>> {
         debug_assert!(!self.view.obj.is_null());
         let py = unsafe { Python::assume_attached() };
         let exporter = unsafe { Bound::ref_from_ptr(py, &self.view.obj) };
-        let owner = self.memoryview_owner()?;
-        let storage = owner.as_ref().unwrap_or(exporter);
+        let storage = owner.unwrap_or(exporter);
 
         // A memoryview's lock protects its descriptor. Mutations use the backing object's lock.
         with_critical_section(storage, || unsafe { try_copy_bytes(self.bytes()) })
@@ -258,31 +262,28 @@ impl<'py> BytesLike<'_, 'py> {
         )
     }
 
+    /// Borrow immutable storage or copy mutable storage while the export stays alive.
     #[cfg(Py_GIL_DISABLED)]
-    pub(super) fn immutable_view(&self) -> PyResult<Option<Self>> {
+    pub(super) fn stable_buffer(&self) -> PyResult<Option<Self>> {
         let Self::Buffer(buffer) = self else {
             return Ok(None);
         };
 
-        if buffer.metadata & (MEMORYVIEW_EXPORT | C_CONTIGUOUS) != MEMORYVIEW_EXPORT | C_CONTIGUOUS
-            || buffer.view.readonly == 0
+        let owner = buffer.memoryview_owner()?;
+        if buffer.metadata & (MEMORYVIEW_EXPORT | C_CONTIGUOUS) == MEMORYVIEW_EXPORT | C_CONTIGUOUS
+            && buffer.view.readonly != 0
+            && let Some(owner) = owner.as_ref()
+            && let Ok(owner) = owner.cast_exact::<PyBytes>()
+            && let Some(bytes) =
+                immutable_bytes_like(owner.clone(), buffer.view.buf.cast(), buffer.len())
         {
-            return Ok(None);
+            return Ok(Some(bytes));
         }
 
-        let Some(owner) = buffer.memoryview_owner()? else {
-            return Ok(None);
-        };
-
-        let Ok(owner) = owner.cast_into_exact::<PyBytes>() else {
-            return Ok(None);
-        };
-
-        Ok(immutable_bytes_like(
-            owner,
-            buffer.view.buf.cast(),
-            buffer.len(),
-        ))
+        buffer
+            .snapshot_with_owner(owner.as_ref())
+            .map(Self::OwnedVec)
+            .map(Some)
     }
 
     pub(super) fn python_bytes(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyBytes>>> {
@@ -834,7 +835,9 @@ fn encode_ascii<'py>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
 }
 
 #[inline]
-fn exact_bytes_like<'a, 'py>(value: &'a Bound<'py, PyAny>) -> Option<BytesLike<'a, 'py>> {
+pub(super) fn exact_bytes_like<'a, 'py>(
+    value: &'a Bound<'py, PyAny>,
+) -> Option<BytesLike<'a, 'py>> {
     if PyBytes::is_exact_type_of(value) {
         // Exact builtins cannot override their storage behavior.
         let bytes = unsafe { value.cast_unchecked::<PyBytes>() };

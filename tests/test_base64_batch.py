@@ -115,6 +115,12 @@ def test_base64_batch_alphabets_and_wrappers() -> None:
     assert base64.b64decode_batch(standard, b'+/', validate=True) == payloads
 
 
+def test_encode_batch_bytearray_boundaries_with_custom_alphabet() -> None:
+    payloads = [bytearray(b'\xfb' * size) for size in (0, 15, 16, 255, 256, 257)]
+    expected = [stdlib_base64.b64encode(payload, b'@#') for payload in payloads]
+    assert base64.b64encode_batch(payloads, b'@#') == expected
+
+
 def test_base64_batch_into_alphabets_wrappers_and_alias() -> None:
     payloads = _BatchList([b'', bytearray(b'abc'), memoryview(b'\xfb\xff'), bytes(range(64))])
     standard = [stdlib_base64.b64encode(payload) for payload in payloads]

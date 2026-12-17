@@ -20,12 +20,12 @@ use super::policy::{DecodePolicy, PreparedDecoder};
 use super::staging::output_too_small;
 #[cfg(not(Py_GIL_DISABLED))]
 use super::staging::pybytes_with_len;
-#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
-use crate::bindings::buffer::CompactMemoryViews;
 use crate::bindings::buffer::{
     BufferRange, BytesLike, ascii_or_bytes, ascii_or_bytes_owned, contiguous_bytes_like,
     contiguous_bytes_like_owned, with_bytearray,
 };
+#[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
+use crate::bindings::buffer::{CompactMemoryViews, exact_bytes_like};
 use crate::bindings::compatibility::parse_altchars;
 #[cfg(not(Py_GIL_DISABLED))]
 use crate::bindings::objects::list_items_and_all;
@@ -402,7 +402,9 @@ fn prepare_batch_inputs<'py>(
     // Acquiring a buffer or encoding a string subclass can run arbitrary
     // Python. Keep every acquired value alive until every exporter has run,
     // then stabilize those uncommon inputs before any destination write.
-    let mut prepared: Vec<PreparedBatchItem<'py>> = batch_results(prepared_count, BATCH_TOO_LARGE)?;
+    let mut prepared: Vec<PreparedBatchItem<'py>> = Vec::new();
+    // A reservation for the whole batch must not hide an error in its prefix.
+    let _ = prepared.try_reserve_exact(prepared_count);
 
     let mut preflight_error = None;
     let mut decoded = Vec::new();
@@ -587,7 +589,7 @@ fn write_batch<'py>(
 }
 
 #[cfg(not(Py_GIL_DISABLED))]
-const EXACT_BYTES_BATCH_MAX: usize = 256;
+const SMALL_BATCH_INPUT_MAX: usize = 256;
 
 /// Encode each bytes-like item and return the results in input order.
 ///
@@ -612,14 +614,17 @@ pub(super) fn b64encode_batch_parsed<'py>(
 ) -> PyResult<Bound<'py, PyList>> {
     let encoder = PreparedEncoder::new(altchars, true, None);
     map_batch_results(items, |item| {
-        if PyBytes::is_exact_type_of(item) {
-            let bytes = unsafe { item.cast_unchecked::<PyBytes>() }.as_bytes();
-            if bytes.len() <= EXACT_BYTES_BATCH_MAX {
+        let input = if let Some(input) = exact_bytes_like(item) {
+            let bytes = input.stable_bytes();
+            if bytes.len() <= SMALL_BATCH_INPUT_MAX {
                 return encode_small_padded(py, bytes, &encoder);
             }
-        }
 
-        let input = crate::bindings::buffer::binascii_contiguous_bytes_like(item)?;
+            input
+        } else {
+            crate::bindings::buffer::binascii_contiguous_bytes_like(item)?
+        };
+
         encode_with_prepared(py, &input, &encoder)
     })
 }
@@ -636,7 +641,7 @@ pub(super) fn b64encode_batch_parsed<'py>(
             // Only the length is needed while retaining the list; avoid acquiring
             // the bytes pointer through the C API for every tiny item.
             ffi::PyBytes_CheckExact(item.as_ptr()) != 0
-                && ffi::Py_SIZE(item.as_ptr()) as usize <= EXACT_BYTES_BATCH_MAX
+                && ffi::Py_SIZE(item.as_ptr()) as usize <= SMALL_BATCH_INPUT_MAX
         })?
     };
     #[cfg(Py_GIL_DISABLED)]

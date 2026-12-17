@@ -9,9 +9,9 @@ use crate::bindings::compatibility::python_at_least;
 use crate::bindings::runtime::{METHOD_FLAGS, catch_unwind_callback};
 
 /// CPython FASTCALL entry points, including their generated argument dispatchers.
-/// Calls require Python attachment, a valid positional array and optional keyword
-/// names tuple, and argument objects retained until return. `Binding::invoke`
-/// applies this contract while parsing and containing panics at the C boundary.
+///
+/// Calls require an attached thread, a valid array of positional and keyword values,
+/// and a keyword-names tuple or null. The argument objects must stay alive until return.
 pub(super) type Callback = unsafe extern "C" fn(
     *mut ffi::PyObject,
     *const *mut ffi::PyObject,
@@ -33,8 +33,7 @@ pub(super) enum DefaultValue {
     },
 }
 
-/// A borrowed FASTCALL slot (or null for a missing argument), valid only during
-/// the enclosing callback. The callback retains the object and Python attachment.
+/// A borrowed FASTCALL slot valid only during its callback. Null marks a missing argument.
 #[derive(Clone, Copy)]
 pub(super) struct Argument {
     value: *mut ffi::PyObject,
@@ -181,8 +180,8 @@ struct Binding<const N: usize> {
 
 impl<const N: usize> Binding<N> {
     /// # Safety
-    /// The call must satisfy `Callback`'s FASTCALL contract. `operation` must not
-    /// retain borrowed argument pointers after returning.
+    /// Follow the [`Callback`] calling contract. `operation` may borrow argument
+    /// pointers only until it returns.
     #[inline(always)]
     unsafe fn invoke(
         &self,
@@ -227,8 +226,8 @@ impl<const N: usize> Binding<N> {
     }
 
     /// # Safety
-    /// The method table must have a writable slot at method_count and remain alive for Python. The
-    /// caller must serialize registration.
+    /// `methods` must have an exclusively writable slot at `*method_count`.
+    /// Keep the table alive while Python can use it.
     unsafe fn register(
         &self,
         methods: *mut ffi::PyMethodDef,

@@ -1,19 +1,7 @@
 # Memory safety verification
 
-Use these contracts when reviewing unsafe Rust and CPython buffer handling.
-See [Architecture](ARCHITECTURE.md) for implementation details and the [CI workflow](https://github.com/kozistr/hashcodecs-rs/blob/main/.github/workflows/ci.yml) for the verification jobs.
-
-## Memory contracts
-
-- **Dispatch.** Check the CPU features required by each kernel and its fallback paths before executing SIMD instructions.
-- **Input.** Keep scalar and vector loads within the input allocation, including overlapping tail reads.
-- **Output.** Check capacity for the full width of each store, initialize the returned prefix
-  before exposing it, and preserve bytes beyond that prefix on success. Reusable Base64 batches can
-  retain writes on error. Packed XXH3 batches validate and stabilize inputs before writing.
-- **CPython.** Retain buffer owners and stabilize mutable or overlapping inputs before callbacks,
-  writes, or interpreter detachment. Callbacks can run during allocation, conversion, or buffer
-  release, including with the GIL held. Keep self-referential buffer descriptors valid across Rust
-  moves and before C API access. Recheck output capacity after reattaching and before publishing.
+The [CI workflow](https://github.com/kozistr/hashcodecs-rs/blob/main/.github/workflows/ci.yml)
+runs the verification jobs below. See [Architecture](ARCHITECTURE.md) for dispatch and buffer ownership.
 
 ## What the checks cover
 
@@ -25,9 +13,6 @@ See [Architecture](ARCHITECTURE.md) for implementation details and the [CI workf
 | MemorySanitizer | Uninitialized reads in the instrumented Rust core and rebuilt standard library. |
 | libFuzzer | Bounded differential checks against `base64`, `murmur3`, and `xxhash-rust`, including XXH3 batches of one to nine inputs with equal or mixed lengths. |
 | Binding tests | Callback order, finalizers, mutation, retained owners, aliasing, buffer moves, output publication and resizing, and free-threaded access. Some cases require specific CPython builds. |
-
-Kani, Miri, sanitizers, and fuzzing exercise the Rust core. Binding tests cover CPython. Preserve and
-reproduce failing inputs or counterexamples before changing the affected code.
 
 ## Reproduce locally
 

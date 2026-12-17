@@ -86,7 +86,6 @@ pub(super) fn python_semantics(py: Python<'_>) -> PythonSemantics {
 pub(super) fn bytearray_has_unique_reference(value: &Bound<'_, PyByteArray>) -> bool {
     #[cfg(not(any(Py_LIMITED_API, PyPy, GraalPy)))]
     {
-        // SAFETY: The bound bytearray is live and the calling thread is attached.
         unsafe { pyo3::ffi::PyUnstable_Object_IsUniquelyReferenced(value.as_ptr()) != 0 }
     }
     #[cfg(any(Py_LIMITED_API, PyPy, GraalPy))]

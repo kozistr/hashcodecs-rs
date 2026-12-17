@@ -208,7 +208,6 @@ fn b64decode_with_alphabet(input: &[u8], urlsafe: bool) -> Result<Vec<u8>, Base6
         decode_to_ptr_with_layout(input, output.as_mut_ptr().cast(), layout, alphabet, true)?
     };
 
-    // SAFETY: Successful decoding initialized the result prefix.
     Ok(unsafe { assume_output_initialized(output, layout.output_len) })
 }
 
@@ -296,8 +295,6 @@ pub(crate) fn decode_to_slice_with_layout_and_alphabet(
 ) -> Result<(), Base64Error> {
     assert_eq!(input.len(), layout.input_len);
     assert_eq!(output.len(), layout.output_len);
-    // The slice contains exactly the required initialized storage.
-    // The decoder must keep all stores within this slice.
     unsafe { decode_to_ptr_with_layout(input, output.as_mut_ptr(), layout, alphabet, false) }
 }
 
@@ -350,9 +347,9 @@ pub(crate) fn decode_to_slice_with_unpadded_layout_and_alphabet_validated_blocks
 }
 
 /// # Safety
-/// `layout` must describe `input`, and `output` must cover `layout.output_len()` writable
-/// bytes disjoint from `input`. If `output_has_store_slack` is set, four writable
-/// bytes must follow the last block that uses padded stores.
+/// `layout` must describe `input`. `output` must cover `layout.output_len()` writable
+/// bytes disjoint from `input`. With `output_has_store_slack`, the last padded store
+/// needs four additional writable bytes beyond its decoded payload.
 #[inline]
 pub(crate) unsafe fn decode_to_ptr_with_layout(
     input: &[u8],
@@ -373,6 +370,9 @@ pub(crate) unsafe fn decode_to_ptr_with_layout(
     }
 }
 
+/// # Safety
+/// Use the layout from [`decode_unpadded_layout`] for `input`. `output` must cover
+/// `layout.output_len()` writable bytes disjoint from `input`.
 #[inline]
 #[cfg_attr(
     not(feature = "python"),
@@ -398,10 +398,8 @@ pub(crate) unsafe fn decode_to_ptr_with_unpadded_layout(
 /// Pack validated, unpadded standard-alphabet symbols into exact output storage.
 ///
 /// # Safety
-///
-/// Every input byte must belong to the standard Base64 alphabet, the input
-/// length modulo four must be zero, two, or three, and `output` must be valid
-/// for the exact decoded length without overlapping `input`.
+/// Every input byte must belong to the standard alphabet, and the length modulo four
+/// must be zero, two, or three. `output` must cover the decoded length without overlapping `input`.
 #[inline]
 #[cfg(any(feature = "python", test))]
 pub(crate) unsafe fn decode_standard_validated_to_ptr(input: &[u8], output: *mut u8) -> usize {
@@ -650,8 +648,8 @@ impl DecodeLayout {
 }
 
 /// # Safety
-/// `padding` must be in 0..=2, and `output` must cover `3 - padding` bytes.
-/// `input` must contain the corresponding padded four-symbol quantum.
+/// `padding` must be in 0..=2. `output` must cover `3 - padding` writable bytes
+/// and must not overlap `input`.
 pub(crate) unsafe fn decode_quad_ptr(
     input: &[u8],
     output: *mut u8,
@@ -686,8 +684,6 @@ pub(crate) unsafe fn decode_quad_ptr(
     Ok(())
 }
 
-/// # Safety
-/// Input must contain four validated, unpadded symbols; output must cover three bytes.
 #[inline]
 #[cfg(any(feature = "python", test))]
 unsafe fn decode_quad_validated_ptr(input: &[u8], output: *mut u8, table: &[u8; 256]) {
@@ -704,7 +700,8 @@ unsafe fn decode_quad_validated_ptr(input: &[u8], output: *mut u8, table: &[u8; 
 }
 
 /// # Safety
-/// Input must contain two or three symbols, with one or two writable output bytes respectively.
+/// `input` must contain two or three symbols. `output` must cover one or two writable
+/// bytes respectively and must not overlap `input`.
 #[inline]
 pub(crate) unsafe fn decode_unpadded_tail_ptr(
     input: &[u8],
@@ -730,8 +727,6 @@ pub(crate) unsafe fn decode_unpadded_tail_ptr(
     Ok(())
 }
 
-/// # Safety
-/// Input must contain two or three validated symbols, with one or two writable output bytes.
 #[inline]
 #[cfg(any(feature = "python", test))]
 unsafe fn decode_unpadded_tail_validated_ptr(input: &[u8], output: *mut u8, table: &[u8; 256]) {
@@ -748,7 +743,7 @@ unsafe fn decode_unpadded_tail_validated_ptr(input: &[u8], output: *mut u8, tabl
 }
 
 /// # Safety
-/// Input must contain eight unpadded symbols; output must cover six bytes.
+/// `output` must cover six writable bytes and must not overlap `input`.
 #[inline]
 pub(crate) unsafe fn decode_eight_ptr(
     input: &[u8],
@@ -780,8 +775,6 @@ pub(crate) unsafe fn decode_eight_ptr(
     Ok(())
 }
 
-/// # Safety
-/// Input must contain eight validated, unpadded symbols; output must cover six bytes.
 #[inline]
 #[cfg(any(feature = "python", test))]
 unsafe fn decode_eight_validated_ptr(input: &[u8], output: *mut u8, table: &[u8; 256]) {

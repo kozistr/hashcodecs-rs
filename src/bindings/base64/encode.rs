@@ -1,8 +1,4 @@
 //! Python encoding entry points and prepared encoding.
-//!
-//! Raw writes require disjoint input and output, sized by the prepared encoder's
-//! `output_len` (or the padded core length for `encode_ptr`). Buffer acquisition
-//! and snapshotting keep input stable while guards protect reusable destinations.
 
 use pyo3::PyTypeInfo;
 use pyo3::exceptions::{PyAssertionError, PyOverflowError, PyValueError};
@@ -194,7 +190,6 @@ fn encode_padded_bytes<'py>(
     let py = input.py();
     let input = input.as_bytes();
 
-    // SAFETY: The borrowed bytes stay alive across detachment. The fresh output is disjoint.
     let (output, ()) = unsafe {
         pybytes_with_len(py, encoded_len(input.len()), |output| {
             let address = output as usize;
@@ -391,9 +386,8 @@ unsafe fn encode_ptr<const CACHED: bool>(input: &[u8], output: *mut u8, alphabet
 /// never overwritten before they are copied.
 ///
 /// # Safety
-/// The first `data_len` bytes must be initialized and the allocation must cover
-/// the expanded length `data_len + (data_len - 1) / width` when `data_len > width`.
-/// `width` must be positive.
+/// `width` must be positive and the first `data_len` bytes must be initialized.
+/// When `data_len > width`, the allocation must cover `data_len + (data_len - 1) / width` writable bytes.
 unsafe fn wrap_encoded_ptr(output: *mut u8, data_len: usize, width: usize) {
     if data_len <= width {
         return;
@@ -584,8 +578,8 @@ pub(super) fn b64encode<'py>(
     {
         let input_len = bytes.len();
 
-        // SAFETY: Verify the length under the bytearray lock before filling
-        // the output. The kernel stays attached and invokes no Python code.
+        // Allocation can resize the input before the bytearray lock is acquired.
+        // Compare lengths under the lock before filling the new payload.
         let (output, initialized) = unsafe {
             pybytes_with_len(py, encoded_len(input_len), |output| {
                 BytesLike::ByteArray(bytes).with_bytes(|input| {

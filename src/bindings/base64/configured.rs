@@ -456,8 +456,6 @@ pub(super) fn decode_configured_into(
 
 trait ScanSink: Sized {
     fn set_translation(&mut self, translation: Option<Translation>);
-    // Write sinks require valid, non-overlapping output storage for the entire
-    // decoded stream. Unchecked symbols must be valid after translation.
     unsafe fn push_symbols<const CHECKED: bool>(
         &mut self,
         input: &[u8],
@@ -592,8 +590,8 @@ impl ConfiguredDecoder {
     }
 
     /// # Safety
-    /// `output` must be writable for the decoded length of all accepted symbol
-    /// prefixes, including before an error, and must not overlap `input`.
+    /// `output` must be disjoint from `input` and hold the decoded length of
+    /// every accepted prefix, including when the scan ends in an error.
     pub(super) unsafe fn decode_checked_to_ptr(
         &self,
         input: &[u8],
@@ -607,8 +605,8 @@ impl ConfiguredDecoder {
     }
 
     /// # Safety
-    /// `input` must have passed `decoded_len` with this decoder and padding
-    /// policy. `output` must be writable for that length without overlapping input.
+    /// `input` must have passed `decoded_len` with this decoder and the same padding
+    /// policy. `output` must cover that length without overlapping `input`.
     pub(super) unsafe fn decode_validated_to_ptr(
         &self,
         input: &[u8],
@@ -626,10 +624,6 @@ impl ConfiguredDecoder {
         }
     }
 
-    /// # Safety
-    /// A write sink must have writable, non-overlapping storage for all decoded
-    /// prefixes of `input`. With `CHECKED` false, input must already be validated
-    /// using this decoder and the same `continue_after_padding` policy.
     unsafe fn scan<S: ScanSink, const CHECKED: bool>(
         &self,
         input: &[u8],

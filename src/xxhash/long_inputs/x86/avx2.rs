@@ -43,8 +43,6 @@ pub(in crate::xxhash::long_inputs) fn init_secret(seed: u64) -> Secret {
     Secret(output)
 }
 
-/// # Safety
-/// AVX2 must be available. Each data or secret pointer must cover 32 readable bytes.
 #[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn accumulate_vector(acc: __m256i, data: *const u8, secret: *const u8) -> __m256i {
@@ -57,8 +55,6 @@ unsafe fn accumulate_vector(acc: __m256i, data: *const u8, secret: *const u8) ->
     _mm256_add_epi64(_mm256_add_epi64(acc, swapped), product)
 }
 
-/// # Safety
-/// AVX2 must be available. Each data or secret pointer must cover 32 readable bytes.
 #[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn scramble_vector(acc: __m256i, secret: *const u8) -> __m256i {
@@ -138,8 +134,8 @@ fn reduce_chains(
 }
 
 /// # Safety
-/// AVX2 must be available. The caller must provide four complete 64-byte stripes beginning at
-/// first_stripe and every corresponding 64-byte secret window.
+/// Requires AVX2, four complete 64-byte stripes at `first_stripe`, and four
+/// corresponding 64-byte secret windows at the group's secret offsets.
 #[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn accumulate_group(
@@ -173,8 +169,7 @@ unsafe fn accumulate_group(
 }
 
 /// # Safety
-/// AVX2 must be available. Data must cover a complete 1024-byte block and the secret must cover 192
-/// readable bytes.
+/// Requires AVX2, 1024 readable bytes at `data`, and 192 at `secret`.
 #[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn accumulate_block_chains(
@@ -208,8 +203,8 @@ unsafe fn accumulate_block_chains(
 }
 
 /// # Safety
-/// AVX2 must be available. Data must cover tail_stripes complete 64-byte stripes, last must cover
-/// the final 64 bytes, and the secret must cover 192 readable bytes.
+/// Requires AVX2, `tail_stripes` complete 64-byte stripes at `data`, the final
+/// 64-byte stripe at `last`, and 192 readable bytes at `secret`.
 #[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn accumulate_tail_chains(

@@ -26,8 +26,6 @@ pub(super) const SECRET: [u8; 192] = [
 
 #[inline(always)]
 pub(super) fn read_u32_le(input: &[u8], offset: usize) -> u32 {
-    // Length-class dispatch checks this range before optimized callers run.
-    // Checked indexing keeps this helper safe if a future caller supplies an invalid range.
     u32::from_le_bytes(
         input[offset..offset + 4]
             .try_into()
@@ -37,7 +35,6 @@ pub(super) fn read_u32_le(input: &[u8], offset: usize) -> u32 {
 
 #[inline(always)]
 pub(super) fn read_u64_le(input: &[u8], offset: usize) -> u64 {
-    // The `read_u32_le` comment describes the same invariant for an eight-byte word.
     u64::from_le_bytes(
         input[offset..offset + 8]
             .try_into()
@@ -46,8 +43,8 @@ pub(super) fn read_u64_le(input: &[u8], offset: usize) -> u64 {
 }
 
 /// # Safety
-/// `input.add(offset)` must be valid for reading eight bytes within the same
-/// allocation, with no concurrent writes to those bytes. Alignment is not required.
+/// `input.add(offset)` must be in the same allocation and valid for eight
+/// readable bytes without concurrent writes. The load permits unaligned input.
 #[inline(always)]
 pub(super) unsafe fn read_u64_le_ptr(input: *const u8, offset: usize) -> u64 {
     u64::from_le(unsafe { input.add(offset).cast::<u64>().read_unaligned() })

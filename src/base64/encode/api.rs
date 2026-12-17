@@ -230,13 +230,9 @@ fn b64encode_with_alphabet(input: &[u8], urlsafe: bool) -> String {
     let output_len = encoded_len(input.len());
     let mut output = allocate_uninitialized_output(output_len);
 
-    // The output allocation contains exactly `output_len` writable bytes.
     unsafe { encode_to_ptr(input, output.as_mut_ptr().cast(), urlsafe) };
-
-    // `encode_to_ptr` initializes every output byte.
     let output = unsafe { assume_output_initialized(output, output_len) };
 
-    // The encoder writes only ASCII Base64 characters.
     unsafe { String::from_utf8_unchecked(output) }
 }
 
@@ -318,8 +314,8 @@ pub(crate) unsafe fn encode_to_ptr_with_custom_alphabet(
     };
 }
 
-/// Tracks line position, but not remaining capacity. Unsafe writes require the
-/// caller to reserve all payload and separator bytes without overlapping input.
+/// Tracks the current column of wrapped Base64 output. Reserve space for the
+/// encoded bytes and separators before writing, with output disjoint from input.
 #[cfg(feature = "python")]
 pub(crate) struct WrappedOutput {
     output: *mut u8,
@@ -528,7 +524,6 @@ unsafe fn encode_scalar_wrapped_with_alphabet(
 #[inline]
 #[cfg(test)]
 pub(crate) fn encode_scalar(input: &[u8], output: &mut [u8], urlsafe: bool) {
-    // The caller provides the exact scalar result length.
     unsafe { encode_scalar_ptr(input, output.as_mut_ptr(), urlsafe) };
 }
 
@@ -550,8 +545,7 @@ unsafe fn encode_scalar_ptr_with_alphabet(input: &[u8], output: *mut u8, alphabe
     let mut source = 0;
     let mut destination = 0;
 
-    // `input_ptr` comes from the live slice above. The loop or tail length check guards each raw read.
-    // This structure avoids a separate slice bounds check for each byte.
+    // Group reads avoid a separate slice bounds check for each byte.
     while source + 6 <= input_len {
         let (first, second) = unsafe {
             let block = input_ptr.add(source);

@@ -67,5 +67,5 @@ assert_eq!(
 );
 ```
 
-See [Architecture](ARCHITECTURE.md) for dispatch, binding, and safety details, and [Performance](performance.md)
+See [Architecture](ARCHITECTURE.md) for dispatch and binding details, and [Performance](performance.md)
 for benchmark methodology and results.

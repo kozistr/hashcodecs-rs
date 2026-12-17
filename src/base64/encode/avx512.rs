@@ -157,9 +157,6 @@ unsafe fn encode_with_table(input: &[u8], output: *mut u8, table: __m512i) -> us
     source + complete_input
 }
 
-/// # Safety
-/// The kernel CPU features must be available. `input` must cover 48 readable bytes and `output`
-/// must cover 64 writable bytes.
 #[target_feature(enable = "avx512vbmi,avx512bw")]
 #[inline]
 unsafe fn encode_48(
@@ -174,8 +171,6 @@ unsafe fn encode_48(
     unsafe { _mm512_storeu_si512(output.cast(), encoded) };
 }
 
-/// # Safety
-/// The kernel CPU features must be available and `input` must cover 48 readable bytes.
 #[target_feature(enable = "avx512vbmi,avx512bw")]
 #[inline]
 unsafe fn encode_48_value(
@@ -192,8 +187,8 @@ unsafe fn encode_48_value(
 }
 
 /// # Safety
-/// The kernel CPU features must be available and `input` must cover the masked input length
-/// readable bytes.
+/// Requires AVX-512 VBMI and BW. `input_len` must be below 64, and `input`
+/// must cover the `input_len` bytes read by the masked load.
 #[target_feature(enable = "avx512vbmi,avx512bw")]
 #[inline]
 unsafe fn encode_tail_value(

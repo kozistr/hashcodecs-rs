@@ -31,8 +31,6 @@ extern "C" fn intercept_allocation(context: *mut c_void, size: usize) -> *mut c_
     match NEXT_ALLOCATION.take() {
         Some(AllocationAction::Fail) => return ptr::null_mut(),
         Some(AllocationAction::Resize(source, length)) => {
-            // SAFETY: The attached test thread owns the live bytearray and has
-            // released the input lock before allocating the output.
             if unsafe { ffi::PyByteArray_Resize(source, length) } != 0 {
                 std::process::abort();
             }
@@ -75,8 +73,6 @@ fn bytearray_allocation_boundaries() {
             malloc: Some(intercept_allocation),
             ..original
         };
-        // SAFETY: Only malloc is wrapped, all calls delegate with the original
-        // context, and the one-shot action is isolated to the test thread.
         unsafe { ffi::PyMem_SetAllocator(PYMEM_DOMAIN_OBJ, &mut wrapped) };
 
         let padded = Argument::new(ptr::null_mut(), DefaultValue::Bool(true));
@@ -106,7 +102,6 @@ fn bytearray_allocation_boundaries() {
         assert_eq!(source.len(), 508);
         assert!(NEXT_ALLOCATION.take().is_none());
 
-        // SAFETY: Restore the allocator while this is still the only Python thread.
         unsafe { ffi::PyMem_SetAllocator(PYMEM_DOMAIN_OBJ, &mut original) };
     });
 }

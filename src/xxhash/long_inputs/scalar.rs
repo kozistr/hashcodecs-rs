@@ -16,8 +16,6 @@ unsafe fn accumulate_stripe(
     let secret = secret.as_bytes().as_ptr();
 
     for lane in 0..8 {
-        // `LongSchedule` keeps each data stripe in bounds, and every secret
-        // offset passed by `accumulate` leaves a complete 64-byte stripe.
         let value = unsafe { read_u64_le_ptr(data, data_offset + lane * 8) };
         let mixed = value ^ unsafe { read_u64_le_ptr(secret, secret_offset + lane * 8) };
         acc[lane ^ 1] = acc[lane ^ 1].wrapping_add(value);
@@ -31,7 +29,6 @@ fn scramble(acc: &mut [u64; 8], secret: &Secret) {
 
     for (lane, value) in acc.iter_mut().enumerate() {
         *value ^= *value >> 47;
-        // A `Secret` is 192 bytes, so all eight fixed-offset loads are valid.
         *value ^= unsafe { read_u64_le_ptr(secret, 128 + lane * 8) };
         *value = value.wrapping_mul(P32_1);
     }

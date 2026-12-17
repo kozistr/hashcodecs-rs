@@ -645,13 +645,9 @@ pub(super) fn b64encode<'py>(
     let result = encode_with_prepared(py, stable.as_ref().unwrap_or(&input), &encoder);
     #[cfg(not(Py_GIL_DISABLED))]
     let result = encode_with_prepared(py, &input, &encoder);
-    #[cfg(Py_GIL_DISABLED)]
-    {
-        // CPython's free-threaded converter releases the input export before
-        // the custom alphabet export after both have been consumed.
-        drop(input);
-        drop(parsed_alphabet);
-    }
+    // CPython releases the input export before the custom alphabet export.
+    drop(input);
+    drop(parsed_alphabet);
     result
 }
 

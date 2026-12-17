@@ -71,8 +71,8 @@ pub(super) fn exact_bytes_total(items: &Bound<'_, PyList>) -> Option<usize> {
 }
 
 /// # Safety
-/// The index must be within a list already checked to contain exact bytes. Its slots must not
-/// change while the returned slice is borrowed.
+/// `index` must refer to an exact `bytes` slot that stays alive and unchanged
+/// while the returned slice is borrowed.
 #[cfg(not(Py_GIL_DISABLED))]
 pub(super) unsafe fn exact_bytes_at<'a>(items: &'a Bound<'_, PyList>, index: usize) -> &'a [u8] {
     unsafe {
@@ -83,8 +83,8 @@ pub(super) unsafe fn exact_bytes_at<'a>(items: &'a Bound<'_, PyList>, index: usi
 }
 
 /// # Safety
-/// `predicate` must not execute Python code, detach from Python, or mutate
-/// `items`. On GIL builds, list slots are accessed unchecked between calls.
+/// Keep `predicate` attached and prevent it from calling Python or mutating `items`.
+/// On GIL builds, list slots are accessed unchecked between calls.
 pub(super) unsafe fn list_items_and_all<'py>(
     items: &Bound<'py, PyList>,
     mut predicate: impl FnMut(&Bound<'py, PyAny>) -> bool,
@@ -126,8 +126,8 @@ pub(super) fn list_items<'py>(items: &Bound<'py, PyList>) -> PyResult<Vec<Bound<
 }
 
 /// # Safety
-/// `value` must be a live bytearray. The caller must remain attached and hold any critical section
-/// required to prevent concurrent mutation or resizing.
+/// `value` must be a live bytearray. Stay attached and prevent concurrent mutation
+/// or resizing, using the bytearray's critical section on free-threaded builds.
 #[inline]
 pub(super) unsafe fn bytearray_data(value: *mut ffi::PyObject) -> *mut u8 {
     #[cfg(Py_GIL_DISABLED)]
@@ -143,8 +143,7 @@ pub(super) unsafe fn bytearray_data(value: *mut ffi::PyObject) -> *mut u8 {
 }
 
 /// # Safety
-/// `value` must be a live bytearray. The caller must remain attached and hold any critical section
-/// required to prevent concurrent mutation or resizing.
+/// Use the attachment and synchronization required by [`bytearray_data`].
 #[inline]
 pub(super) unsafe fn bytearray_size(value: *mut ffi::PyObject) -> usize {
     #[cfg(Py_GIL_DISABLED)]
@@ -157,16 +156,15 @@ pub(super) unsafe fn bytearray_size(value: *mut ffi::PyObject) -> usize {
 }
 
 /// # Safety
-/// `value` must be a live bytes object retained for the full pointer borrow; CPython object access
-/// requires attachment unless immutable bytes are explicitly retained across detachment.
+/// Retain the live `bytes` owner for the full borrow. Attached callers may read
+/// the payload, as may detached callers holding a strong reference to exact `bytes`.
 #[inline]
 pub(super) unsafe fn bytes_data(value: *mut ffi::PyObject) -> *const u8 {
     unsafe { ffi::PyBytes_AS_STRING(value).cast() }
 }
 
 /// # Safety
-/// `value` must be a live bytes object retained for the full pointer borrow; CPython object access
-/// requires attachment unless immutable bytes are explicitly retained across detachment.
+/// Follow the owner and attachment requirements of [`bytes_data`].
 #[inline]
 pub(super) unsafe fn bytes_size(value: *mut ffi::PyObject) -> usize {
     unsafe { ffi::Py_SIZE(value) as usize }

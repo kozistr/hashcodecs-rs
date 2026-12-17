@@ -314,9 +314,8 @@ fn release_batch_exports<'py>(
         total.saturating_add(input.len())
     });
 
-    // SAFETY: Live exports fix the source lengths. The destination is fresh, and
-    // the GIL protects the sources through allocation and copying without callbacks.
-    // pybytes_with_len rejects a saturated length before invoking the copy.
+    // Live exports fix the source lengths during allocation and copying. A
+    // saturated sum fails the Py_ssize_t conversion before the copy starts.
     let allocated = unsafe {
         pybytes_with_len(py, total, |mut destination| {
             for input in std::iter::once(first).chain(snapshots) {
@@ -703,7 +702,6 @@ pub(super) fn b64encode_batch_into_parsed<'py>(
 
     if items.iter().all(PyBytes::is_exact_type_of) {
         return list_from_fn(py, items.len(), |index| {
-            // SAFETY: The retained inputs were checked before allocating the result list.
             let input = BytesLike::Bytes(unsafe { items[index].cast_unchecked::<PyBytes>() });
             Ok(PyInt::new(
                 py,
@@ -803,7 +801,6 @@ pub(super) fn b64decode_batch_into_parsed<'py>(
 
     if items.iter().all(PyBytes::is_exact_type_of) {
         return list_from_fn(py, items.len(), |index| {
-            // SAFETY: The retained inputs were checked before allocating the result list.
             let input = BytesLike::Bytes(unsafe { items[index].cast_unchecked::<PyBytes>() });
             Ok(PyInt::new(
                 py,

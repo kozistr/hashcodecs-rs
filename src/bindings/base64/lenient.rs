@@ -121,11 +121,6 @@ pub(super) fn try_decode_lenient_into(
 }
 
 /// Decode lenient input without partially writing an undersized destination.
-///
-/// # Safety
-///
-/// `output` must be valid for writes of `provided` bytes and must not overlap
-/// `input`.
 unsafe fn decode_lenient_slice_into(
     input: &[u8],
     output: *mut u8,
@@ -300,9 +295,7 @@ pub(super) fn lenient_decoded_len(
 /// Decode with CPython's non-strict padding and invalid-character semantics.
 ///
 /// # Safety
-///
-/// `output` must be valid for writes of `provided` bytes and must not overlap
-/// `input`.
+/// With `WRITE` enabled, `output` must cover `provided` writable bytes disjoint from `input`.
 pub(super) unsafe fn decode_lenient_to_ptr<const WRITE: bool>(
     input: &[u8],
     output: *mut u8,

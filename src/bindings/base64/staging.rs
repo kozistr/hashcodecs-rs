@@ -39,6 +39,7 @@ struct AlignedStaging([MaybeUninit<u8>; CONFIGURED_STAGING_CAPACITY]);
 
 #[repr(C)]
 struct StagingBuffer {
+    // Only the prefix up to this count may be exposed as a slice of u8.
     initialized: usize,
     bytes: AlignedStaging,
 }
@@ -68,8 +69,6 @@ impl StagingBuffer {
             .len()
             .min(CONFIGURED_STAGING_CAPACITY - self.initialized);
 
-        // `0..initialized` is the sole initialized range. Extend it only
-        // after copying every byte in the new suffix.
         unsafe {
             self.bytes
                 .0
@@ -88,8 +87,6 @@ impl StagingBuffer {
     }
 
     fn initialized_mut(&mut self) -> &mut [u8] {
-        // The append methods initialize each byte before increasing the
-        // length, and no method exposes the uninitialized suffix.
         unsafe {
             slice::from_raw_parts_mut(self.bytes.0.as_mut_ptr().cast::<u8>(), self.initialized)
         }
@@ -101,6 +98,9 @@ impl StagingBuffer {
 }
 
 // Keep hot metadata beside the start of the SIMD-aligned scratch buffer.
+/// Each write requires space for bytes already written and the decoded length
+/// of pending and incoming symbols. Keep input and staging disjoint from output.
+/// With `CHECKED` disabled, validate symbols and the final group length after translation.
 #[repr(C)]
 pub(super) struct StagingWriter {
     output: *mut u8,
@@ -127,10 +127,6 @@ impl StagingWriter {
         self.translation = translation;
     }
 
-    /// # Safety
-    /// `output` must be writable, without aliasing `input`, for all bytes
-    /// already written plus the decoded length of the pending and new symbols.
-    /// When `CHECKED` is false, symbols must be valid after translation.
     pub(super) unsafe fn push_symbols<const CHECKED: bool>(&mut self, input: &[u8]) -> Option<()> {
         if self.translation.is_some() {
             return unsafe { self.push_staged_symbols::<CHECKED>(input) };
@@ -180,10 +176,6 @@ impl StagingWriter {
         Some(())
     }
 
-    /// # Safety
-    /// `output` must be writable for the bytes already written plus the decoded
-    /// length of the pending symbols and this value, without aliasing staging.
-    /// When `CHECKED` is false, pending symbols must be valid after translation.
     pub(super) unsafe fn push_value<const CHECKED: bool>(&mut self, value: u8) -> Option<()> {
         self.staging.push(STANDARD_ALPHABET[usize::from(value)]);
 
@@ -208,10 +200,6 @@ impl StagingWriter {
         Some(())
     }
 
-    /// # Safety
-    /// `output` must be writable for the bytes already written plus the decoded
-    /// length of the pending symbols, without aliasing staging. When `CHECKED`
-    /// is false, pending symbols must form valid unpadded Base64 after translation.
     pub(super) unsafe fn finish<const CHECKED: bool>(&mut self) -> Option<usize> {
         if !self.staging.is_empty() {
             unsafe { self.flush::<CHECKED>()? };
@@ -276,9 +264,8 @@ impl StagingValidator {
 /// Allocate an uninitialized Python `bytes` payload for direct initialization.
 ///
 /// # Safety
-/// If the returned Python object can escape, `init` must have initialized all
-/// `length` bytes. An initialization error may leave bytes unwritten only when
-/// the caller discards the object without reading its payload.
+/// `init` must write all `length` bytes before the object is exposed or read.
+/// On an initialization error, discard the object without reading its payload.
 pub(super) unsafe fn pybytes_with_len<'py, T>(
     py: Python<'py>,
     length: usize,
@@ -294,9 +281,8 @@ pub(super) unsafe fn pybytes_with_len<'py, T>(
         let buffer = bytes_data(raw).cast_mut();
         debug_assert!(!buffer.is_null());
 
-        // CPython leaves the payload uninitialized when passed a null source.
-        // Keep it behind a raw pointer until the initializer has written every
-        // byte instead of creating a Rust `&mut [u8]` with invalid contents.
+        // A null source leaves the payload uninitialized. Pass a raw pointer
+        // so Rust references are formed only after initialization.
         let initialized = init(buffer);
 
         Ok((bytes, initialized))

@@ -25,7 +25,6 @@ pub(super) fn strict_decoded_len(
 ) -> Result<usize, Base64Error> {
     let detach = input.detach_safe() && input.len() >= BASE64_DETACH_THRESHOLD;
 
-    // SAFETY: Only detach when the borrowed storage stays valid without the GIL.
     unsafe {
         input.with_bytes(|input| {
             let layout = decode_layout(input)?;
@@ -100,7 +99,6 @@ fn decode_strict_bytearray<'py>(
 ) -> PyResult<Result<Bound<'py, PyBytes>, Base64Error>> {
     // Decode up to one 256-byte encoded block before releasing the input lock.
     let mut small_output = [MaybeUninit::<u8>::uninit(); 192];
-    // SAFETY: The locked borrow covers sizing and decoding into the stack buffer.
     let layout = unsafe {
         input.with_bytes(|input| {
             let layout = decode_layout(input)?;
@@ -124,7 +122,6 @@ fn decode_strict_bytearray<'py>(
     };
 
     if output_len <= small_output.len() {
-        // SAFETY: A successful decode initialized this prefix of the stack buffer.
         let (output, ()) = unsafe {
             pybytes_with_len(py, output_len, |output| {
                 small_output
@@ -136,8 +133,8 @@ fn decode_strict_bytearray<'py>(
         return Ok(Ok(output));
     }
 
-    // SAFETY: Allocate outside the bytearray's lock. Recompute the layout
-    // under the lock and initialize the output only if its length matches.
+    // Allocation can call Python. Recompute the layout under the input lock
+    // and initialize the new payload only if the allocated length still matches.
     let (output, decoded) = unsafe {
         pybytes_with_len(py, output_len, |output| {
             input.with_bytes(|input| {
@@ -157,8 +154,7 @@ fn decode_strict_bytearray<'py>(
 /// Decode an input stabilized by `PreparedDecoder::decode_into`.
 ///
 /// # Safety
-/// The input must not overlap the output. Mutable inputs on free-threaded
-/// builds must have been snapshotted before entering the decoder.
+/// Keep input and output disjoint. Snapshot mutable inputs on free-threaded builds.
 pub(super) unsafe fn decode_strict_into(
     input: &BytesLike<'_, '_>,
     output: &Bound<'_, PyByteArray>,
@@ -230,8 +226,7 @@ pub(super) fn decode_unpadded<'py>(
 /// Decode an unpadded input stabilized by `PreparedDecoder::decode_into`.
 ///
 /// # Safety
-/// The input must not overlap the output. Mutable inputs on free-threaded
-/// builds must have been snapshotted before entering the decoder.
+/// Follow the input stabilization and disjointness requirements of [`decode_strict_into`].
 pub(super) unsafe fn decode_unpadded_into(
     input: &BytesLike<'_, '_>,
     output: &Bound<'_, PyByteArray>,

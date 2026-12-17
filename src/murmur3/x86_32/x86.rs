@@ -134,8 +134,6 @@ fn premix_sse41(blocks: __m128i) -> __m128i {
 }
 
 #[inline(always)]
-/// # Safety
-/// The current CPU must support the selected backend.
 pub(in crate::murmur3) unsafe fn mix_body(
     blocks: FullBlocks<'_, 4>,
     hash: &mut u32,

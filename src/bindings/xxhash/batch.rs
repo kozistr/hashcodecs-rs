@@ -110,7 +110,7 @@ fn borrow_retained<'a>(retained: &'a [Py<PyBytes>], inputs: &mut [&'a [u8]]) {
 }
 
 /// # Safety
-/// Every item in the retained list snapshot must be exact bytes.
+/// Every retained list item must be exact `bytes` before detaching.
 #[cfg(Py_GIL_DISABLED)]
 unsafe fn with_detached_exact<T: Send>(
     py: Python<'_>,
@@ -132,8 +132,7 @@ unsafe fn with_detached_exact<T: Send>(
 }
 
 /// # Safety
-///
-/// `hash` must initialize every destination exactly once before returning.
+/// `hash` must initialize every destination before returning.
 #[cfg(Py_GIL_DISABLED)]
 #[inline(always)]
 unsafe fn collect_retained_hashes<T: Copy>(
@@ -182,7 +181,6 @@ fn borrow_exact<'a>(
 ) -> PyResult<Option<ExactInputs<'a>>> {
     // The synchronized list reads retained each object. Immutable payloads
     // remain valid while detached even if another thread changes the list.
-    // Both callers checked every retained item is an exact bytes object.
     debug_assert!(items.iter().all(PyBytes::is_exact_type_of));
     let mut total = 0_usize;
     let borrowed = items.iter().map(|item| {
@@ -236,8 +234,7 @@ fn borrow_batch<'a>(inputs: &'a [BytesLike<'_, '_>]) -> PyResult<Vec<&'a [u8]>> 
 }
 
 /// # Safety
-///
-/// `hash` must initialize every destination exactly once before returning.
+/// `hash` must initialize every destination before returning.
 unsafe fn hash_into_scratch<'a, T: Copy>(
     inputs: &[&[u8]],
     seed: u64,
@@ -259,14 +256,13 @@ unsafe fn hash_into_scratch<'a, T: Copy>(
         seed,
         &mut hashes.spare_capacity_mut()[..inputs.len()],
     );
-    // The caller guarantees that the hash callback initializes every result.
     unsafe { hashes.set_len(inputs.len()) };
     Ok(Cow::Owned(hashes))
 }
 
 /// # Safety
-///
-/// `hash` must initialize every destination exactly once before returning.
+/// `hash` must initialize every destination. It may run while detached or
+/// while borrowing GIL-protected inputs, so it must avoid Python API calls.
 unsafe fn batch_hashes<'a, T: Copy + Send + Sync>(
     py: Python<'_>,
     items: &Bound<'_, PyList>,
@@ -276,7 +272,6 @@ unsafe fn batch_hashes<'a, T: Copy + Send + Sync>(
 ) -> PyResult<Cow<'a, [T]>> {
     // Complete all input reads before allocating Python results. This also
     // avoids retaining small immutable inputs across a GC reentrancy point.
-    // The hash callback must only fill native output, without calling Python.
     #[cfg(not(Py_GIL_DISABLED))]
     if let Some(exact) = ExactBytesList::checked(items) {
         if exact.len() <= scratch.len() && !should_detach(exact.len(), exact.total) {
@@ -393,9 +388,10 @@ fn write_packed_128_at(output: *mut u8, index: usize, [low, high]: [u64; 2]) {
 }
 
 /// # Safety
-///
-/// Implementations must have exactly SIZE initialized bytes without padding,
-/// and their native representation must match packed output on little-endian hosts.
+/// Implementations must have exactly `SIZE` initialized bytes without padding.
+/// On little-endian hosts their native representation must match packed output.
+/// `for_each` must emit one digest per input in order, and `write_at` must write
+/// exactly `SIZE` bytes for that digest at its index.
 unsafe trait PackedDigest: Copy + Send + Sync {
     const SIZE: usize;
 
@@ -467,7 +463,6 @@ unsafe trait PackedDigest: Copy + Send + Sync {
     }
 }
 
-// SAFETY: u64 is an eight-byte word without padding.
 unsafe impl PackedDigest for u64 {
     const SIZE: usize = 8;
 
@@ -482,7 +477,6 @@ unsafe impl PackedDigest for u64 {
     }
 }
 
-// SAFETY: the array is two contiguous words in low/high packed order.
 unsafe impl PackedDigest for [u64; 2] {
     const SIZE: usize = 16;
 
@@ -530,8 +524,6 @@ pub(super) fn xxh3_64_batch<'py>(
     seed: u64,
 ) -> PyResult<Bound<'py, PyList>> {
     let mut scratch = [0; STACK_BATCH_RESULTS];
-    // Both batch iterators emit exactly one hash for every input, so this
-    // callback initializes the entire destination supplied by `batch_hashes`.
     let hashes = unsafe {
         batch_hashes(py, items, seed, &mut scratch, |inputs, seed, hashes| {
             let mut hashes = hashes.iter_mut();
@@ -550,8 +542,6 @@ pub(super) fn xxh3_128_batch<'py>(
     seed: u64,
 ) -> PyResult<Bound<'py, PyList>> {
     let mut scratch = [0_u128; STACK_BATCH_RESULTS];
-    // Both batch iterators emit exactly one hash for every input, so this
-    // callback initializes the entire destination supplied by `batch_hashes`.
     let hashes = unsafe {
         batch_hashes(py, items, seed, &mut scratch, |inputs, seed, hashes| {
             let mut hashes = hashes.iter_mut();
@@ -706,7 +696,6 @@ mod tests {
         #[derive(Clone, Copy)]
         struct FailingDigest(u64);
 
-        // SAFETY: The wrapper has the same padding-free representation as u64.
         unsafe impl PackedDigest for FailingDigest {
             const SIZE: usize = u64::SIZE;
 

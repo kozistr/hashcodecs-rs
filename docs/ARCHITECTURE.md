@@ -171,10 +171,6 @@ one code generation unit, and full link-time optimization.
 
 ## Correctness and verification
 
-Kernel implementations must preserve reference outputs, CPU feature requirements, and input and output bounds.
-The core initializes the returned output prefix before exposing a result. The bindings keep Python owners alive
-for each borrow and prevent callbacks or concurrent mutation from invalidating that borrow.
-
 Differential tests compare codec and hash results with reference implementations. Boundary tests exercise malformed
 input, available SIMD backends, exact output slices, and incremental updates. Python tests also check conversion
 order, interpreter-specific errors, overlapping buffers, and concurrency behavior.

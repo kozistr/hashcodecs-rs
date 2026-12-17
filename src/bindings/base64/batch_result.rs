@@ -22,8 +22,8 @@ pub(super) fn map_batch_results<'py>(
     let tracking = RestoreListTracking(&result);
     let list = result.as_ptr();
     for index in 0..result.len() as isize {
-        // SAFETY: The private list is fully initialized. Its slot owns the
-        // input until the new result replaces it.
+        // The initialized private slot owns the input through the callback.
+        // PyList_SET_ITEM replaces the slot without decrementing the old reference.
         unsafe {
             let input = ffi::PyList_GET_ITEM(list, index);
             let encoded = operation(Bound::ref_from_ptr(py, &input))?;
@@ -40,7 +40,6 @@ struct RestoreListTracking<'a, 'py>(&'a Bound<'py, PyList>);
 
 impl Drop for RestoreListTracking<'_, '_> {
     fn drop(&mut self) {
-        // SAFETY: Restore tracking on our initialized list, including on error.
         unsafe { ffi::PyObject_GC_Track(self.0.as_ptr().cast()) };
     }
 }

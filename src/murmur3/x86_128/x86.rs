@@ -50,7 +50,6 @@ fn mix_body_avx2(blocks: FullBlocks<'_, 16>, hashes: &mut [u32; 4]) {
             unsafe { _mm256_storeu_si256(mixed.add(vector * 8).cast(), values) };
         }
 
-        // The first four vector stores initialize exactly 32 words.
         mix_blocks(hashes, unsafe { slice::from_raw_parts(mixed, 32) });
         offset += 128;
     }
@@ -59,7 +58,6 @@ fn mix_body_avx2(blocks: FullBlocks<'_, 16>, hashes: &mut [u32; 4]) {
         let values = unsafe { _mm256_loadu_si256(input.as_ptr().add(offset).cast()) };
         let values = premix_avx2(values, c1, c2, rotate_left, rotate_right);
         unsafe { _mm256_storeu_si256(mixed.cast(), values) };
-        // This store initializes the first eight words.
         mix_blocks(hashes, unsafe { slice::from_raw_parts(mixed, 8) });
         offset += 32;
     }
@@ -103,7 +101,6 @@ fn mix_body_sse41(blocks: FullBlocks<'_, 16>, hashes: &mut [u32; 4]) {
         }
 
         for group in 0..4 {
-            // Each group helper initializes its corresponding 16-word range.
             mix_transposed_group(hashes, unsafe {
                 slice::from_raw_parts(mixed.add(group * 16), 16)
             });
@@ -114,7 +111,6 @@ fn mix_body_sse41(blocks: FullBlocks<'_, 16>, hashes: &mut [u32; 4]) {
 
     while offset + 64 <= input.len() {
         unsafe { premix_group_sse41(input.as_ptr().add(offset), mixed) };
-        // The group helper initializes the first 16 words.
         mix_transposed_group(hashes, unsafe { slice::from_raw_parts(mixed, 16) });
         offset += 64;
     }
@@ -124,8 +120,7 @@ fn mix_body_sse41(blocks: FullBlocks<'_, 16>, hashes: &mut [u32; 4]) {
 }
 
 /// # Safety
-/// SSE4.1 must be available. Input must cover 64 readable bytes and output must cover 16 writable
-/// u32 slots.
+/// Requires SSE4.1, 64 readable input bytes, and 16 writable output words.
 #[target_feature(enable = "sse4.1")]
 #[inline]
 unsafe fn premix_group_sse41(input: *const u8, output: *mut u32) {
@@ -199,8 +194,6 @@ fn mix_blocks(hashes: &mut [u32; 4], blocks: &[u32]) {
 }
 
 #[inline(always)]
-/// # Safety
-/// The current CPU must support the selected backend.
 pub(in crate::murmur3) unsafe fn mix_body(
     blocks: FullBlocks<'_, 16>,
     hashes: &mut [u32; 4],

@@ -67,7 +67,6 @@ fn exported_view_without_owner_is_snapshotted() {
     Python::initialize();
     Python::attach(|py| {
         let source = b"abc";
-        // SAFETY: The view is read-only and its backing bytes have static lifetime.
         let view = unsafe {
             Bound::from_owned_ptr_or_err(
                 py,
@@ -301,7 +300,6 @@ fn copy_temporary_buffer_without_exporter() {
     Python::attach(|py| {
         let source = b"abc";
         let mut view = unsafe { std::mem::zeroed::<ffi::Py_buffer>() };
-        // SAFETY: The temporary view borrows static read-only bytes.
         let result = unsafe {
             ffi::PyBuffer_FillInfo(
                 &raw mut view,
@@ -322,7 +320,6 @@ fn copy_temporary_buffer_without_exporter() {
         assert_eq!(copy_buffer(py, &mut buffer).unwrap().as_bytes(), source);
 
         let mut short_output = [0xa5; 2];
-        // SAFETY: The source is immutable and separate from the destination.
         let error = unsafe { buffer.copy_to_contiguous(py, &mut short_output) }.unwrap_err();
         assert!(error.is_instance_of::<PyValueError>(py));
         assert_eq!(short_output, [0xa5; 2]);

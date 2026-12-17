@@ -67,15 +67,11 @@ strictly to public library interfaces.
 
 ## Safety and performance
 
-- Keep unsafe code behind safe entry points and follow the [memory contracts](SAFETY.md), including
-  CPython buffer ownership and stabilization. Use unsafe code when intrinsics, FFI, output
-  initialization, or measured performance require it. Explain why safe Rust is insufficient.
-  Document safety preconditions and explain bounds, initialization, ownership, and CPU feature
-  invariants where they are established. State shared invariants once and use local `SAFETY:`
-  comments for operation-specific details.
-- Keep panic containment at CPython FFI entry points and handle ordinary failures explicitly.
-  Scope panic catching to these boundaries, prevent unwinding across the C ABI, and preserve valid
-  state when a panic is caught.
+- Document caller obligations that types and checks cannot enforce, including raw buffer bounds,
+  initialization, and callback restrictions. Put shared requirements at the interface and explain
+  at the call site when the code does not show how a requirement is met.
+- Contain panics at CPython entry points and keep borrowed buffers valid across callbacks,
+  interpreter detachment, and writes.
 - When a refactor can affect performance, compare affected groups against the starting revision on
   the same host with the same toolchain and flags. Resolve repeatable regressions and verify
   dispatch changes on affected architectures. Follow the repository validation and timing rules.

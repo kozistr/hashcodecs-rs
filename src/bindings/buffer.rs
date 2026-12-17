@@ -75,8 +75,8 @@ impl<'py> BorrowedBuffer<'py> {
     }
 
     /// # Safety
-    /// The export must be C-contiguous. Prevent mutation for the slice's lifetime
-    /// using continuous Python attachment and the exporter's required critical section.
+    /// The export must be C-contiguous. Keep Python attached and hold the
+    /// exporter's required critical section to prevent mutation during the borrow.
     #[inline]
     unsafe fn bytes(&self) -> &[u8] {
         let data = if self.view.len == 0 {
@@ -89,7 +89,7 @@ impl<'py> BorrowedBuffer<'py> {
     }
 
     /// # Safety
-    /// Keep the source storage stable and disjoint from the output for the copy.
+    /// Keep the source storage stable and disjoint from `output` during the copy.
     #[inline]
     unsafe fn copy_to_contiguous(&mut self, py: Python<'_>, output: &mut [u8]) -> PyResult<()> {
         let result = self.with_view(|view| unsafe {
@@ -460,8 +460,8 @@ impl<'py> BytesLike<'_, 'py> {
     }
 
     /// # Safety
-    /// For mutable input, the callback must not invoke Python or detach while
-    /// borrowing the slice. This method retains owners and acquires builtin guards.
+    /// For mutable input, the callback must stay attached and avoid calling Python
+    /// while borrowing the slice. This method retains owners and acquires builtin guards.
     pub(super) unsafe fn with_bytes<T>(&self, callback: impl FnOnce(&[u8]) -> T) -> T {
         match self {
             Self::Bytes(bytes) => callback(unsafe { bytes_slice(bytes) }),
@@ -485,8 +485,8 @@ impl<'py> BytesLike<'_, 'py> {
     }
 
     /// # Safety
-    /// Input and output must not alias. The callback must stay attached, invoke no
-    /// Python, and write only within the provided capacity without resizing output.
+    /// Input and output must be disjoint. The callback must stay attached, avoid
+    /// Python calls, and write within the provided capacity without resizing output.
     pub(super) unsafe fn with_bytes_and_output<T>(
         &self,
         output: &Bound<'_, PyByteArray>,
@@ -729,7 +729,6 @@ pub(super) fn ascii_or_bytes<'a, 'py>(
     }
 
     if PyString::is_exact_type_of(value) {
-        // The exact-type check above establishes the unchecked cast's invariant.
         let text = unsafe { value.cast_unchecked::<PyString>() };
         let text = text.to_str().map_err(|_| ascii_error(argument))?;
 
@@ -855,15 +854,15 @@ pub(super) fn exact_bytes_like<'a, 'py>(
 }
 
 /// # Safety
-/// The caller must be attached when reading the object. The bound owner keeps the immutable
-/// payload alive for the returned slice's lifetime, including across interpreter detachment.
+/// Access the object while attached. The bound owner keeps the immutable
+/// payload alive for the slice's lifetime, including across detachment.
 pub(super) unsafe fn bytes_slice<'a>(value: &'a Bound<'_, PyBytes>) -> &'a [u8] {
     unsafe { std::slice::from_raw_parts(bytes_data(value.as_ptr()), bytes_size(value.as_ptr())) }
 }
 
 /// # Safety
-/// Keep Python attached and prevent mutation or resizing for the slice's lifetime,
-/// holding the bytearray's critical section on free-threaded builds.
+/// Keep Python attached and prevent mutation or resizing for the slice's lifetime.
+/// Hold the bytearray's critical section on free-threaded builds.
 unsafe fn bytearray_bytes<'a>(value: &'a Bound<'_, PyByteArray>) -> &'a [u8] {
     unsafe {
         std::slice::from_raw_parts(

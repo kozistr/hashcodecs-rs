@@ -854,8 +854,10 @@ pub(super) fn exact_bytes_like<'a, 'py>(
     None
 }
 
-// The Bound owner retains the immutable payload for the slice's lifetime.
-unsafe fn bytes_slice<'a>(value: &'a Bound<'_, PyBytes>) -> &'a [u8] {
+/// # Safety
+/// The caller must be attached when reading the object. The bound owner keeps the immutable
+/// payload alive for the returned slice's lifetime, including across interpreter detachment.
+pub(super) unsafe fn bytes_slice<'a>(value: &'a Bound<'_, PyBytes>) -> &'a [u8] {
     unsafe { std::slice::from_raw_parts(bytes_data(value.as_ptr()), bytes_size(value.as_ptr())) }
 }
 

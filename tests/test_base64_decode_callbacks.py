@@ -379,6 +379,7 @@ def _decode_into_case(
     function: Callable[..., Any],
     native_into: bool,
     urlsafe: bool,
+    source: bytes | str,
 ) -> Callable[[], Invocation]:
     def factory() -> Invocation:
         sentinel = SentinelError('sentinel')
@@ -389,12 +390,12 @@ def _decode_into_case(
 
             def call() -> object:
                 if urlsafe:
-                    return function(b'++8=', output)
-                return function(b'++8=', output, b'-_')
+                    return function(source, output)
+                return function(source, output, b'-_')
         else:
 
             def call() -> int:
-                decoded = function(b'++8=') if urlsafe else function(b'++8=', b'-_')
+                decoded = function(source) if urlsafe else function(source, b'-_')
                 if len(output) < len(decoded):
                     raise ValueError('destination is too small')
                 output[: len(decoded)] = decoded
@@ -415,11 +416,12 @@ def _decode_into_case(
 @pytest.mark.skipif(not PYTHON_315, reason='requires Python 3.15 compatibility warnings')
 @pytest.mark.parametrize('warning_filter', ['always', 'error'])
 @pytest.mark.parametrize('urlsafe', [False, True])
-def test_decode_into_warning_cleanup(warning_filter: WarningFilter, urlsafe: bool) -> None:
+@pytest.mark.parametrize('source', [b'++8=', '++8='])
+def test_decode_into_warning_cleanup(warning_filter: WarningFilter, urlsafe: bool, source: bytes | str) -> None:
     reference = stdlib_base64.urlsafe_b64decode if urlsafe else stdlib_base64.b64decode
     candidate = base64.urlsafe_b64decode_into if urlsafe else base64.b64decode_into
-    expected = observe(_decode_into_case(reference, False, urlsafe), warning_filter)
-    actual = observe(_decode_into_case(candidate, True, urlsafe), warning_filter)
+    expected = observe(_decode_into_case(reference, False, urlsafe, source), warning_filter)
+    actual = observe(_decode_into_case(candidate, True, urlsafe, source), warning_filter)
     assert actual == expected
 
 

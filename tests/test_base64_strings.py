@@ -67,6 +67,11 @@ def test_ascii_string_decode_boundaries(length: int, validate: bool, altchars: b
             assert base64.standard_b64decode(encoded) == payload
             assert base64.standard_b64decode_into(encoded, output) == length
             assert output == payload + b'\xa5' * slack
+        if not validate and altchars == b'-_':
+            output[:] = b'\xa5' * len(output)
+            assert base64.urlsafe_b64decode(encoded, padded=True) == payload
+            assert base64.urlsafe_b64decode_into(encoded, output, padded=True) == length
+            assert output == payload + b'\xa5' * slack
 
     if length:
         output = bytearray(b'\xa5' * (length - 1))
@@ -131,6 +136,21 @@ def test_exact_string_decode_matches_cpython(text: str, validate: bool, altchars
     output = bytearray(b'\xa5' * (len(expected) + 7))
     assert base64.b64decode_into(text, output, altchars, validate=validate) == len(expected)
     assert output == expected + b'\xa5' * 7
+
+
+@pytest.mark.parametrize(('text', 'error'), [('A', binascii.Error), ('é', ValueError), ('\ud800', ValueError)])
+def test_urlsafe_string_decode_errors_match_cpython(text: str, error: type[ValueError]) -> None:
+    with pytest.raises(error) as reference:
+        stdlib_base64.urlsafe_b64decode(text)
+    with pytest.raises(type(reference.value)) as actual:
+        base64.urlsafe_b64decode(text)
+    assert actual.value.args == reference.value.args
+
+    output = bytearray(b'....')
+    with pytest.raises(type(reference.value)) as actual:
+        base64.urlsafe_b64decode_into(text, output)
+    assert actual.value.args == reference.value.args
+    assert output == b'....'
 
 
 @pytest.mark.parametrize('text', ['YWJj', 'é', '\ud800'])

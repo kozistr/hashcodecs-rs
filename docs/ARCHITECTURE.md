@@ -136,8 +136,9 @@ immutable `bytes` retain the owner and slice bounds without an input copy. Mutab
 or a snapshot, according to callbacks, overlapping output, and interpreter attachment.
 
 Hashing and Base64 decoding flatten views that are not contiguous in C order. Base64 encoding requires input
-contiguous in C order. Standard Base64 decoding can borrow an exact ASCII string's UTF-8 storage. String
-subclasses retain their Python conversion behavior.
+contiguous in C order. Base64 decoding can borrow an exact ASCII string's UTF-8 storage with the standard
+alphabet, the URL-safe alphabet, or an exact `bytes` pair of alternate characters. String subclasses retain
+their Python conversion behavior.
 
 The buffer layer retains owners and stabilizes input before callbacks or output writes can invalidate a pointer.
 A view that prohibits writes still follows the synchronization policy of its owner if that owner is mutable.

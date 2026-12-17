@@ -901,13 +901,19 @@ fn b64decode_with<'py, T>(
         return decode(&decoder, &input);
     }
 
-    if arguments.altchars.is_none()
+    if arguments.altchars.is_none_or(PyBytes::is_exact_type_of)
         && arguments.ignorechars.is_none_or(PyBytes::is_exact_type_of)
         && PyString::is_exact_type_of(s)
     {
-        // Exact strings remain immutable through argument callbacks. Check
-        // them after the existing buffer paths and preserve CPython's errors.
+        // Borrow the text through argument callbacks, but validate it before altchars.
         let input = binascii_ascii_or_bytes_exported(s)?;
+
+        if let Some(altchars) = arguments.altchars
+            && altchars.len()? != 2
+        {
+            return Err(invalid_altchars(py, altchars));
+        }
+
         let decoder = arguments.prepare(py)?;
 
         return decode(&decoder, &input);
@@ -1078,8 +1084,15 @@ fn urlsafe_b64decode_with<'py, T>(
     before_output_write: bool,
     decode: impl FnOnce(&PreparedDecoder, &BytesLike<'_, 'py>) -> PyResult<T>,
 ) -> PyResult<T> {
-    if PyBytes::is_exact_type_of(s) {
-        let input = BytesLike::Bytes(unsafe { s.cast_unchecked::<PyBytes>() });
+    let input = if PyBytes::is_exact_type_of(s) {
+        Some(BytesLike::Bytes(unsafe { s.cast_unchecked::<PyBytes>() }))
+    } else if PyString::is_exact_type_of(s) {
+        Some(binascii_ascii_or_bytes_exported(s)?)
+    } else {
+        None
+    };
+
+    if let Some(input) = input {
         let padded = padded.truthy(py)?;
         let decoder = PreparedDecoder::try_new(
             py,

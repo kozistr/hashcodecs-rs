@@ -91,7 +91,7 @@ def main() -> None:
     mode.add_argument(
         '--str-input',
         action='store_true',
-        help='time standard decoding from ASCII strings',
+        help='time standard and URL-safe decoding from ASCII strings',
     )
     mode.add_argument(
         '--lenient',
@@ -130,27 +130,26 @@ def main() -> None:
             urlsafe = stdlib_base64.urlsafe_b64encode(payload)
 
             if args.str_input:
-                text = standard.decode('ascii')
                 decoded_output = bytearray(size)
-                benchmark(
-                    'str decode',
-                    size,
-                    lambda text=text: hashcodecs_base64.b64decode(text, validate=True),
-                    (
-                        ('stdlib', lambda text=text: stdlib_base64.b64decode(text, validate=True)),
-                        ('pybase64', lambda text=text: pybase64.b64decode(text, validate=True)),
-                    ),
-                    hashcodecs_only=args.hashcodecs_only,
-                )
-                benchmark_into(
-                    'str decode into',
-                    size,
-                    lambda text=text, output=decoded_output: hashcodecs_base64.b64decode_into(
-                        text, output, validate=True
-                    ),
-                    decoded_output,
-                    payload,
-                )
+                for name, encoded, altchars in [('str', standard, None), ('URL-safe str', urlsafe, b'-_')]:
+                    text = encoded.decode('ascii')
+                    benchmark(
+                        f'{name} decode',
+                        size,
+                        partial(hashcodecs_base64.b64decode, text, altchars, validate=True),
+                        (
+                            ('stdlib', partial(stdlib_base64.b64decode, text, altchars, validate=True)),
+                            ('pybase64', partial(pybase64.b64decode, text, altchars, validate=True)),
+                        ),
+                        hashcodecs_only=args.hashcodecs_only,
+                    )
+                    benchmark_into(
+                        f'{name} decode into',
+                        size,
+                        partial(hashcodecs_base64.b64decode_into, text, decoded_output, altchars, validate=True),
+                        decoded_output,
+                        payload,
+                    )
                 continue
 
             if args.wrapped:

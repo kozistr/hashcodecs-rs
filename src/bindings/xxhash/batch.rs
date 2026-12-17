@@ -15,11 +15,11 @@ use crate::bindings::buffer::bytes_slice;
 use crate::bindings::buffer::{BytesLike, bytes_like, with_bytearray};
 #[cfg(Py_GIL_DISABLED)]
 use crate::bindings::objects::list_items_and_all;
-use crate::bindings::objects::{batch_results, bytearray_data, bytearray_size, list_from_fn};
-#[cfg(not(Py_GIL_DISABLED))]
 use crate::bindings::objects::{
-    bytes_data, bytes_size, exact_bytes_at, exact_bytes_total, list_items,
+    batch_results, bytearray_data, bytearray_size, bytes_data, bytes_size, list_from_fn,
 };
+#[cfg(not(Py_GIL_DISABLED))]
+use crate::bindings::objects::{exact_bytes_at, exact_bytes_total, list_items};
 use crate::xxhash::{xxh3_64_batch_for_each, xxh3_128_batch_for_each};
 
 const BATCH_TOO_LARGE: &str = "XXH3 batch is too large";
@@ -34,7 +34,6 @@ fn should_detach(items: usize, total: usize) -> bool {
 
 // At most 512 bytes for XXH3-128 results; larger batches use a fallible Vec.
 const STACK_BATCH_RESULTS: usize = 32;
-#[cfg(not(Py_GIL_DISABLED))]
 const STACK_BATCH_INPUTS: usize = 64;
 
 #[cfg(not(Py_GIL_DISABLED))]
@@ -101,7 +100,6 @@ impl<'items, 'py> ExactBytesList<'items, 'py> {
     }
 }
 
-#[cfg(not(Py_GIL_DISABLED))]
 fn borrow_retained<'a>(retained: &'a [Py<PyBytes>], inputs: &mut [&'a [u8]]) {
     for (input, item) in inputs.iter_mut().zip(retained) {
         // Exact bytes are immutable and remain retained while detached.
@@ -109,6 +107,56 @@ fn borrow_retained<'a>(retained: &'a [Py<PyBytes>], inputs: &mut [&'a [u8]]) {
             std::slice::from_raw_parts(bytes_data(item.as_ptr()), bytes_size(item.as_ptr()))
         };
     }
+}
+
+/// # Safety
+/// Every item in the retained list snapshot must be exact bytes.
+#[cfg(Py_GIL_DISABLED)]
+unsafe fn with_detached_exact<T: Send>(
+    py: Python<'_>,
+    items: Vec<Bound<'_, PyAny>>,
+    operation: impl FnOnce(&[Py<PyBytes>]) -> PyResult<T> + Send,
+) -> PyResult<T> {
+    debug_assert!(items.iter().all(PyBytes::is_exact_type_of));
+    let retained: Vec<_> = items
+        .into_iter()
+        .map(|item| unsafe { item.cast_into_unchecked::<PyBytes>() }.unbind())
+        .collect();
+    let result = py.detach(|| operation(&retained));
+
+    for item in retained {
+        drop(item.into_bound(py));
+    }
+
+    result
+}
+
+/// # Safety
+///
+/// `hash` must initialize every destination exactly once before returning.
+#[cfg(Py_GIL_DISABLED)]
+#[inline(always)]
+unsafe fn collect_retained_hashes<T: Copy>(
+    retained: &[Py<PyBytes>],
+    seed: u64,
+    hash: impl FnOnce(&[&[u8]], u64, &mut [MaybeUninit<T>]) + Copy,
+) -> PyResult<Vec<T>> {
+    let mut hashes = batch_results(retained.len(), BATCH_TOO_LARGE)?;
+    let mut inputs = [&[][..]; STACK_BATCH_INPUTS];
+
+    for chunk in retained.chunks(STACK_BATCH_INPUTS) {
+        let inputs = &mut inputs[..chunk.len()];
+        borrow_retained(chunk, inputs);
+        let end = hashes.len() + inputs.len();
+        hash(
+            inputs,
+            seed,
+            &mut hashes.spare_capacity_mut()[..inputs.len()],
+        );
+        unsafe { hashes.set_len(end) };
+    }
+
+    Ok(hashes)
 }
 
 fn parse_batch<'a, 'py>(items: &'a [Bound<'py, PyAny>]) -> PyResult<Vec<BytesLike<'a, 'py>>> {
@@ -125,10 +173,13 @@ fn parse_batch<'a, 'py>(items: &'a [Bound<'py, PyAny>]) -> PyResult<Vec<BytesLik
 }
 
 #[cfg(Py_GIL_DISABLED)]
+type ExactInputs<'a> = (Cow<'a, [&'a [u8]]>, usize);
+
+#[cfg(Py_GIL_DISABLED)]
 fn borrow_exact<'a>(
     items: &'a [Bound<'_, PyAny>],
     scratch: &'a mut [&'a [u8]; STACK_BATCH_RESULTS],
-) -> PyResult<(Cow<'a, [&'a [u8]]>, usize)> {
+) -> PyResult<Option<ExactInputs<'a>>> {
     // The synchronized list reads retained each object. Immutable payloads
     // remain valid while detached even if another thread changes the list.
     // Both callers checked every retained item is an exact bytes object.
@@ -147,12 +198,17 @@ fn borrow_exact<'a>(
 
         Cow::Borrowed(&*scratch)
     } else {
+        if items.len() >= BATCH_DETACH_ITEMS {
+            // These batches already detach and can borrow the retained items in chunks.
+            return Ok(None);
+        }
+
         let mut inputs = batch_results(items.len(), BATCH_TOO_LARGE)?;
         inputs.extend(borrowed);
         Cow::Owned(inputs)
     };
 
-    Ok((inputs, total))
+    Ok(Some((inputs, total)))
 }
 
 fn batch_detach_safe(inputs: &[BytesLike<'_, '_>]) -> bool {
@@ -275,7 +331,14 @@ unsafe fn batch_hashes<'a, T: Copy + Send + Sync>(
     #[cfg(Py_GIL_DISABLED)]
     if exact {
         let mut borrowed = [&[][..]; STACK_BATCH_RESULTS];
-        let (inputs, total) = borrow_exact(&items, &mut borrowed)?;
+        let Some((inputs, total)) = borrow_exact(&items, &mut borrowed)? else {
+            return unsafe {
+                with_detached_exact(py, items, |retained| {
+                    collect_retained_hashes(retained, seed, hash)
+                })
+            }
+            .map(Cow::Owned);
+        };
 
         return if should_detach(inputs.len(), total) {
             py.detach(|| unsafe { hash_into_scratch(&inputs, seed, scratch, hash) })
@@ -347,7 +410,6 @@ unsafe trait PackedDigest: Copy + Send + Sync {
         Ok(hashes)
     }
 
-    #[cfg(not(Py_GIL_DISABLED))]
     fn collect_retained(retained: &[Py<PyBytes>], seed: u64) -> PyResult<Vec<Self>> {
         let mut hashes = batch_results(retained.len(), BATCH_TOO_LARGE)?;
         let mut inputs = [&[][..]; STACK_BATCH_INPUTS];
@@ -550,7 +612,12 @@ fn packed_batch_into<D: PackedDigest>(
     #[cfg(Py_GIL_DISABLED)]
     if exact {
         let mut borrowed = [&[][..]; STACK_BATCH_RESULTS];
-        let (inputs, total) = borrow_exact(&items, &mut borrowed)?;
+        let Some((inputs, total)) = borrow_exact(&items, &mut borrowed)? else {
+            let hashes = unsafe {
+                with_detached_exact(py, items, |retained| D::collect_retained(retained, seed))
+            }?;
+            return D::write_results(output, &hashes);
+        };
 
         if !should_detach(inputs.len(), total) {
             return D::write_direct(output, &inputs, seed);
@@ -615,7 +682,9 @@ mod tests {
 
             for count in [STACK_BATCH_RESULTS, STACK_BATCH_RESULTS + 1] {
                 let mut scratch = [&[][..]; STACK_BATCH_RESULTS];
-                let (inputs, total) = borrow_exact(&items[..count], &mut scratch).unwrap();
+                let (inputs, total) = borrow_exact(&items[..count], &mut scratch)
+                    .unwrap()
+                    .unwrap();
 
                 assert_eq!(
                     matches!(inputs, Cow::Borrowed(_)),

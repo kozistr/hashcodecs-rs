@@ -29,6 +29,8 @@ use crate::bindings::buffer::{
     binascii_decode_type_error, contiguous_bytes_like, contiguous_bytes_like_exported,
     decode_data_object,
 };
+#[cfg(Py_GIL_DISABLED)]
+use crate::bindings::compatibility::bytearray_has_unique_reference;
 use crate::bindings::compatibility::{PythonSemantics, parse_altchars, python_at_least};
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 use crate::bindings::schema::Argument;
@@ -1031,7 +1033,7 @@ pub(super) fn b64decode<'py>(
             before_output_write: false,
         },
         |decoder, input| {
-            #[cfg(all(Py_GIL_DISABLED, Py_3_14, not(any(Py_LIMITED_API, PyPy, GraalPy))))]
+            #[cfg(Py_GIL_DISABLED)]
             if altchars.is_none()
                 && ignorechars.is_none()
                 && validate.has_builtin_truthiness()
@@ -1039,7 +1041,7 @@ pub(super) fn b64decode<'py>(
                 && canonical.as_ptr().is_null()
                 && let BytesLike::ByteArray(bytes) = input
                 // Shared inputs keep one snapshot for all decode attempts.
-                && unsafe { ffi::PyUnstable_Object_IsUniquelyReferenced(bytes.as_ptr()) != 0 }
+                && bytearray_has_unique_reference(bytes)
             {
                 return decoder.decode_allocating_prepared_input(py, input);
             }

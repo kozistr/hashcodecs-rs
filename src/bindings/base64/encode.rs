@@ -20,6 +20,8 @@ use crate::bindings::buffer::{
     BytesLike, binascii_contiguous_bytes_like_exported, contiguous_bytes_like,
     contiguous_bytes_like_exported,
 };
+#[cfg(Py_GIL_DISABLED)]
+use crate::bindings::compatibility::bytearray_has_unique_reference;
 use crate::bindings::compatibility::{parse_altchars, python_at_least};
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 use crate::bindings::schema::Argument;
@@ -572,13 +574,13 @@ pub(super) fn b64encode<'py>(
         );
     }
 
-    #[cfg(all(Py_GIL_DISABLED, Py_3_14, not(any(Py_LIMITED_API, PyPy, GraalPy))))]
+    #[cfg(Py_GIL_DISABLED)]
     if altchars.is_none()
         && padded.as_ptr().is_null()
         && wrapcol.as_ptr().is_null()
         && let Ok(bytes) = s.cast_exact::<PyByteArray>()
         // Shared inputs keep the snapshot so multiple encoders can run in parallel.
-        && unsafe { ffi::PyUnstable_Object_IsUniquelyReferenced(bytes.as_ptr()) != 0 }
+        && bytearray_has_unique_reference(bytes)
     {
         let input_len = bytes.len();
 

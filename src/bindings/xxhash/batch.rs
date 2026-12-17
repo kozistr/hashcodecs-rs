@@ -699,6 +699,53 @@ mod tests {
         });
     }
 
+    #[cfg(Py_GIL_DISABLED)]
+    #[test]
+    fn detached_packed_batch_preserves_output_on_reservation_failure() {
+        #[repr(transparent)]
+        #[derive(Clone, Copy)]
+        struct FailingDigest(u64);
+
+        // SAFETY: The wrapper has the same padding-free representation as u64.
+        unsafe impl PackedDigest for FailingDigest {
+            const SIZE: usize = u64::SIZE;
+
+            fn for_each(inputs: &[&[u8]], seed: u64, mut callback: impl FnMut(Self)) {
+                u64::for_each(inputs, seed, |hash| callback(Self(hash)));
+            }
+
+            fn write_at(output: *mut u8, index: usize, hash: Self) {
+                u64::write_at(output, index, hash.0);
+            }
+
+            fn collect_retained(_: &[Py<PyBytes>], _: u64) -> PyResult<Vec<Self>> {
+                // This capacity overflows Vec's byte limit before it invokes the allocator.
+                batch_results(usize::MAX, BATCH_TOO_LARGE)
+            }
+        }
+
+        Python::initialize();
+        Python::attach(|py| {
+            let payload = b"xxhash";
+            let item = PyBytes::new(py, payload);
+            let small = PyList::new(py, [&item]).unwrap();
+            let large = PyList::new(py, std::iter::repeat_n(item, BATCH_DETACH_ITEMS)).unwrap();
+            let mut expected = vec![0xa5; BATCH_DETACH_ITEMS * FailingDigest::SIZE];
+            let output = PyByteArray::new(py, &expected);
+
+            assert_eq!(
+                packed_batch_into::<FailingDigest>(py, &small, &output, 42).unwrap(),
+                FailingDigest::SIZE,
+            );
+            expected[..FailingDigest::SIZE]
+                .copy_from_slice(&crate::xxhash::xxh3_64(payload, 42).to_le_bytes());
+
+            let error = packed_batch_into::<FailingDigest>(py, &large, &output, 42).unwrap_err();
+            assert!(error.is_instance_of::<PyMemoryError>(py));
+            assert_eq!(output.to_vec(), expected);
+        });
+    }
+
     #[cfg(not(Py_GIL_DISABLED))]
     #[test]
     fn bound_stack_inputs() {

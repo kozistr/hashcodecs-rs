@@ -4,6 +4,33 @@ This file records notable user-facing changes to `hashcodecs`. Version 1.0.0 sta
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-18
+
+### What's Changed
+* refactor: Apply Google Rust style across the codebase by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/153
+* perf: Reduce Python worker import memory by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/154
+* perf: Reduce initial mimalloc arena in Linux wheels by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/155
+* perf: Reserve Base64 batch storage for memoryview inputs by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/156
+* perf: Reduce Python batch scratch allocations by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/157
+* docs: Consolidate repository and Rust style guidance by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/158
+* fix: Preserve Python buffer contracts and validate release commits by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/159
+* refactor: Share MurmurHash3 formatting and test cases by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/160
+* refactor: Consolidate codec helpers and concurrency tests by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/161
+* perf: Avoid redundant Base64 decode allocation padding by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/162
+* perf: Streamline Python Base64 encoding and batch validation by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/163
+* perf: Reuse AVX2 blocks in lenient Base64 decoding by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/164
+* Fix Python Base64 batch callback semantics by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/165
+* fix: Refresh the fuzz lockfile during release preparation by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/166
+* perf: Reduce Python batch buffer storage by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/167
+* perf: Avoid copying ASCII Base64 decode input by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/168
+* perf: Streamline free-threaded Python XXH3 batches by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/169
+* docs: Keep safety contracts near unsafe code by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/170
+* chore: Run ARM64 Rust CI on macOS by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/171
+* fix: Check batch decode capacity before fallback by @kozistr in https://github.com/kozistr/hashcodecs-rs/pull/172
+
+
+**Full Changelog**: https://github.com/kozistr/hashcodecs-rs/compare/v1.5.0...v1.6.0
+
 ## [1.5.0] - 2026-10-11
 
 ### What's Changed
@@ -253,7 +280,8 @@ This file records notable user-facing changes to `hashcodecs`. Version 1.0.0 sta
 - Initial Python and Rust APIs for Base64 and MurmurHash3.
 - Runtime SIMD dispatch and platform-specific CPython wheels.
 
-[Unreleased]: https://github.com/kozistr/hashcodecs-rs/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/kozistr/hashcodecs-rs/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/kozistr/hashcodecs-rs/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/kozistr/hashcodecs-rs/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/kozistr/hashcodecs-rs/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/kozistr/hashcodecs-rs/compare/v1.4.0...v1.4.1

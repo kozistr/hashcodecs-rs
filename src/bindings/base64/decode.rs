@@ -9,8 +9,10 @@ use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::types::{PyByteArray, PyBytes, PyDict, PyMemoryView, PyString, PyType};
 
+use super::batch::PreflightError;
 use super::configured::{
     ConfiguredDecoder, decode_configured, decode_configured_into, decode_configured_strict_into,
+    translated_strict_decoded_len,
 };
 use super::lenient::{lenient_decoded_len, try_decode_lenient, try_decode_lenient_into};
 use super::policy::{
@@ -32,6 +34,7 @@ use crate::bindings::buffer::{
 #[cfg(Py_GIL_DISABLED)]
 use crate::bindings::compatibility::bytearray_has_unique_reference;
 use crate::bindings::compatibility::{PythonSemantics, parse_altchars, python_at_least};
+use crate::bindings::objects::bytearray_size;
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 use crate::bindings::schema::Argument;
 
@@ -289,22 +292,46 @@ impl<'py> Fallback<'_, 'py> {
 impl PreparedDecoder {
     pub(super) fn batch_decoded_len<'py>(
         &self,
-        py: Python<'py>,
         input: &BytesLike<'_, 'py>,
+        output: &Bound<'py, PyByteArray>,
         state: &mut BatchDecode<'py>,
-    ) -> PyResult<(usize, Option<u8>)> {
+    ) -> Result<(usize, Option<u8>), PreflightError> {
         #[cfg(Py_GIL_DISABLED)]
-        if let Some(input) = input.snapshot_mutable()? {
-            return self.batch_decoded_len(py, &BytesLike::OwnedVec(input), state);
+        if let Some(input) = input.snapshot_mutable().map_err(PreflightError::Replay)? {
+            return self.batch_decoded_len(&BytesLike::OwnedVec(input), output, state);
         }
 
-        let length = self.execute(
-            py,
-            input,
-            &DecodedLength,
-            WarningScan::Complete(None),
-            Fallback::Record(&mut state.fallback),
-        )?;
+        if matches!(self.route, DecodeRoute::Strict { .. }) {
+            let required = unsafe {
+                input.with_bytes(|input| {
+                    translated_strict_decoded_len(
+                        input,
+                        self.policy.altchars.unwrap_or(*b"+/"),
+                        self.policy.padding.is_padded(),
+                    )
+                })
+            };
+            let provided = unsafe { bytearray_size(output.as_ptr()) };
+
+            // Strict reusable decoding checks the layout's capacity before validation.
+            // A legacy warning uses the allocating decoder and checks capacity afterward.
+            if let Ok(required) = required
+                && required > provided
+                && self.legacy_warning_byte(input).is_none()
+            {
+                return Err(PreflightError::Capacity { required, provided });
+            }
+        }
+
+        let length = self
+            .execute(
+                output.py(),
+                input,
+                &DecodedLength,
+                WarningScan::Complete(None),
+                Fallback::Record(&mut state.fallback),
+            )
+            .map_err(PreflightError::Replay)?;
         Ok((length, self.legacy_warning_byte(input)))
     }
 

@@ -206,6 +206,73 @@ def test_decode_into_checks_fallback_length_before_later_string_callback(monkeyp
     assert outputs == [b'..', b'......']
 
 
+@pytest.mark.parametrize(
+    ('altchars', 'encoded', 'required'),
+    [
+        (None, b'YWJ!', 3),
+        (None, b'Y!==', 1),
+        (b'-_', b'YWJ!', 3),
+        (b'-_', b'Y!==', 1),
+        (b'@#', b'YWJ!', 3),
+        (b'@#', b'Y!==', 1),
+        (b'@=', b'Y!==', 3),
+    ],
+)
+def test_decode_into_checks_strict_capacity_before_fallback(
+    monkeypatch: pytest.MonkeyPatch, altchars: bytes | None, encoded: bytes, required: int
+) -> None:
+    outputs = [bytearray(b'......'), bytearray(b'.' * (required - 1)), bytearray(b'......')]
+    calls: list[str] = []
+
+    def fallback(data: bytes, **kwargs: object) -> bytes:
+        calls.append('fallback')
+        outputs[1].extend(b'.')
+        return b''
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            calls.append('encode')
+            return b'Z2hp'
+
+    monkeypatch.setattr(binascii, 'a2b_base64', fallback)
+
+    with pytest.raises(ValueError, match=f'requires {required} bytes'):
+        base64.b64decode_batch_into([b'YWJj', encoded, LaterInput('Z2hp')], outputs, altchars, validate=True)
+
+    assert calls == []
+    assert outputs == [b'abc...', b'.' * (required - 1), b'......']
+
+
+def test_decode_into_preflight_allows_shorter_lenient_result() -> None:
+    calls: list[str] = []
+
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            calls.append('encode')
+            return b'ZGVm'
+
+    outputs = [bytearray(3), bytearray(3)]
+    assert base64.b64decode_batch_into([b'Y WJ j!!', LaterInput('ZGVm')], outputs) == [3, 3]
+    assert calls == ['encode']
+    assert outputs == [b'abc', b'def']
+
+
+@pytest.mark.skipif(not PYTHON_315, reason='requires Python 3.15 compatibility warnings')
+def test_decode_into_preflight_preserves_warning_before_capacity_error() -> None:
+    class LaterInput(str):
+        def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
+            pytest.fail('the later input callback ran')
+
+    outputs = [bytearray(1), bytearray(3)]
+    items = [b'++8=', LaterInput('ZGVm')]
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', DeprecationWarning)
+        with pytest.raises(DeprecationWarning):
+            base64.b64decode_batch_into(items, outputs, b'-_', validate=True)
+
+    assert outputs == [bytearray(1), bytearray(3)]
+
+
 @pytest.mark.skipif(FREE_THREADED, reason='requires retained memoryview exports')
 def test_decode_into_keeps_immutable_views_exported_during_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     first = memoryview(b'YWJj=')
@@ -245,7 +312,10 @@ def test_encode_batch_retains_input_order_when_exporter_clears_the_list() -> Non
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')
-def test_decode_batch_into_reuses_fallback_after_capacity_recheck(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize('encoded', [b'ZGVm=', b'ZGV!'])
+def test_decode_batch_into_reuses_fallback_after_capacity_recheck(
+    monkeypatch: pytest.MonkeyPatch, encoded: bytes
+) -> None:
     events: list[str] = []
     sentinel = SentinelError('unexpected callback error')
     outputs = [bytearray(3), bytearray(2), bytearray(3)]
@@ -253,17 +323,17 @@ def test_decode_batch_into_reuses_fallback_after_capacity_recheck(monkeypatch: p
     last = BufferHook('last', b'Z2hp', events, sentinel)
 
     def fallback(data: bytes, **kwargs: object) -> bytes:
-        assert data == b'ZGVm='
+        assert data == encoded
         events.append('fallback')
         return b'def'
 
     monkeypatch.setattr(binascii, 'a2b_base64', fallback)
-    assert base64.b64decode_batch_into([first, b'ZGVm=', last], outputs, validate=True) == [3, 3, 3]
+    assert base64.b64decode_batch_into([first, encoded, last], outputs, validate=True) == [3, 3, 3]
     assert outputs == [b'abc', b'def', b'ghi']
+    release = 'first.__release_buffer__'
     assert events == [
         'first.__buffer__',
-        'fallback',
-        'first.__release_buffer__',
+        *([release, 'fallback'] if encoded == b'ZGV!' else ['fallback', release]),
         'last.__buffer__',
         'last.__release_buffer__',
     ]

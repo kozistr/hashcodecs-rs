@@ -143,7 +143,9 @@ pub(super) unsafe fn bytearray_data(value: *mut ffi::PyObject) -> *mut u8 {
 }
 
 /// # Safety
-/// Use the attachment and synchronization required by [`bytearray_data`].
+/// `value` must be a live bytearray and the calling thread must be attached.
+/// On free-threaded builds, hold the bytearray's critical section when using its length with
+/// its storage pointer.
 #[inline]
 pub(super) unsafe fn bytearray_size(value: *mut ffi::PyObject) -> usize {
     #[cfg(Py_GIL_DISABLED)]

@@ -273,7 +273,7 @@ impl StrictSpecials {
     }
 }
 
-fn translated_strict_decoded_len(
+pub(super) fn translated_strict_decoded_len(
     input: &[u8],
     altchars: [u8; 2],
     padded: bool,

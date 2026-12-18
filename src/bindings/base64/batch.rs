@@ -22,7 +22,7 @@ use super::staging::output_too_small;
 use super::staging::pybytes_with_len;
 use crate::bindings::buffer::{
     BufferRange, BytesLike, ascii_or_bytes, ascii_or_bytes_owned, contiguous_bytes_like,
-    contiguous_bytes_like_owned, with_bytearray,
+    contiguous_bytes_like_owned,
 };
 #[cfg(all(Py_3_12, not(any(Py_GIL_DISABLED, PyPy, GraalPy))))]
 use crate::bindings::buffer::{CompactMemoryViews, exact_bytes_like};
@@ -195,16 +195,15 @@ impl BatchCodec<'_> {
         let required = match self {
             Self::Encode(encoder) => encoder.output_len(input.len()),
             Self::Decode(decoder) => {
-                let (required, warning) = decoder
-                    .batch_decoded_len(output.py(), input, state)
-                    .map_err(PreflightError::Replay)?;
+                let (required, warning) = decoder.batch_decoded_len(input, output, state)?;
                 decoder
                     .warn_batch(output.py(), warning, state)
                     .map_err(PreflightError::BeforeWrite)?;
                 required
             }
         };
-        let provided = with_bytearray(output, || unsafe { bytearray_size(output.as_ptr()) });
+        // The write path rechecks capacity under the destination's lock.
+        let provided = unsafe { bytearray_size(output.as_ptr()) };
 
         if required > provided {
             return Err(PreflightError::Capacity { required, provided });
@@ -239,7 +238,7 @@ struct PreparedBatchItem<'py> {
     policy: SnapshotPolicy,
 }
 
-enum PreflightError {
+pub(super) enum PreflightError {
     Capacity { required: usize, provided: usize },
     Replay(PyErr),
     BeforeWrite(PyErr),

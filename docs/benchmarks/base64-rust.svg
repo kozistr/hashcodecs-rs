@@ -26,33 +26,33 @@
 <text x="272.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="436.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
 <text x="600.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8 MiB</text>
-<polyline points="108.0,241.1 272.0,198.0 436.0,175.1 600.0,214.7" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="241.1" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 1 KiB, 26.46 GiB/s</title></circle>
-<text x="155.9" y="231.1" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">26.46 (5.49x)</text>
-<circle cx="272.0" cy="198.0" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 4 KiB, 34.67 GiB/s</title></circle>
-<text x="272.0" y="188.0" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">34.67 (6.40x)</text>
-<circle cx="436.0" cy="175.1" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 1 MiB, 39.03 GiB/s</title></circle>
-<text x="436.0" y="192.1" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">39.03 (8.10x)</text>
-<circle cx="600.0" cy="214.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 8 MiB, 31.48 GiB/s</title></circle>
-<text x="552.1" y="204.7" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">31.48 (7.73x)</text>
-<polyline points="108.0,354.7 272.0,351.5 436.0,354.7 600.0,358.6" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="354.7" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 1 KiB, 4.82 GiB/s</title></circle>
-<text x="126.2" y="371.7" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.82</text>
-<circle cx="272.0" cy="351.5" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 4 KiB, 5.42 GiB/s</title></circle>
-<text x="272.0" y="368.5" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.42</text>
-<circle cx="436.0" cy="354.7" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 1 MiB, 4.82 GiB/s</title></circle>
-<text x="436.0" y="371.7" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.82</text>
-<circle cx="600.0" cy="358.6" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 8 MiB, 4.07 GiB/s</title></circle>
-<text x="581.8" y="375.6" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.07</text>
-<polyline points="108.0,245.4 272.0,204.4 436.0,181.0 600.0,217.2" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="245.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 1 KiB, 25.63 GiB/s</title></circle>
-<text x="129.5" y="262.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25.63</text>
-<circle cx="272.0" cy="204.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 4 KiB, 33.44 GiB/s</title></circle>
-<text x="272.0" y="221.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">33.44</text>
-<circle cx="436.0" cy="181.0" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 1 MiB, 37.90 GiB/s</title></circle>
-<text x="436.0" y="214.0" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">37.90</text>
-<circle cx="600.0" cy="217.2" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 8 MiB, 31.01 GiB/s</title></circle>
-<text x="578.5" y="234.2" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">31.01</text>
+<polyline points="108.0,234.5 272.0,195.7 436.0,180.3 600.0,217.7" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="234.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 1 KiB, 27.72 GiB/s</title></circle>
+<text x="155.9" y="224.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">27.72 (5.99x)</text>
+<circle cx="272.0" cy="195.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 4 KiB, 35.10 GiB/s</title></circle>
+<text x="272.0" y="185.7" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">35.10 (6.76x)</text>
+<circle cx="436.0" cy="180.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 1 MiB, 38.04 GiB/s</title></circle>
+<text x="436.0" y="197.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">38.04 (8.29x)</text>
+<circle cx="600.0" cy="217.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard encode: hashcodecs, 8 MiB, 30.91 GiB/s</title></circle>
+<text x="552.1" y="207.7" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">30.91 (8.29x)</text>
+<polyline points="108.0,355.7 272.0,352.8 436.0,355.9 600.0,360.4" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="355.7" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 1 KiB, 4.63 GiB/s</title></circle>
+<text x="126.2" y="372.7" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.63</text>
+<circle cx="272.0" cy="352.8" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 4 KiB, 5.19 GiB/s</title></circle>
+<text x="272.0" y="369.8" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.19</text>
+<circle cx="436.0" cy="355.9" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 1 MiB, 4.59 GiB/s</title></circle>
+<text x="436.0" y="372.9" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.59</text>
+<circle cx="600.0" cy="360.4" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64, 8 MiB, 3.73 GiB/s</title></circle>
+<text x="581.8" y="350.4" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.73</text>
+<polyline points="108.0,311.2 272.0,286.6 436.0,310.9 600.0,338.4" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="311.2" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 1 KiB, 13.11 GiB/s</title></circle>
+<text x="129.5" y="301.2" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">13.11</text>
+<circle cx="272.0" cy="286.6" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 4 KiB, 17.79 GiB/s</title></circle>
+<text x="272.0" y="276.6" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.79</text>
+<circle cx="436.0" cy="310.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 1 MiB, 13.16 GiB/s</title></circle>
+<text x="436.0" y="300.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">13.16</text>
+<circle cx="600.0" cy="338.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard encode: base64 turbo, 8 MiB, 7.93 GiB/s</title></circle>
+<text x="581.8" y="328.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">7.93</text>
 <text x="660" y="124" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">Standard decode</text>
 <line x1="718" y1="380" x2="1210" y2="380" stroke="#9aa5b4"/>
 <line x1="660" y1="148" x2="680" y2="148" stroke="#007f73" stroke-width="3"/>
@@ -75,33 +75,33 @@
 <text x="882.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="1046.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
 <text x="1210.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8 MiB</text>
-<polyline points="718.0,219.3 882.0,188.6 1046.0,178.7 1210.0,249.5" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="219.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 1 KiB, 22.95 GiB/s</title></circle>
-<text x="765.9" y="209.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">22.95 (6.10x)</text>
-<circle cx="882.0" cy="188.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 4 KiB, 27.34 GiB/s</title></circle>
-<text x="882.0" y="205.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">27.34 (6.87x)</text>
-<circle cx="1046.0" cy="178.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 1 MiB, 28.75 GiB/s</title></circle>
-<text x="1046.0" y="195.7" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">28.75 (7.59x)</text>
-<circle cx="1210.0" cy="249.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 8 MiB, 18.64 GiB/s</title></circle>
-<text x="1162.1" y="239.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.64 (5.23x)</text>
-<polyline points="718.0,353.7 882.0,352.1 1046.0,353.5 1210.0,355.1" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="353.7" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 1 KiB, 3.76 GiB/s</title></circle>
-<text x="736.2" y="370.7" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.76</text>
-<circle cx="882.0" cy="352.1" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 4 KiB, 3.98 GiB/s</title></circle>
-<text x="882.0" y="369.1" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.98</text>
-<circle cx="1046.0" cy="353.5" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 1 MiB, 3.79 GiB/s</title></circle>
-<text x="1046.0" y="370.5" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.79</text>
-<circle cx="1210.0" cy="355.1" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 8 MiB, 3.56 GiB/s</title></circle>
-<text x="1191.8" y="372.1" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.56</text>
-<polyline points="718.0,258.4 882.0,217.0 1046.0,236.5 1210.0,261.9" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="258.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 1 KiB, 17.37 GiB/s</title></circle>
-<text x="739.5" y="248.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.37</text>
-<circle cx="882.0" cy="217.0" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 4 KiB, 23.28 GiB/s</title></circle>
-<text x="882.0" y="234.0" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">23.28</text>
-<circle cx="1046.0" cy="236.5" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 1 MiB, 20.50 GiB/s</title></circle>
-<text x="1046.0" y="226.5" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.50</text>
-<circle cx="1210.0" cy="261.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 8 MiB, 16.87 GiB/s</title></circle>
-<text x="1188.5" y="278.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">16.87</text>
+<polyline points="718.0,204.4 882.0,188.5 1046.0,177.4 1210.0,248.3" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="204.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 1 KiB, 25.08 GiB/s</title></circle>
+<text x="765.9" y="194.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25.08 (6.80x)</text>
+<circle cx="882.0" cy="188.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 4 KiB, 27.35 GiB/s</title></circle>
+<text x="882.0" y="205.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">27.35 (6.70x)</text>
+<circle cx="1046.0" cy="177.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 1 MiB, 28.94 GiB/s</title></circle>
+<text x="1046.0" y="194.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">28.94 (7.82x)</text>
+<circle cx="1210.0" cy="248.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: hashcodecs, 8 MiB, 18.81 GiB/s</title></circle>
+<text x="1162.1" y="238.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.81 (5.50x)</text>
+<polyline points="718.0,354.2 882.0,351.4 1046.0,354.1 1210.0,356.1" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="354.2" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 1 KiB, 3.69 GiB/s</title></circle>
+<text x="736.2" y="371.2" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.69</text>
+<circle cx="882.0" cy="351.4" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 4 KiB, 4.08 GiB/s</title></circle>
+<text x="882.0" y="368.4" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.08</text>
+<circle cx="1046.0" cy="354.1" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 1 MiB, 3.70 GiB/s</title></circle>
+<text x="1046.0" y="371.1" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.70</text>
+<circle cx="1210.0" cy="356.1" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64, 8 MiB, 3.42 GiB/s</title></circle>
+<text x="1191.8" y="373.1" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.42</text>
+<polyline points="718.0,243.8 882.0,209.6 1046.0,243.2 1210.0,299.3" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="243.8" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 1 KiB, 19.46 GiB/s</title></circle>
+<text x="739.5" y="233.8" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.46</text>
+<circle cx="882.0" cy="209.6" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 4 KiB, 24.34 GiB/s</title></circle>
+<text x="882.0" y="226.6" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24.34</text>
+<circle cx="1046.0" cy="243.2" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 1 MiB, 19.54 GiB/s</title></circle>
+<text x="1046.0" y="233.2" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.54</text>
+<circle cx="1210.0" cy="299.3" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>Standard decode: base64 turbo, 8 MiB, 11.53 GiB/s</title></circle>
+<text x="1188.5" y="289.3" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.53</text>
 <text x="50" y="454" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">URL-safe encode</text>
 <line x1="108" y1="710" x2="600" y2="710" stroke="#9aa5b4"/>
 <line x1="50" y1="478" x2="70" y2="478" stroke="#007f73" stroke-width="3"/>
@@ -124,33 +124,33 @@
 <text x="272.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="436.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
 <text x="600.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8 MiB</text>
-<polyline points="108.0,569.9 272.0,531.3 436.0,503.9 600.0,544.6" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="569.9" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 1 KiB, 26.68 GiB/s</title></circle>
-<text x="155.9" y="559.9" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">26.68 (5.52x)</text>
-<circle cx="272.0" cy="531.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 4 KiB, 34.04 GiB/s</title></circle>
-<text x="272.0" y="521.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">34.04 (6.29x)</text>
-<circle cx="436.0" cy="503.9" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 1 MiB, 39.25 GiB/s</title></circle>
-<text x="436.0" y="520.9" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">39.25 (8.11x)</text>
-<circle cx="600.0" cy="544.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 8 MiB, 31.50 GiB/s</title></circle>
-<text x="552.1" y="534.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">31.50 (7.74x)</text>
-<polyline points="108.0,684.6 272.0,681.6 436.0,684.6 600.0,688.6" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="684.6" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 1 KiB, 4.83 GiB/s</title></circle>
-<text x="126.2" y="701.6" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.83</text>
-<circle cx="272.0" cy="681.6" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 4 KiB, 5.41 GiB/s</title></circle>
-<text x="272.0" y="698.6" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.41</text>
-<circle cx="436.0" cy="684.6" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 1 MiB, 4.84 GiB/s</title></circle>
-<text x="436.0" y="701.6" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.84</text>
-<circle cx="600.0" cy="688.6" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 8 MiB, 4.07 GiB/s</title></circle>
-<text x="581.8" y="705.6" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.07</text>
-<polyline points="108.0,575.7 272.0,532.4 436.0,510.6 600.0,547.0" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="575.7" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 1 KiB, 25.59 GiB/s</title></circle>
-<text x="129.5" y="592.7" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25.59</text>
-<circle cx="272.0" cy="532.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 4 KiB, 33.83 GiB/s</title></circle>
-<text x="272.0" y="549.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">33.83</text>
-<circle cx="436.0" cy="510.6" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 1 MiB, 37.99 GiB/s</title></circle>
-<text x="436.0" y="543.6" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">37.99</text>
-<circle cx="600.0" cy="547.0" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 8 MiB, 31.05 GiB/s</title></circle>
-<text x="578.5" y="564.0" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">31.05</text>
+<polyline points="108.0,565.4 272.0,525.3 436.0,511.2 600.0,549.4" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="565.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 1 KiB, 27.54 GiB/s</title></circle>
+<text x="155.9" y="555.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">27.54 (5.74x)</text>
+<circle cx="272.0" cy="525.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 4 KiB, 35.19 GiB/s</title></circle>
+<text x="272.0" y="515.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">35.19 (6.64x)</text>
+<circle cx="436.0" cy="511.2" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 1 MiB, 37.87 GiB/s</title></circle>
+<text x="436.0" y="528.2" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">37.87 (8.29x)</text>
+<circle cx="600.0" cy="549.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: hashcodecs, 8 MiB, 30.60 GiB/s</title></circle>
+<text x="552.1" y="539.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">30.60 (7.99x)</text>
+<polyline points="108.0,684.8 272.0,682.2 436.0,686.0 600.0,689.9" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="684.8" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 1 KiB, 4.80 GiB/s</title></circle>
+<text x="126.2" y="701.8" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.80</text>
+<circle cx="272.0" cy="682.2" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 4 KiB, 5.30 GiB/s</title></circle>
+<text x="272.0" y="699.2" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.30</text>
+<circle cx="436.0" cy="686.0" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 1 MiB, 4.57 GiB/s</title></circle>
+<text x="436.0" y="703.0" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.57</text>
+<circle cx="600.0" cy="689.9" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64, 8 MiB, 3.83 GiB/s</title></circle>
+<text x="581.8" y="706.9" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.83</text>
+<polyline points="108.0,639.4 272.0,617.1 436.0,641.5 600.0,672.9" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="639.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 1 KiB, 13.45 GiB/s</title></circle>
+<text x="129.5" y="629.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">13.45</text>
+<circle cx="272.0" cy="617.1" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 4 KiB, 17.69 GiB/s</title></circle>
+<text x="272.0" y="607.1" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.69</text>
+<circle cx="436.0" cy="641.5" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 1 MiB, 13.05 GiB/s</title></circle>
+<text x="436.0" y="631.5" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">13.05</text>
+<circle cx="600.0" cy="672.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe encode: base64 turbo, 8 MiB, 7.07 GiB/s</title></circle>
+<text x="581.8" y="662.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">7.07</text>
 <text x="660" y="454" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">URL-safe decode</text>
 <line x1="718" y1="710" x2="1210" y2="710" stroke="#9aa5b4"/>
 <line x1="660" y1="478" x2="680" y2="478" stroke="#007f73" stroke-width="3"/>
@@ -173,31 +173,31 @@
 <text x="882.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="1046.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
 <text x="1210.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8 MiB</text>
-<polyline points="718.0,539.9 882.0,513.8 1046.0,503.4 1210.0,580.1" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="539.9" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: hashcodecs, 1 KiB, 24.30 GiB/s</title></circle>
-<text x="765.9" y="529.9" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24.30 (6.46x)</text>
-<circle cx="882.0" cy="513.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: hashcodecs, 4 KiB, 28.03 GiB/s</title></circle>
-<text x="882.0" y="530.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">28.03 (6.95x)</text>
-<circle cx="1046.0" cy="503.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: hashcodecs, 1 MiB, 29.51 GiB/s</title></circle>
-<text x="1046.0" y="520.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">29.51 (7.74x)</text>
+<polyline points="718.0,546.0 882.0,515.3 1046.0,502.5 1210.0,580.1" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="546.0" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: hashcodecs, 1 KiB, 23.43 GiB/s</title></circle>
+<text x="765.9" y="536.0" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">23.43 (6.20x)</text>
+<circle cx="882.0" cy="515.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: hashcodecs, 4 KiB, 27.82 GiB/s</title></circle>
+<text x="882.0" y="532.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">27.82 (6.77x)</text>
+<circle cx="1046.0" cy="502.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: hashcodecs, 1 MiB, 29.65 GiB/s</title></circle>
+<text x="1046.0" y="519.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">29.65 (7.82x)</text>
 <circle cx="1210.0" cy="580.1" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: hashcodecs, 8 MiB, 18.55 GiB/s</title></circle>
-<text x="1162.1" y="570.1" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.55 (5.20x)</text>
-<polyline points="718.0,683.7 882.0,681.8 1046.0,683.3 1210.0,685.0" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="683.7" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 1 KiB, 3.76 GiB/s</title></circle>
-<text x="736.2" y="700.7" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.76</text>
-<circle cx="882.0" cy="681.8" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 4 KiB, 4.03 GiB/s</title></circle>
-<text x="882.0" y="698.8" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.03</text>
-<circle cx="1046.0" cy="683.3" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 1 MiB, 3.81 GiB/s</title></circle>
-<text x="1046.0" y="700.3" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.81</text>
-<circle cx="1210.0" cy="685.0" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 8 MiB, 3.57 GiB/s</title></circle>
-<text x="1191.8" y="702.0" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.57</text>
-<polyline points="718.0,588.4 882.0,547.9 1046.0,563.9 1210.0,590.3" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="588.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 1 KiB, 17.37 GiB/s</title></circle>
-<text x="739.5" y="578.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.37</text>
-<circle cx="882.0" cy="547.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 4 KiB, 23.16 GiB/s</title></circle>
-<text x="882.0" y="564.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">23.16</text>
-<circle cx="1046.0" cy="563.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 1 MiB, 20.87 GiB/s</title></circle>
-<text x="1046.0" y="553.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.87</text>
-<circle cx="1210.0" cy="590.3" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 8 MiB, 17.10 GiB/s</title></circle>
-<text x="1188.5" y="607.3" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.10</text>
+<text x="1162.1" y="570.1" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.55 (5.54x)</text>
+<polyline points="718.0,683.5 882.0,681.2 1046.0,683.5 1210.0,686.5" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="683.5" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 1 KiB, 3.78 GiB/s</title></circle>
+<text x="736.2" y="700.5" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.78</text>
+<circle cx="882.0" cy="681.2" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 4 KiB, 4.11 GiB/s</title></circle>
+<text x="882.0" y="698.2" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.11</text>
+<circle cx="1046.0" cy="683.5" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 1 MiB, 3.79 GiB/s</title></circle>
+<text x="1046.0" y="700.5" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.79</text>
+<circle cx="1210.0" cy="686.5" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64, 8 MiB, 3.35 GiB/s</title></circle>
+<text x="1191.8" y="703.5" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.35</text>
+<polyline points="718.0,578.9 882.0,545.8 1046.0,583.5 1210.0,627.4" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="578.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 1 KiB, 18.73 GiB/s</title></circle>
+<text x="739.5" y="568.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.73</text>
+<circle cx="882.0" cy="545.8" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 4 KiB, 23.46 GiB/s</title></circle>
+<text x="882.0" y="562.8" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">23.46</text>
+<circle cx="1046.0" cy="583.5" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 1 MiB, 18.07 GiB/s</title></circle>
+<text x="1046.0" y="573.5" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.07</text>
+<circle cx="1210.0" cy="627.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: base64 turbo, 8 MiB, 11.80 GiB/s</title></circle>
+<text x="1188.5" y="617.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.80</text>
 </svg>

@@ -131,7 +131,7 @@ def test_encode_batch_failure_state() -> None:
 
 
 @pytest.mark.parametrize('validate', [True, False], ids=['strict', 'lenient'])
-def test_decode_into_stops_before_later_string_callback(validate: bool) -> None:
+def test_decode_stops_before_callback(validate: bool) -> None:
     events: list[str] = []
     outputs = [bytearray(b'......') for _ in range(3)]
 
@@ -156,9 +156,7 @@ def test_decode_into_stops_before_later_string_callback(validate: bool) -> None:
         pytest.param(64 * 1024, None, b'!', id='detached-lenient'),
     ],
 )
-def test_decode_into_checks_padded_length_before_later_string_callback(
-    blocks: int, altchars: bytes | None, noise: bytes
-) -> None:
+def test_padded_length_before_callback(blocks: int, altchars: bytes | None, noise: bytes) -> None:
     events: list[str] = []
     payload = (b'\xfb\xff\xff' if altchars else b'abc') * blocks
     encoded = noise + stdlib_base64.b64encode(payload, altchars) + b'YR=='
@@ -184,7 +182,7 @@ def test_decode_into_checks_padded_length_before_later_string_callback(
     assert outputs == [expected + b'.', b'ghi...']
 
 
-def test_decode_into_checks_fallback_length_before_later_string_callback(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_fallback_length_before_callback(monkeypatch: pytest.MonkeyPatch) -> None:
     encoded = b'YWJj='
     calls: list[bytes] = []
 
@@ -218,7 +216,7 @@ def test_decode_into_checks_fallback_length_before_later_string_callback(monkeyp
         (b'@=', b'Y!==', 3),
     ],
 )
-def test_decode_into_checks_strict_capacity_before_fallback(
+def test_strict_capacity_before_fallback(
     monkeypatch: pytest.MonkeyPatch, altchars: bytes | None, encoded: bytes, required: int
 ) -> None:
     outputs = [bytearray(b'......'), bytearray(b'.' * (required - 1)), bytearray(b'......')]
@@ -243,7 +241,7 @@ def test_decode_into_checks_strict_capacity_before_fallback(
     assert outputs == [b'abc...', b'.' * (required - 1), b'......']
 
 
-def test_decode_into_preflight_allows_shorter_lenient_result() -> None:
+def test_lenient_capacity() -> None:
     calls: list[str] = []
 
     class LaterInput(str):
@@ -258,7 +256,7 @@ def test_decode_into_preflight_allows_shorter_lenient_result() -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires Python 3.15 compatibility warnings')
-def test_decode_into_preflight_preserves_warning_before_capacity_error() -> None:
+def test_warning_before_capacity_error() -> None:
     class LaterInput(str):
         def encode(self, encoding: str = 'utf-8', errors: str = 'strict') -> bytes:
             pytest.fail('the later input callback ran')
@@ -274,7 +272,7 @@ def test_decode_into_preflight_preserves_warning_before_capacity_error() -> None
 
 
 @pytest.mark.skipif(FREE_THREADED, reason='requires retained memoryview exports')
-def test_decode_into_keeps_immutable_views_exported_during_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_view_retained_during_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     first = memoryview(b'YWJj=')
     last = memoryview(b'_ZGVm')[1:]
     outputs = [bytearray(3), bytearray(3)]
@@ -295,7 +293,7 @@ def test_decode_into_keeps_immutable_views_exported_during_fallback(monkeypatch:
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-defined buffer exporters')
-def test_encode_batch_retains_input_order_when_exporter_clears_the_list() -> None:
+def test_list_cleared_by_exporter() -> None:
     class ClearingBuffer:
         def __buffer__(self, flags: int) -> memoryview:
             items.clear()
@@ -313,9 +311,7 @@ def test_encode_batch_retains_input_order_when_exporter_clears_the_list() -> Non
 
 @pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')
 @pytest.mark.parametrize('encoded', [b'ZGVm=', b'ZGV!'])
-def test_decode_batch_into_reuses_fallback_after_capacity_recheck(
-    monkeypatch: pytest.MonkeyPatch, encoded: bytes
-) -> None:
+def test_fallback_after_capacity_recheck(monkeypatch: pytest.MonkeyPatch, encoded: bytes) -> None:
     events: list[str] = []
     sentinel = SentinelError('unexpected callback error')
     outputs = [bytearray(3), bytearray(2), bytearray(3)]
@@ -340,7 +336,7 @@ def test_decode_batch_into_reuses_fallback_after_capacity_recheck(
 
 
 @pytest.mark.parametrize('mode', ['success', 'error', 'changed'])
-def test_decode_batch_into_reuses_fallback_for_unchanged_input(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+def test_fallback_reuses_unchanged_input(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
     source = bytearray(b'YWJj=')
     outputs = [bytearray(3), bytearray(3)]
     calls: list[bytes] = []
@@ -377,7 +373,7 @@ def test_decode_batch_into_reuses_fallback_for_unchanged_input(monkeypatch: pyte
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
 @pytest.mark.parametrize(('decode', 'repair'), [(False, 'grow-output'), (True, 'shrink-input'), (True, 'none')])
-def test_batch_into_rechecks_capacity_after_pending_release(decode: bool, repair: str) -> None:
+def test_capacity_after_release(decode: bool, repair: str) -> None:
     first, middle, last = (b'YWJj', b'ZGVm', b'Z2hp') if decode else (b'abc', b'def', b'ghi')
     expected = [b'abc', b'def', b'ghi'] if decode else [b'YWJj', b'ZGVm', b'Z2hp']
     source = bytearray(middle)
@@ -417,7 +413,7 @@ def test_batch_into_rechecks_capacity_after_pending_release(decode: bool, repair
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12) or FREE_THREADED, reason='requires a retained Python buffer export')
-def test_decode_into_reports_error_when_a_release_hook_repairs_the_input() -> None:
+def test_repaired_input_error() -> None:
     bad_input = bytearray(b'YWJ!')
     outputs = [bytearray(b'......') for _ in range(3)]
 
@@ -441,7 +437,7 @@ def test_decode_into_reports_error_when_a_release_hook_repairs_the_input() -> No
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires Python 3.15 compatibility warnings')
 @pytest.mark.parametrize(('as_error', 'replacement'), [(False, None), (True, None), (False, b'//8=')])
-def test_decode_into_handles_warning_before_later_string_callback(as_error: bool, replacement: bytes | None) -> None:
+def test_warning_before_callback(as_error: bool, replacement: bytes | None) -> None:
     events: list[str] = []
     outputs = [bytearray(b'......') for _ in range(3)]
     source = bytearray(b'++8=')
@@ -472,7 +468,7 @@ def test_decode_into_handles_warning_before_later_string_callback(as_error: bool
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
-def test_encode_into_stops_before_later_buffer_callback() -> None:
+def test_encode_stops_before_callback() -> None:
     events: list[int] = []
     outputs = [bytearray(b'.....'), bytearray(b'...'), bytearray(b'.....')]
 

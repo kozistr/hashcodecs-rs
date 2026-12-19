@@ -691,7 +691,7 @@ mod tests {
 
     #[cfg(Py_GIL_DISABLED)]
     #[test]
-    fn detached_packed_batch_preserves_output_on_reservation_failure() {
+    fn preserve_output_on_reservation_failure() {
         #[repr(transparent)]
         #[derive(Clone, Copy)]
         struct FailingDigest(u64);

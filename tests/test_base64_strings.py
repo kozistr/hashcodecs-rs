@@ -11,7 +11,7 @@ dynamic_b64decode_into: Callable[..., int] = base64.b64decode_into
 
 @pytest.mark.parametrize('api', ['b64decode', 'b64decode_into', 'b64decode_batch', 'b64decode_batch_into'])
 @pytest.mark.parametrize('text', ['é', '\ud800'])
-def test_string_subclass_ascii_failures_are_normalized(api: str, text: str) -> None:
+def test_subclass_ascii_errors(api: str, text: str) -> None:
     class StringSubclass(str):
         pass
 
@@ -29,7 +29,7 @@ def test_string_subclass_ascii_failures_are_normalized(api: str, text: str) -> N
 
 @pytest.mark.parametrize('api', ['b64decode', 'b64decode_into', 'b64decode_batch', 'b64decode_batch_into'])
 @pytest.mark.parametrize('exception', [RuntimeError, ValueError, UnicodeDecodeError])
-def test_string_subclass_preserves_unrelated_encode_exceptions(api: str, exception: type[Exception]) -> None:
+def test_subclass_encode_errors(api: str, exception: type[Exception]) -> None:
     failure = (
         UnicodeDecodeError('ascii', b'\xff', 0, 1, 'custom decode failure')
         if exception is UnicodeDecodeError
@@ -54,22 +54,24 @@ def test_string_subclass_preserves_unrelated_encode_exceptions(api: str, excepti
 )
 @pytest.mark.parametrize('validate', [False, True])
 @pytest.mark.parametrize('altchars', [None, b'-_', b'@#'])
-def test_ascii_string_decode_boundaries(length: int, validate: bool, altchars: bytes | None) -> None:
+def test_ascii_boundaries(length: int, validate: bool, altchars: bytes | None) -> None:
     payload = (bytes(range(256)) * (length // 256 + 1))[:length]
     encoded = stdlib_base64.b64encode(payload, altchars).decode('ascii')
     assert base64.b64decode(encoded, altchars, validate=validate) == payload
+    if not validate and altchars is None:
+        assert base64.standard_b64decode(encoded) == payload
+    if not validate and altchars == b'-_':
+        assert base64.urlsafe_b64decode(encoded, padded=True) == payload
     for slack in (0, 7):
         output = bytearray(b'\xa5' * (length + slack))
         assert base64.b64decode_into(encoded, output, altchars, validate=validate) == length
         assert output == payload + b'\xa5' * slack
         if not validate and altchars is None:
             output[:] = b'\xa5' * len(output)
-            assert base64.standard_b64decode(encoded) == payload
             assert base64.standard_b64decode_into(encoded, output) == length
             assert output == payload + b'\xa5' * slack
         if not validate and altchars == b'-_':
             output[:] = b'\xa5' * len(output)
-            assert base64.urlsafe_b64decode(encoded, padded=True) == payload
             assert base64.urlsafe_b64decode_into(encoded, output, padded=True) == length
             assert output == payload + b'\xa5' * slack
 
@@ -117,7 +119,7 @@ def test_ascii_string_decode_boundaries(length: int, validate: bool, altchars: b
     ]
     + [(text, altchars) for text in ('YWJj', 'é') for altchars in (b'', b'_', b'abc')],
 )
-def test_exact_string_decode_matches_cpython(text: str, validate: bool, altchars: bytes | None) -> None:
+def test_exact_strings(text: str, validate: bool, altchars: bytes | None) -> None:
     failure = None
     try:
         expected = stdlib_base64.b64decode(text, altchars, validate=validate)
@@ -139,7 +141,7 @@ def test_exact_string_decode_matches_cpython(text: str, validate: bool, altchars
 
 
 @pytest.mark.parametrize(('text', 'error'), [('A', binascii.Error), ('é', ValueError), ('\ud800', ValueError)])
-def test_urlsafe_string_decode_errors_match_cpython(text: str, error: type[ValueError]) -> None:
+def test_urlsafe_string_errors(text: str, error: type[ValueError]) -> None:
     with pytest.raises(error) as reference:
         stdlib_base64.urlsafe_b64decode(text)
     with pytest.raises(type(reference.value)) as actual:
@@ -155,7 +157,7 @@ def test_urlsafe_string_decode_errors_match_cpython(text: str, error: type[Value
 
 @pytest.mark.parametrize('text', ['YWJj', 'é', '\ud800'])
 @pytest.mark.parametrize('altchars', [None, b'-_', b'@#'])
-def test_exact_string_normalization_precedes_argument_callbacks(text: str, altchars: bytes | None) -> None:
+def test_normalization_before_callbacks(text: str, altchars: bytes | None) -> None:
     events: list[str] = []
     output = bytearray(8)
 

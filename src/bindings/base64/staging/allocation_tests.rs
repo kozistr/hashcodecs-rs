@@ -41,7 +41,7 @@ extern "C" fn intercept_allocation(context: *mut c_void, size: usize) -> *mut c_
 }
 
 #[test]
-fn bytearray_allocation_boundaries() {
+fn bytearray_boundaries() {
     const CHILD: &str = "HASHCODECS_BYTEARRAY_ALLOCATION_TEST_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let (_, module) = module_path!().split_once("::").unwrap();

@@ -9,8 +9,10 @@ from base64_compat_harness import Observation, observe_call
 import hashcodecs.base64 as base64
 
 
-def test_unpadded_tails_and_custom_padding_symbol() -> None:
-    for length in range(1025):
+def test_unpadded_tails() -> None:
+    # Core tests exhaustively cover lengths through 1024. Exercise all short
+    # tail lengths and the larger block boundaries through the Python APIs.
+    for length in (*range(257), 511, 512, 513, 1023, 1024, 1025):
         payload = bytes((index * 37 + 11) & 0xFF for index in range(length))
         standard = stdlib_base64.b64encode(payload).rstrip(b'=')
         urlsafe = stdlib_base64.urlsafe_b64encode(payload).rstrip(b'=')
@@ -27,7 +29,7 @@ def test_unpadded_tails_and_custom_padding_symbol() -> None:
     assert base64.b64decode(b'=w', b'=_', padded=False, validate=True) == b'\xfb'
 
 
-def test_unpadded_decode_into_rejects_invalid_tails_without_writing_them() -> None:
+def test_invalid_tail_preserves_output() -> None:
     for encoded in (b'A!', b'AA!', b'A=', b'AA='):
         output = bytearray([0xA5] * 8)
         with pytest.raises(binascii.Error):
@@ -37,7 +39,7 @@ def test_unpadded_decode_into_rejects_invalid_tails_without_writing_them() -> No
 
 @pytest.mark.parametrize('altchars', [b'=_', b'_=', b'=='])
 @pytest.mark.parametrize('encoded', [b'=', b'====', b'AA==', b'A===', b'YQ=='])
-def test_lenient_decode_treats_custom_equals_as_alphabet(encoded: bytes, altchars: bytes) -> None:
+def test_custom_equals(encoded: bytes, altchars: bytes) -> None:
     try:
         expected = stdlib_base64.b64decode(encoded, altchars)
     except binascii.Error:
@@ -80,6 +82,7 @@ def _into_outcome(value: bytes | bytearray, altchars: bytes | None, validate: bo
         b'YQ=',
         b'YWI==',
         b'YWJj====',
+        b'YWJj!===',
         b'AAAA=AAA',
         b'AA==AA',
         b'=AAA',
@@ -89,6 +92,7 @@ def _into_outcome(value: bytes | bytearray, altchars: bytes | None, validate: bo
         b'AAA===',
         b'AAAA===',
         b'AA==junk',
+        b'AA==anything after padding',
         b'AA==!!',
         b'YW=Jj',
         b'YWJ=j',
@@ -117,7 +121,7 @@ def _into_outcome(value: bytes | bytearray, altchars: bytes | None, validate: bo
 # through the standard decoder and a translated alphabet here.
 @pytest.mark.parametrize('altchars', [None, b'@#'])
 @pytest.mark.parametrize('validate', [False, True])
-def test_decode_edge_cases_match_cpython(value: bytes, altchars: bytes | None, validate: bool) -> None:
+def test_edge_cases(value: bytes, altchars: bytes | None, validate: bool) -> None:
     expected = _outcome(stdlib_base64.b64decode, value, altchars, validate)
     actual = _outcome(base64.b64decode, value, altchars, validate)
     assert actual == expected
@@ -130,7 +134,7 @@ def test_decode_edge_cases_match_cpython(value: bytes, altchars: bytes | None, v
 @pytest.mark.parametrize('altchars', [None, b'-_', b'@#', b'=_'])
 @pytest.mark.parametrize('validate', [False, True])
 @pytest.mark.parametrize('encoded', [b'A' * 4096 + b'AA!A', b'A' * 8192 + b'A'])
-def test_staged_decode_errors_match_cpython(encoded: bytes, altchars: bytes | None, validate: bool) -> None:
+def test_staged_errors(encoded: bytes, altchars: bytes | None, validate: bool) -> None:
     with pytest.raises(binascii.Error) as expected:
         stdlib_base64.b64decode(encoded, altchars, validate=validate)
     with pytest.raises(binascii.Error) as allocating:
@@ -141,7 +145,7 @@ def test_staged_decode_errors_match_cpython(encoded: bytes, altchars: bytes | No
     assert str(reusable.value) == str(expected.value)
 
 
-def test_seeded_malformed_inputs_match_cpython() -> None:
+def test_malformed_inputs() -> None:
     generator = random.Random(0xB64DEC0DE)
     alphabet = b'ABab09+/=_! \r\n-@#'
     altchars_cases = (None, b'+/', b'-_', b'@#', b'++', b'A_', b'=_', b'_=', b'==')

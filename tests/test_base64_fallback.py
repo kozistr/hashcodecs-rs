@@ -13,7 +13,7 @@ dynamic_b64decode_into: Callable[..., int] = base64.b64decode_into
 PYTHON_315 = sys.version_info >= (3, 15)
 
 
-def test_common_lenient_decoding_does_not_call_binascii(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_lenient_native_path(monkeypatch: pytest.MonkeyPatch) -> None:
     def fail_binascii(*args: object, **kwargs: object) -> bytes:
         raise AssertionError(f'unexpected binascii decode: {args!r} {kwargs!r}')
 
@@ -35,7 +35,7 @@ def test_common_lenient_decoding_does_not_call_binascii(monkeypatch: pytest.Monk
     assert outputs == [b'abc.', b'def.']
 
 
-def test_configured_decode_fallback_edge_cases() -> None:
+def test_configured_edges() -> None:
     assert base64.b64decode(b'@!#8', b'@#', padded=False, ignorechars=b'!') == b'\xfb\xff'
     output = bytearray([0xA5] * 4)
     assert base64.b64decode_into(b'@!#8', output, b'@#', padded=False, ignorechars=b'!') == 2
@@ -56,7 +56,7 @@ def test_configured_decode_fallback_edge_cases() -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 binascii API')
-def test_configured_fallback_accepts_bytes(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_fallback_arguments(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[tuple[object, dict[str, object]]] = []
 
     def fallback(data: object, **kwargs: object) -> bytes:
@@ -81,7 +81,7 @@ def test_configured_fallback_accepts_bytes(monkeypatch: pytest.MonkeyPatch) -> N
     assert calls == [(encoded, expected)] * 2
 
 
-def test_decode_fallback_lazily_recovers_exact_memoryview_owner(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_fallback_view_owner(monkeypatch: pytest.MonkeyPatch) -> None:
     observed: list[object] = []
 
     def record_input(data: object, *args: object, **kwargs: object) -> bytes:
@@ -109,7 +109,7 @@ def test_decode_fallback_lazily_recovers_exact_memoryview_owner(monkeypatch: pyt
     assert output == b'\x00'
 
 
-def test_configured_decode_bypasses_binascii_on_success_and_capacity_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_configured_native_path(monkeypatch: pytest.MonkeyPatch) -> None:
     def unexpected_fallback(*args: object, **kwargs: object) -> bytes:
         raise AssertionError((args, kwargs))
 

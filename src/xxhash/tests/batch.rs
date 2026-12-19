@@ -20,8 +20,10 @@ fn skip_empty_visitors() {
 #[test]
 fn match_one_shot() {
     let values: [&[u8]; 3] = [b"", b"hello", b"xxhash"];
-    assert_eq!(xxh3_64_batch(&values, 42), values.map(|v| xxh3_64(v, 42)));
-    assert_eq!(xxh3_128_batch(&values, 42), values.map(|v| xxh3_128(v, 42)));
+    let expected64 = values.map(|value| xxh3_64(value, 42));
+    let expected128 = values.map(|value| xxh3_128(value, 42));
+    assert_eq!(xxh3_64_batch(&values, 42), expected64);
+    assert_eq!(xxh3_128_batch(&values, 42), expected128);
 
     let mut hashes_64 = [0; 3];
     let mut hashes_128 = [[0; 2]; 3];
@@ -37,8 +39,8 @@ fn match_one_shot() {
         index += 1;
     });
     assert_eq!(index, values.len());
-    assert_eq!(hashes_64, values.map(|value| xxh3_64(value, 42)));
-    assert_eq!(hashes_128, values.map(|value| xxh3_128(value, 42)));
+    assert_eq!(hashes_64, expected64);
+    assert_eq!(hashes_128, expected128);
 
     let mixed_owned = [17, 129, 241, 300].map(|length| {
         (0..length)
@@ -106,21 +108,17 @@ fn match_prepared_batches() {
 
     for seed in [0, 0x0123_4567_89ab_cdef] {
         let prepared = PreparedXxh3::new(seed);
-        assert_eq!(
-            prepared.hash_64_batch(&inputs),
-            inputs.map(|input| xxh3_64(input, seed))
-        );
-        assert_eq!(
-            prepared.hash_128_batch(&inputs),
-            inputs.map(|input| xxh3_128(input, seed))
-        );
+        let expected64 = inputs.map(|input| xxh3_64(input, seed));
+        let expected128 = inputs.map(|input| xxh3_128(input, seed));
+        assert_eq!(prepared.hash_64_batch(&inputs), expected64);
+        assert_eq!(prepared.hash_128_batch(&inputs), expected128);
 
         let mut hashes_64 = Vec::new();
         prepared.hash_64_batch_for_each(&inputs, |hash| hashes_64.push(hash));
-        assert_eq!(hashes_64, inputs.map(|input| xxh3_64(input, seed)));
+        assert_eq!(hashes_64, expected64);
 
         let mut hashes_128 = Vec::new();
         prepared.hash_128_batch_for_each(&inputs, |hash| hashes_128.push(hash));
-        assert_eq!(hashes_128, inputs.map(|input| xxh3_128(input, seed)));
+        assert_eq!(hashes_128, expected128);
     }
 }

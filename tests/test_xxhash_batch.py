@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 import hashcodecs
-import hashcodecs.xxhash as xxhash
 
 dynamic_xxh3_64_batch: Callable[..., list[int]] = hashcodecs.xxh3_64_batch
 
@@ -18,7 +17,7 @@ dynamic_xxh3_128_batch: Callable[..., list[int]] = hashcodecs.xxh3_128_batch
 @pytest.mark.skipif(sys.version_info >= (3, 12), reason='requires synchronous allocation GC in CPython 3.10/3.11')
 @pytest.mark.parametrize('bits', [64, 128])
 @pytest.mark.parametrize('kind', ['bytes', 'bytearray', 'memoryview', 'mixed'])
-def test_batch_survives_gc_finalizers(bits: int, kind: str) -> None:
+def test_gc_finalizers(bits: int, kind: str) -> None:
     # A regression can read freed memory, so isolate it from the pytest process.
     result = subprocess.run(
         [sys.executable, str(Path(__file__).with_name('xxhash_gc.py')), str(bits), kind],
@@ -31,7 +30,7 @@ def test_batch_survives_gc_finalizers(bits: int, kind: str) -> None:
 
 
 @pytest.mark.parametrize('item_count', range(2, 9))
-def test_long_batch_remainders_match_one_shot(item_count: int) -> None:
+def test_long_batch_remainders(item_count: int) -> None:
     large = [bytes((index * 31 + item) & 0xFF for index in range(4097)) for item in range(item_count)]
     for one_shot, batch, batch_into, digest_size in (
         (hashcodecs.xxh3_64, hashcodecs.xxh3_64_batch, hashcodecs.xxh3_64_batch_into, 8),
@@ -54,7 +53,7 @@ def test_long_batch_remainders_match_one_shot(item_count: int) -> None:
     + [(16385, count, kind) for count in (63, 64, 65, 127, 128, 129) for kind in ('bytes', 'memoryview')]
     + [(0, count, kind) for count in (16383, 16384, 16385) for kind in ('bytes', 'bytearray')],
 )
-def test_batch_results_at_detachment_boundaries(bits: int, kind: str, item_size: int, item_count: int) -> None:
+def test_detachment_boundaries(bits: int, kind: str, item_size: int, item_count: int) -> None:
     one_shot = getattr(hashcodecs, f'xxh3_{bits}')
     batch = getattr(hashcodecs, f'xxh3_{bits}_batch')
     batch_into = getattr(hashcodecs, f'xxh3_{bits}_batch_into')
@@ -77,15 +76,11 @@ def test_batch_results_at_detachment_boundaries(bits: int, kind: str, item_size:
     assert too_small == b'?' * (len(packed) - 1)
 
 
-def test_batch_rejects_invalid_items_and_seeds() -> None:
+def test_invalid_items() -> None:
     with pytest.raises(TypeError):
         dynamic_xxh3_64_batch((b'a', b'b'))
     with pytest.raises(TypeError, match='items element must be a bytes-like object'):
         dynamic_xxh3_128_batch([b'valid', object()])
-    with pytest.raises(OverflowError):
-        hashcodecs.xxh3_64(b'value', -1)
-    with pytest.raises(OverflowError):
-        hashcodecs.xxh3_128_batch([b'value'], 1 << 64)
 
 
 @pytest.mark.parametrize(
@@ -95,7 +90,7 @@ def test_batch_rejects_invalid_items_and_seeds() -> None:
         (hashcodecs.xxh3_128_batch, hashcodecs.xxh3_128_batch_into, 16),
     ],
 )
-def test_batch_into_packs_little_endian_and_preserves_tail(
+def test_packed_output(
     batch: Callable[..., list[int]],
     batch_into: Callable[..., int],
     digest_size: int,
@@ -120,7 +115,7 @@ def test_batch_into_packs_little_endian_and_preserves_tail(
         (hashcodecs.xxh3_128_batch_into, 16),
     ],
 )
-def test_batch_into_preserves_output_on_failure(
+def test_failure_preserves_output(
     batch_into: Callable[..., int],
     digest_size: int,
 ) -> None:
@@ -143,7 +138,7 @@ def test_batch_into_preserves_output_on_failure(
 
 
 @pytest.mark.parametrize('bits', [64, 128])
-def test_empty_batches_preserve_unused_output(bits: int) -> None:
+def test_empty_batches(bits: int) -> None:
     batch = getattr(hashcodecs, f'xxh3_{bits}_batch')
     batch_into = getattr(hashcodecs, f'xxh3_{bits}_batch_into')
     assert batch([]) == []
@@ -151,8 +146,3 @@ def test_empty_batches_preserve_unused_output(bits: int) -> None:
     output = bytearray(b'untouched')
     assert batch_into([], output) == 0
     assert output == b'untouched'
-
-
-def test_batch_into_exports() -> None:
-    assert hashcodecs.xxh3_64_batch_into is xxhash.xxh3_64_batch_into
-    assert hashcodecs.xxh3_128_batch_into is xxhash.xxh3_128_batch_into

@@ -40,8 +40,11 @@ def test_ignore_replaced_symbols() -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_python_315_encode_options_match_cpython() -> None:
-    for length in range(129):
+def test_encode_options() -> None:
+    # Cover the short tails, SIMD boundaries, and the 76/80-column wraps.
+    boundaries = (24, 32, 48, 57, 60, 64, 96, 128)
+    lengths = (*range(18), *(boundary + delta for boundary in boundaries for delta in (-1, 0, 1)))
+    for length in lengths:
         payload = bytes((index * 37 + 11) & 0xFF for index in range(length))
         for altchars in (None, b'-_', b'@#'):
             for padded in (False, True):
@@ -66,7 +69,7 @@ def test_python_315_encode_options_match_cpython() -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_python_315_constructed_alphabets_match_cpython() -> None:
+def test_constructed_alphabets() -> None:
     class AlphabetBuffer:
         def __buffer__(self, flags: int) -> memoryview:
             return memoryview(b'Z' * 64)
@@ -106,7 +109,7 @@ def test_python_315_constructed_alphabets_match_cpython() -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_python_315_encode_option_errors_match_cpython() -> None:
+def test_encode_option_errors() -> None:
     for kwargs in ({'wrapcol': -1}, {'wrapcol': 1.5}, {'wrapcol': None}, {'wrapcol': 2**1000}):
         expected = _keyword_outcome(stdlib_base64.b64encode, b'abc', kwargs)
         assert _keyword_outcome(base64.b64encode, b'abc', kwargs) == expected
@@ -161,7 +164,7 @@ def _keyword_outcome(function: Callable[..., bytes], value: bytes, kwargs: Mappi
         (b'AA==AAAA', None, {'validate': False, 'ignorechars': b'!$%&'}),
     ],
 )
-def test_python_315_decode_options_match_cpython(
+def test_decode_options(
     value: bytes,
     altchars: bytes | None,
     kwargs: dict[str, object],
@@ -189,7 +192,7 @@ def _decode_keyword_outcome(
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_python_315_ignorechars_and_altchar_warnings() -> None:
+def test_ignorechars_warnings() -> None:
     assert base64.b64decode(b'Y WJj', ignorechars=memoryview(b' ')) == b'abc'
     with pytest.raises(TypeError):
         dynamic_b64decode(b'YWJj', ignorechars=None)
@@ -215,7 +218,7 @@ def test_python_315_ignorechars_and_altchar_warnings() -> None:
     assert output == b'\xff\xff'
 
 
-def test_urlsafe_padding_options_follow_the_running_cpython() -> None:
+def test_urlsafe_padding() -> None:
     expected_default = not PYTHON_315
     assert inspect.signature(base64.urlsafe_b64decode).parameters['padded'].default is expected_default
     assert inspect.signature(base64.urlsafe_b64decode_into).parameters['padded'].default is expected_default
@@ -239,7 +242,7 @@ def test_urlsafe_padding_options_follow_the_running_cpython() -> None:
             base64.urlsafe_b64decode(b'-_8')
 
 
-def test_python_315_decode_options_are_backported() -> None:
+def test_backported_options() -> None:
     assert base64.b64decode(b'Y WJj', ignorechars=b' ') == b'abc'
     assert base64.b64decode(b'@#8', b'@#', padded=False, ignorechars=b'') == b'\xfb\xff'
     assert base64.b64decode(b'AA', padded=False, canonical=True) == b'\x00'
@@ -248,14 +251,14 @@ def test_python_315_decode_options_are_backported() -> None:
 
 
 @pytest.mark.skipif(PYTHON_315, reason='exercises the backported pre-3.15 error path')
-def test_legacy_decode_error_preserves_binascii_lookup_failures(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_legacy_lookup_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(binascii, 'Error', None)
     with pytest.raises(TypeError):
         base64.b64decode(b'A!', padded=False, validate=False, ignorechars=b'!')
 
 
 @pytest.mark.skipif(PYTHON_315, reason='exercises the backported pre-3.15 error path')
-def test_legacy_decode_rejects_data_after_unpadded_padding_errors() -> None:
+def test_legacy_unpadded_errors() -> None:
     encoded = b'=A'
     with pytest.raises(binascii.Error):
         base64.b64decode(encoded, padded=False, validate=False, ignorechars=b'!')

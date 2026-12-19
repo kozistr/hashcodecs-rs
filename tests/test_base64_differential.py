@@ -96,7 +96,7 @@ def test_decode_symbol_runs(altchars: bytes | None, length: int) -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_altchar_byte_classes_match_cpython() -> None:
+def test_altchar_classes() -> None:
     inputs = (b'', b'AA==', b'+/8=', b'/+8=', b'++8=', b'//8=', b'=w==')
     payloads = (b'', b'\x00', b'\xfb', b'\xff', b'\xfb\xff')
     # Every byte is tested in either slot. Cross only the classes where
@@ -149,6 +149,7 @@ def _alphabet_decode_case(function: Callable[..., bytes], alphabet: bytes, encod
         b'=' + BASE64_ALPHABET[1:],
         BASE64_ALPHABET[:-1] + b'=',
     ],
+    ids=['standard', 'reversed', 'duplicate', 'high_bytes', 'equals_first', 'equals_last'],
 )
 def test_constructed_alphabets(alphabet: bytes) -> None:
     def factory(function: Callable[..., bytes]) -> Invocation:
@@ -291,7 +292,7 @@ def test_staging_boundaries(encoded_length: int) -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_seeded_decode_mutations_match_cpython() -> None:
+def test_decode_mutations() -> None:
     randomizer = random.Random(0xB64C0DEC)
     altchar_choices = (None, b'-_', b'@#', b'++', b'=_', bytes([0x80, 0xFF]))
     ignorechar_choices = (None, b'', b'!', b' \n', b'=', bytes([0x80, 0xFF]))
@@ -350,7 +351,7 @@ def _encode_fuzz_case(
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_seeded_encode_options_match_cpython() -> None:
+def test_encode_options() -> None:
     randomizer = random.Random(0xE64C0DEC)
     altchar_choices = (None, b'-_', b'@#', b'++', b'==', b'A_', bytes([0x80, 0xFF]))
     wrapcol_choices = (-129, -1, 0, 1, 2, 3, 4, 15, 16, 17, 63, 64, 65, 127, 128, 129)
@@ -381,7 +382,7 @@ def test_seeded_encode_options_match_cpython() -> None:
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_seeded_alphabets_match_cpython() -> None:
+def test_random_alphabets() -> None:
     randomizer = random.Random(0xA1F4BE7)
 
     for _ in range(128):

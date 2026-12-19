@@ -7,7 +7,7 @@ import hashcodecs
 
 
 @pytest.mark.parametrize('function', [hashcodecs.xxh3_64, hashcodecs.xxh3_128])
-def test_xxh3_exact_memoryviews_preserve_layout_and_owner_semantics(function: Callable[..., object]) -> None:
+def test_exact_memoryviews(function: Callable[..., object]) -> None:
     for payload in (b'', b'hello', bytes(range(256)) * 16):
         padded = b'\xa5' + payload + b'\x5a'
         writable = bytearray(payload)
@@ -25,7 +25,7 @@ def test_xxh3_exact_memoryviews_preserve_layout_and_owner_semantics(function: Ca
 
 
 @pytest.mark.parametrize('function', [hashcodecs.xxh3_64, hashcodecs.xxh3_128])
-def test_xxh3_rejects_released_memoryviews(function: Callable[..., object]) -> None:
+def test_released_memoryviews(function: Callable[..., object]) -> None:
     released = memoryview(b'hello')
     released.release()
     with pytest.raises(ValueError, match='operation forbidden on released memoryview object'):
@@ -33,7 +33,7 @@ def test_xxh3_rejects_released_memoryviews(function: Callable[..., object]) -> N
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires the Python-level buffer protocol')
-def test_xxh3_acquires_generic_exporters_directly() -> None:
+def test_generic_exporters() -> None:
     class BufferHook:
         def __init__(self) -> None:
             self.calls = 0
@@ -54,7 +54,7 @@ def test_xxh3_acquires_generic_exporters_directly() -> None:
         (hashcodecs.xxh3_128, hashcodecs.xxh3_128_batch),
     ],
 )
-def test_xxh3_batch_retains_large_exact_memoryview_owner(
+def test_batch_retains_large_view_owner(
     one_shot: Callable[..., int],
     batch: Callable[..., list[int]],
 ) -> None:
@@ -70,7 +70,7 @@ def test_xxh3_batch_retains_large_exact_memoryview_owner(
         (hashcodecs.xxh3_128, hashcodecs.xxh3_128_batch_into, 16),
     ],
 )
-def test_xxh3_batch_into_allows_output_to_alias_an_input(
+def test_batch_output_alias(
     one_shot: Callable[..., int],
     batch_into: Callable[..., int],
     digest_size: int,
@@ -91,7 +91,7 @@ def test_xxh3_batch_into_allows_output_to_alias_an_input(
         (hashcodecs.xxh3_128, hashcodecs.xxh3_128_batch_into, 16),
     ],
 )
-def test_xxh3_batch_into_snapshots_overlapping_memoryviews(
+def test_overlapping_views(
     one_shot: Callable[..., int],
     batch_into: Callable[..., int],
     digest_size: int,
@@ -116,7 +116,7 @@ def test_xxh3_batch_into_snapshots_overlapping_memoryviews(
         (hashcodecs.xxh3_128, hashcodecs.xxh3_128_batch_into, 16),
     ],
 )
-def test_xxh3_batch_into_releases_custom_buffers_before_writing(
+def test_release_before_write(
     one_shot: Callable[..., int],
     batch_into: Callable[..., int],
     digest_size: int,

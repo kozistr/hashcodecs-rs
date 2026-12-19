@@ -22,7 +22,7 @@ dynamic_b64decode_into: Callable[..., int] = base64.b64decode_into
 
 
 @pytest.mark.skipif(FREE_THREADED, reason='requires a GIL-enabled CPython build')
-def test_large_base64_calls_release_the_gil(assert_releases_gil: GILProgressAssertion) -> None:
+def test_calls_release_gil(assert_releases_gil: GILProgressAssertion) -> None:
     payload = bytes(range(256)) * (BASE64_DETACH_THRESHOLD // 256)
     encoded = stdlib_base64.b64encode(payload)
 
@@ -82,7 +82,7 @@ def _assert_mutable_input_race_is_serialized(
 
 
 @pytest.mark.skipif(not FREE_THREADED, reason='requires a free-threaded CPython build')
-def test_base64_bytearray_resize_races_are_serialized() -> None:
+def test_bytearray_resize_races() -> None:
     raw_states = (b'a' * (1024 * 1024), b'b' * (1024 * 1024 + 3))
     raw = bytearray(raw_states[0])
     encoded_states = tuple(stdlib_base64.b64encode(state) for state in raw_states)
@@ -122,7 +122,7 @@ def test_base64_bytearray_resize_races_are_serialized() -> None:
 
 @pytest.mark.skipif(not FREE_THREADED, reason='requires a free-threaded CPython build')
 @pytest.mark.parametrize('urlsafe', [False, True])
-def test_free_threaded_encode_snapshot_respects_legacy_callback_order(urlsafe: bool) -> None:
+def test_encode_snapshot_callback_order(urlsafe: bool) -> None:
     source = bytearray(b'abc')
 
     class Padded:
@@ -137,7 +137,7 @@ def test_free_threaded_encode_snapshot_respects_legacy_callback_order(urlsafe: b
 
 @pytest.mark.skipif(not FREE_THREADED, reason='requires a free-threaded CPython build')
 @pytest.mark.parametrize('reusable', [False, True])
-def test_free_threaded_decode_snapshots_ignorechars_after_canonical_callback(reusable: bool) -> None:
+def test_ignorechars_snapshot_order(reusable: bool) -> None:
     ignorechars = bytearray(b'!')
 
     class Canonical:
@@ -154,7 +154,7 @@ def test_free_threaded_decode_snapshots_ignorechars_after_canonical_callback(reu
 
 
 @pytest.mark.skipif(not FREE_THREADED, reason='requires a free-threaded CPython build')
-def test_free_threaded_standard_into_snapshot() -> None:
+def test_standard_into_snapshot() -> None:
     source = bytearray(b'YWJj')
     output = bytearray(b'.....')
 
@@ -172,7 +172,7 @@ def test_gil_boundary(length: int) -> None:
 
 
 @pytest.mark.skipif(FREE_THREADED, reason='requires a GIL-enabled CPython build')
-def test_large_base64_batch_releases_the_gil(assert_releases_gil: GILProgressAssertion) -> None:
+def test_batch_releases_gil(assert_releases_gil: GILProgressAssertion) -> None:
     payload = bytes(range(256)) * (BASE64_DETACH_THRESHOLD // 256)
     encoded_item = stdlib_base64.b64encode(payload)
     # Keep both operations long enough for the awakened worker to be scheduled

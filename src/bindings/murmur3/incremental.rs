@@ -11,20 +11,13 @@ macro_rules! define_python_hasher {
         $class:ident,
         $state:ty,
         $python_name:literal,
-        $summary:literal,
-        $examples:literal,
+        $documentation:literal,
         $digest_size:literal,
         $block_size:literal,
         $digest:expr $(,)?
     ) => {
-        #[doc = concat!("Incremental MurmurHash3 ", $summary, " hasher.\n")]
-        #[doc = "Args:\n    data: Optional initial bytes-like data.\n    seed: Initial unsigned 32-bit seed.\n"]
-        #[doc = concat!("Examples:\n", $examples)]
-        #[pyclass(
-            name = $python_name,
-            module = "hashcodecs.murmur3",
-            skip_from_py_object
-        )]
+        #[doc = $documentation]
+        #[pyclass(name = $python_name, module = "hashcodecs.murmur3", skip_from_py_object)]
         #[derive(Clone)]
         pub(in crate::bindings) struct $class {
             state: $state,
@@ -43,12 +36,20 @@ macro_rules! define_python_hasher {
             ///     OverflowError: seed is outside 0 <= seed < 2**32.
             #[new]
             #[pyo3(signature = (data=None, seed=0))]
-            fn try_new(py: Python<'_>, data: Option<&Bound<'_, PyAny>>, seed: u32) -> PyResult<Self> {
+            fn try_new(
+                py: Python<'_>,
+                data: Option<&Bound<'_, PyAny>>,
+                seed: u32,
+            ) -> PyResult<Self> {
                 let mut state = <$state>::new(seed);
 
                 if let Some(data) = data {
                     let input = bytes_like(data, "data")?;
-                    unsafe { with_hash_input(py, &input, MURMUR3_DETACH_THRESHOLD, |input| state.update(input)) };
+                    unsafe {
+                        with_hash_input(py, &input, MURMUR3_DETACH_THRESHOLD, |input| {
+                            state.update(input)
+                        })
+                    };
                 }
 
                 Ok(Self { state })
@@ -63,7 +64,11 @@ macro_rules! define_python_hasher {
             ///     TypeError: data is not bytes-like.
             fn update(&mut self, py: Python<'_>, data: &Bound<'_, PyAny>) -> PyResult<()> {
                 let input = bytes_like(data, "data")?;
-                unsafe { with_hash_input(py, &input, MURMUR3_DETACH_THRESHOLD, |input| self.state.update(input)) };
+                unsafe {
+                    with_hash_input(py, &input, MURMUR3_DETACH_THRESHOLD, |input| {
+                        self.state.update(input)
+                    })
+                };
                 Ok(())
             }
 

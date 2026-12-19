@@ -163,7 +163,7 @@ impl BatchCodec<'_> {
     fn parse<'a, 'py>(self, input: &'a Bound<'py, PyAny>) -> PyResult<BytesLike<'a, 'py>> {
         match self {
             Self::Encode(_) => contiguous_bytes_like(input, "s"),
-            Self::Decode(_) => ascii_or_bytes(input.py(), input, "s"),
+            Self::Decode(_) => ascii_or_bytes(input, "s"),
         }
     }
 
@@ -760,7 +760,7 @@ pub(super) fn b64decode_batch_parsed<'py>(
     let mut items = items.into_iter();
     list_from_fn(py, length, |_| {
         let item = items.next().expect("batch item count is exact");
-        let input = ascii_or_bytes(py, &item, "s")?;
+        let input = ascii_or_bytes(&item, "s")?;
         decoder.decode_allocating(py, &input)
     })
 }

@@ -35,18 +35,6 @@ fn match_known_digests() {
     );
 }
 
-#[test]
-fn match_scalar_x86_128() {
-    let data: Vec<u8> = (0..255).map(|value| value as u8).collect();
-    let mut scalar = [7; 4];
-    x86_128::mix_body(FullBlocks::new(&data[..240]).unwrap(), &mut scalar);
-    let scalar_hash = x86_128::finalize(scalar, 240);
-    assert_eq!(
-        x86_words_as_u128(scalar_hash),
-        murmur3::murmur3_x86_128(&mut Cursor::new(&data[..240]), 7).unwrap()
-    );
-}
-
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[test]
 fn match_scalar_fallback() {

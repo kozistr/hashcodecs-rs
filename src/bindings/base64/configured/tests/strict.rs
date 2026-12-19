@@ -1,10 +1,7 @@
 use super::configured_decoder;
 use crate::base64::Base64Error;
 use crate::bindings::base64::{
-    configured::{
-        StrictSpecials, decode_configured_into,
-        decode_configured_strict_into as decode_prepared_strict_into,
-    },
+    configured::{StrictSpecials, decode_configured_strict_into as decode_prepared_strict_into},
     policy::{DecodePolicy, ErrorWrites, PreparedDecoder},
     staging::CONFIGURED_STAGING_CAPACITY,
 };
@@ -14,7 +11,7 @@ use pyo3::types::{PyByteArray, PyBytes};
 
 fn decode_configured_strict_into(
     py: Python<'_>,
-    input: &BytesLike<'_, '_>,
+    input: &Bound<'_, PyBytes>,
     output: &Bound<'_, PyByteArray>,
     altchars: [u8; 2],
     padded: bool,
@@ -24,17 +21,19 @@ fn decode_configured_strict_into(
         py,
         DecodePolicy::new(Some(altchars), Some(true), padded, None, false),
     )?;
-    decode_prepared_strict_into(
-        input,
-        output,
-        altchars,
-        prepared.strict_custom(),
-        if validated_prefix_only {
-            ErrorWrites::ValidatedPrefix
-        } else {
-            ErrorWrites::MayWrite
-        },
-    )
+    Ok(unsafe {
+        decode_prepared_strict_into(
+            &BytesLike::Bytes(input),
+            output,
+            altchars,
+            prepared.strict_custom(),
+            if validated_prefix_only {
+                ErrorWrites::ValidatedPrefix
+            } else {
+                ErrorWrites::MayWrite
+            },
+        )
+    })
 }
 
 #[test]
@@ -146,32 +145,23 @@ fn handle_aliases_and_errors() {
     Python::initialize();
     Python::attach(|py| {
         let shared = PyByteArray::new(py, b"@#8=");
+        let prepared = PreparedDecoder::try_new(
+            py,
+            DecodePolicy::new(Some(*b"@#"), Some(true), true, None, false),
+        )
+        .unwrap();
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::ByteArray(&shared),
-                &shared,
-                *b"@#",
-                true,
-                false,
-            )
-            .unwrap(),
-            Ok(2)
+            prepared
+                .decode_into(&BytesLike::ByteArray(&shared), &shared, None)
+                .unwrap(),
+            2
         );
         assert_eq!(&shared.to_vec()[..2], b"\xfb\xff");
 
         let valid = PyBytes::new(py, b"@#8=");
         let output = PyByteArray::new(py, &[0xa5; 2]);
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::Bytes(&valid),
-                &output,
-                *b"@#",
-                true,
-                true,
-            )
-            .unwrap(),
+            decode_configured_strict_into(py, &valid, &output, *b"@#", true, true).unwrap(),
             Ok(2)
         );
         assert_eq!(output.to_vec(), b"\xfb\xff");
@@ -179,29 +169,13 @@ fn handle_aliases_and_errors() {
         let invalid = PyBytes::new(py, b"AA=");
         let output = PyByteArray::new(py, &[0xa5; 2]);
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::Bytes(&invalid),
-                &output,
-                *b"@#",
-                true,
-                true,
-            )
-            .unwrap(),
+            decode_configured_strict_into(py, &invalid, &output, *b"@#", true, true).unwrap(),
             Err(Base64Error::InvalidInput)
         );
         assert_eq!(output.to_vec(), [0xa5; 2]);
 
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::Bytes(&invalid),
-                &output,
-                *b"@#",
-                false,
-                false,
-            )
-            .unwrap(),
+            decode_configured_strict_into(py, &invalid, &output, *b"@#", false, false).unwrap(),
             Err(Base64Error::InvalidInput)
         );
         assert_eq!(output.to_vec(), [0xa5; 2]);
@@ -210,7 +184,7 @@ fn handle_aliases_and_errors() {
         assert_eq!(
             decode_configured_strict_into(
                 py,
-                &BytesLike::Bytes(&invalid_custom_padding),
+                &invalid_custom_padding,
                 &output,
                 *b"=#",
                 true,
@@ -223,44 +197,21 @@ fn handle_aliases_and_errors() {
 
         let unpadded = PyBytes::new(py, b"@#8");
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::Bytes(&unpadded),
-                &output,
-                *b"@#",
-                false,
-                false,
-            )
-            .unwrap(),
+            decode_configured_strict_into(py, &unpadded, &output, *b"@#", false, false).unwrap(),
             Ok(2)
         );
         assert_eq!(output.to_vec(), b"\xfb\xff");
 
         let invalid_alphabet = PyBytes::new(py, b"AA!=");
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::Bytes(&invalid_alphabet),
-                &output,
-                *b"@#",
-                true,
-                false,
-            )
-            .unwrap(),
+            decode_configured_strict_into(py, &invalid_alphabet, &output, *b"@#", true, false)
+                .unwrap(),
             Err(Base64Error::InvalidInput)
         );
 
         let output = PyByteArray::new(py, &[0xa5]);
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::Bytes(&valid),
-                &output,
-                *b"@#",
-                true,
-                false,
-            )
-            .unwrap(),
+            decode_configured_strict_into(py, &valid, &output, *b"@#", true, false).unwrap(),
             Err(Base64Error::OutputTooSmall {
                 required: 2,
                 provided: 1,
@@ -269,15 +220,7 @@ fn handle_aliases_and_errors() {
         assert_eq!(output.to_vec(), [0xa5]);
 
         assert_eq!(
-            decode_configured_strict_into(
-                py,
-                &BytesLike::Bytes(&valid),
-                &output,
-                *b"@#",
-                true,
-                true,
-            )
-            .unwrap(),
+            decode_configured_strict_into(py, &valid, &output, *b"@#", true, true).unwrap(),
             Err(Base64Error::OutputTooSmall {
                 required: 2,
                 provided: 1,
@@ -292,21 +235,23 @@ fn snapshot_aliased_input() {
     Python::initialize();
     Python::attach(|py| {
         let shared = PyByteArray::new(py, b"@#8=");
+        let ignored = PyBytes::new(py, b"");
         let prepared = PreparedDecoder::try_new(
             py,
-            DecodePolicy::new(Some(*b"@#"), Some(false), true, None, false),
+            DecodePolicy::new(
+                Some(*b"@#"),
+                Some(false),
+                true,
+                Some(ignored.as_any()),
+                false,
+            ),
         )
         .unwrap();
         assert_eq!(
-            decode_configured_into(
-                py,
-                &BytesLike::ByteArray(&shared),
-                &shared,
-                prepared.configured(),
-                prepared.semantics,
-            )
-            .unwrap(),
-            Ok(2)
+            prepared
+                .decode_into(&BytesLike::ByteArray(&shared), &shared, None)
+                .unwrap(),
+            2
         );
         assert_eq!(&shared.to_vec()[..2], b"\xfb\xff");
     });

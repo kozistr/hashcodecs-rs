@@ -236,7 +236,7 @@ fn wrap_aliased_input() {
         let view = pyo3::types::PyMemoryView::from(output.as_any()).unwrap();
         let slice = pyo3::types::PySlice::new(py, 0, payload.len() as isize, 1);
         let view = view.get_item(slice).unwrap();
-        let input = contiguous_bytes_like_exported(&view, "s").unwrap();
+        let input = contiguous_bytes_like_exported(&view, Some("s")).unwrap();
         assert_eq!(
             encode_into(&input, &output, &PreparedEncoder::new(None, true, Some(76))).unwrap(),
             expected.len()

@@ -129,11 +129,11 @@
 <text x="108.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8</text>
 <text x="354.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64</text>
 <text x="600.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1,024</text>
-<polyline points="108.0,529.8 354.0,516.5 600.0,526.2" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="108.0,529.8 354.0,513.6 600.0,526.2" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="108.0" cy="529.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B encode: hashcodecs, 8, 5.15 GiB/s</title></circle>
 <text x="152.6" y="519.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.15 (2.75x)</text>
-<circle cx="354.0" cy="516.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B encode: hashcodecs, 64, 5.53 GiB/s</title></circle>
-<text x="354.0" y="533.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.53 (2.96x)</text>
+<circle cx="354.0" cy="513.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B encode: hashcodecs, 64, 5.61 GiB/s</title></circle>
+<text x="354.0" y="530.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.61 (3.00x)</text>
 <circle cx="600.0" cy="526.2" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B encode: hashcodecs, 1,024, 5.25 GiB/s</title></circle>
 <text x="555.4" y="516.2" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.25 (2.85x)</text>
 <polyline points="108.0,526.6 354.0,526.6 600.0,531.1" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
@@ -180,11 +180,11 @@
 <text x="718.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8</text>
 <text x="964.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64</text>
 <text x="1210.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1,024</text>
-<polyline points="718.0,551.8 964.0,529.0 1210.0,532.9" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="718.0,551.8 964.0,523.5 1210.0,532.9" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="718.0" cy="551.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B decode: hashcodecs, 8, 4.52 GiB/s</title></circle>
 <text x="762.6" y="541.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.52 (3.83x)</text>
-<circle cx="964.0" cy="529.0" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B decode: hashcodecs, 64, 5.17 GiB/s</title></circle>
-<text x="964.0" y="519.0" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.17 (4.34x)</text>
+<circle cx="964.0" cy="523.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B decode: hashcodecs, 64, 5.33 GiB/s</title></circle>
+<text x="964.0" y="513.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.33 (4.48x)</text>
 <circle cx="1210.0" cy="532.9" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B decode: hashcodecs, 1,024, 5.06 GiB/s</title></circle>
 <text x="1165.4" y="522.9" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.06 (4.40x)</text>
 <polyline points="718.0,568.2 964.0,565.1 1210.0,568.6" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>

@@ -78,17 +78,20 @@ def compare_base64(args: argparse.Namespace, modules: tuple[ModuleType, ModuleTy
                     for output in args.outputs:
                         # Use the same address for both builds so alignment
                         # and cache placement cannot favor either kernel.
-                        buffer = bytearray(len(expected))
+                        buffer = bytearray(len(expected) if output == 'into' else 0)
                         calls = []
                         for module in modules:
                             function = getattr(module, name + ('_into' if output == 'into' else ''))
                             arguments = (source, buffer) if output == 'into' else (source,)
+                            if output == 'into':
+                                buffer[:] = b'\xa5' * len(expected)
                             result = function(*arguments, **kwargs)
                             if output == 'into':
                                 assert result == len(expected)
                                 assert buffer == expected
                             else:
                                 assert result == expected
+                            del result
                             calls.append(partial(function, *arguments, **kwargs))
                         before, after = compare((calls[0], calls[1]), args.samples, args.minimum_sample_seconds)
                         scale = size / 1024**3

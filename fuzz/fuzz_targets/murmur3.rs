@@ -48,7 +48,7 @@ fuzz_target!(|bytes: &[u8]| {
         incremental_x86.update(chunk);
         incremental_x64.update(chunk);
     }
-    assert_eq!(incremental32.digest(), murmur3_x86_32(input, seed));
-    assert_eq!(incremental_x86.digest(), murmur3_x86_128(input, seed));
-    assert_eq!(incremental_x64.digest(), murmur3_x64_128(input, seed));
+    assert_eq!(incremental32.digest(), expected32);
+    assert_eq!(incremental_x86.digest(), actual_x86);
+    assert_eq!(incremental_x64.digest(), actual_x64);
 });

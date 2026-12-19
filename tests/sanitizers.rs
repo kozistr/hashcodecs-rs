@@ -44,7 +44,7 @@ fn check_base64(input: &[u8], urlsafe: bool) {
         b64decode(&encoded)
     }
     .expect("allocating decoder must succeed");
-    if input.len().is_power_of_two() {
+    if !cfg!(any(target_arch = "x86", target_arch = "x86_64")) || input.len().is_power_of_two() {
         assert_eq!(allocated.capacity(), input.len());
     }
     assert_eq!(allocated, input);

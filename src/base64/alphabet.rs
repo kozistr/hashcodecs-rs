@@ -7,6 +7,7 @@ pub(super) const INVALID_VALUE: u8 = u8::MAX;
 pub(super) const STANDARD_DECODE: [u8; 256] = decode_table(false, false);
 pub(super) const URLSAFE_DECODE: [u8; 256] = decode_table(true, false);
 pub(super) const MIXED_DECODE: [u8; 256] = decode_table(true, true);
+#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
 pub(super) const DECODE_STORE_PADDING: usize = 4;
 
 #[derive(Clone, Copy, Debug)]

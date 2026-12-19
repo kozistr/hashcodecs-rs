@@ -581,7 +581,7 @@ pub(super) fn bytes_like<'a, 'py>(
         return Ok(bytes);
     }
 
-    buffer_bytes_like(value, argument, false)
+    buffer_bytes_like(value, Some(argument), false)
 }
 
 pub(super) fn contiguous_bytes_like<'a, 'py>(
@@ -592,7 +592,7 @@ pub(super) fn contiguous_bytes_like<'a, 'py>(
         return Ok(bytes);
     }
 
-    buffer_bytes_like(value, argument, true)
+    buffer_bytes_like(value, Some(argument), true)
 }
 
 /// Acquire a contiguous buffer with the error text used by binascii's
@@ -604,43 +604,21 @@ pub(super) fn binascii_contiguous_bytes_like<'a, 'py>(
         return Ok(bytes);
     }
 
-    if unsafe { ffi::PyObject_CheckBuffer(value.as_ptr()) } == 0 {
-        let name = value.get_type().name()?;
-
-        return Err(PyTypeError::new_err(format!(
-            "a bytes-like object is required, not '{name}'"
-        )));
-    }
-
-    buffer_bytes_like(value, "alphabet", true)
+    buffer_bytes_like(value, None, true)
 }
 
 /// Hold a contiguous input export while using binascii's type-error wording.
 pub(super) fn binascii_contiguous_bytes_like_exported<'a, 'py>(
     value: &'a Bound<'py, PyAny>,
 ) -> PyResult<BytesLike<'a, 'py>> {
-    if PyBytes::is_exact_type_of(value) {
-        let bytes = unsafe { value.cast_unchecked::<PyBytes>() };
-
-        return Ok(BytesLike::Bytes(bytes));
-    }
-
-    if unsafe { ffi::PyObject_CheckBuffer(value.as_ptr()) } == 0 {
-        let name = value.get_type().name()?;
-
-        return Err(PyTypeError::new_err(format!(
-            "a bytes-like object is required, not '{name}'"
-        )));
-    }
-
-    contiguous_bytes_like_exported(value, "s")
+    contiguous_bytes_like_exported(value, None)
 }
 
 /// Acquire the contiguous buffer that a CPython C API would hold while it
 /// converts later arguments. Immutable exact bytes need no export guard.
 pub(super) fn contiguous_bytes_like_exported<'a, 'py>(
     value: &'a Bound<'py, PyAny>,
-    argument: &str,
+    argument: Option<&str>,
 ) -> PyResult<BytesLike<'a, 'py>> {
     if PyBytes::is_exact_type_of(value) {
         let bytes = unsafe { value.cast_unchecked::<PyBytes>() };
@@ -649,7 +627,7 @@ pub(super) fn contiguous_bytes_like_exported<'a, 'py>(
     }
 
     if unsafe { ffi::PyObject_CheckBuffer(value.as_ptr()) } == 0 {
-        return Err(type_error(argument));
+        return Err(missing_buffer_error(value, argument)?);
     }
 
     with_critical_section(value, || {
@@ -688,7 +666,7 @@ pub(super) fn binascii_ascii_or_bytes_exported<'a, 'py>(
         return Ok(BytesLike::Text(text));
     }
 
-    match contiguous_bytes_like_exported(value, "s") {
+    match contiguous_bytes_like_exported(value, Some("s")) {
         Ok(input) => Ok(input),
         Err(error) if error.is_instance_of::<PyTypeError>(value.py()) => {
             Err(binascii_decode_type_error(value)?)
@@ -716,11 +694,10 @@ pub(super) fn contiguous_bytes_like_owned<'py>(
             .map_err(Into::into);
     }
 
-    buffer_bytes_like(value, argument, true)
+    buffer_bytes_like(value, Some(argument), true)
 }
 
 pub(super) fn ascii_or_bytes<'a, 'py>(
-    _py: Python<'py>,
     value: &'a Bound<'py, PyAny>,
     argument: &str,
 ) -> PyResult<BytesLike<'a, 'py>> {
@@ -744,10 +721,10 @@ pub(super) fn ascii_or_bytes<'a, 'py>(
     if value.is_instance_of::<PyString>() {
         let encoded = encode_ascii(value)?;
 
-        return buffer_bytes_like(&encoded, argument, false);
+        return buffer_bytes_like(&encoded, Some(argument), false);
     }
 
-    bytes_like(value, argument)
+    buffer_bytes_like(value, Some(argument), false)
 }
 
 /// Match `base64._bytes_from_decode_data` while retaining bytes and bytearray
@@ -769,7 +746,7 @@ pub(super) fn decode_data_object<'a, 'py>(
         return Ok(DecodeDataObject::Borrowed(value));
     }
 
-    let input = match bytes_like(value, argument) {
+    let input = match buffer_bytes_like(value, Some(argument), false) {
         Ok(input) => input,
         Err(error) if error.is_instance_of::<PyTypeError>(py) => {
             let name = value.get_type().name()?;
@@ -807,10 +784,10 @@ pub(super) fn ascii_or_bytes_owned<'py>(
     if value.is_instance_of::<PyString>() {
         let encoded = encode_ascii(value)?;
 
-        return buffer_bytes_like(&encoded, argument, false);
+        return buffer_bytes_like(&encoded, Some(argument), false);
     }
 
-    buffer_bytes_like(value, argument, false)
+    buffer_bytes_like(value, Some(argument), false)
 }
 
 fn encode_ascii<'py>(value: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyAny>> {
@@ -874,7 +851,7 @@ unsafe fn bytearray_bytes<'a>(value: &'a Bound<'_, PyByteArray>) -> &'a [u8] {
 
 fn buffer_bytes_like<'py>(
     value: &Bound<'py, PyAny>,
-    argument: &str,
+    argument: Option<&str>,
     require_contiguous: bool,
 ) -> PyResult<BytesLike<'py, 'py>> {
     if PyMemoryView::is_exact_type_of(value) {
@@ -884,7 +861,7 @@ fn buffer_bytes_like<'py>(
     }
 
     if unsafe { ffi::PyObject_CheckBuffer(value.as_ptr()) } == 0 {
-        return Err(type_error(argument));
+        return Err(missing_buffer_error(value, argument)?);
     }
 
     with_critical_section(value, || {
@@ -1088,8 +1065,17 @@ fn copy_memoryview<'py>(memoryview: &Bound<'py, PyMemoryView>) -> PyResult<Bound
         .map_err(|_| PyTypeError::new_err("memoryview.tobytes() did not return bytes"))
 }
 
-fn type_error(argument: &str) -> PyErr {
-    PyTypeError::new_err(format!("{argument} must be a bytes-like object"))
+fn missing_buffer_error(value: &Bound<'_, PyAny>, argument: Option<&str>) -> PyResult<PyErr> {
+    if let Some(argument) = argument {
+        return Ok(PyTypeError::new_err(format!(
+            "{argument} must be a bytes-like object"
+        )));
+    }
+
+    let name = value.get_type().name()?;
+    Ok(PyTypeError::new_err(format!(
+        "a bytes-like object is required, not '{name}'"
+    )))
 }
 
 fn ascii_error(argument: &str) -> PyErr {

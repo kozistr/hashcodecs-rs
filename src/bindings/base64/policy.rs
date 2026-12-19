@@ -210,7 +210,6 @@ pub(super) struct PreparedPolicy {
     pub(super) alphabet: Option<[u8; 64]>,
     pub(super) validation: Validation,
     pub(super) padding: Padding,
-    pub(super) ignorechars_specified: bool,
     pub(super) ignored: Option<IgnoredBytes>,
     pub(super) canonical: bool,
 }
@@ -220,7 +219,6 @@ impl PreparedPolicy {
     // values on each one-shot decode.
     #[inline(always)]
     fn prepare(policy: DecodePolicy<'_, '_>) -> PyResult<(Self, bool)> {
-        let ignorechars_specified = policy.ignorechars.is_some();
         let empty_exact_ignorechars = policy.ignorechars.is_some_and(|value| {
             value
                 .cast::<PyBytes>()
@@ -251,7 +249,6 @@ impl PreparedPolicy {
                 alphabet: policy.alphabet,
                 validation: policy.validation(),
                 padding: policy.padding,
-                ignorechars_specified,
                 ignored,
                 canonical: policy.canonical,
             },
@@ -272,7 +269,6 @@ impl PreparedPolicy {
             alphabet: self.alphabet,
             validation: Validation::Strict,
             padding: self.padding,
-            ignorechars_specified: false,
             ignored: None,
             canonical: false,
         }
@@ -362,13 +358,13 @@ fn select_route(
     let standard_strict = policy.altchars.is_none()
         && policy.alphabet.is_none()
         && policy.padding.is_padded()
-        && (!policy.ignorechars_specified || empty_exact_ignorechars)
+        && (policy.ignored.is_none() || empty_exact_ignorechars)
         && (policy.canonical || empty_exact_ignorechars);
 
-    if policy.ignorechars_specified || policy.canonical {
+    if policy.ignored.is_some() || policy.canonical {
         let shortcut = if standard_strict {
             ConfiguredShortcut::StandardStrict
-        } else if !policy.ignorechars_specified && policy.canonical && !policy.padding.is_padded() {
+        } else if policy.ignored.is_none() && policy.canonical && !policy.padding.is_padded() {
             ConfiguredShortcut::CanonicalUnpadded
         } else {
             ConfiguredShortcut::None

@@ -230,7 +230,7 @@ fn b64encode_with_alphabet(input: &[u8], urlsafe: bool) -> String {
     let output_len = encoded_len(input.len());
     let mut output = allocate_uninitialized_output(output_len);
 
-    unsafe { encode_to_ptr(input, output.as_mut_ptr().cast(), urlsafe) };
+    unsafe { encode_to_ptr::<false>(input, output.as_mut_ptr().cast(), urlsafe) };
     let output = unsafe { assume_output_initialized(output, output_len) };
 
     unsafe { String::from_utf8_unchecked(output) }
@@ -249,37 +249,22 @@ pub(crate) fn encode_to_slice(input: &[u8], output: &mut [u8], urlsafe: bool) {
         "Base64 output slice must have the exact encoded length"
     );
     // The assertion above confirmed the exact output length.
-    unsafe { encode_to_ptr(input, output.as_mut_ptr(), urlsafe) };
+    unsafe { encode_to_ptr::<false>(input, output.as_mut_ptr(), urlsafe) };
 }
 
 #[inline]
-pub(crate) unsafe fn encode_to_ptr(input: &[u8], output: *mut u8, urlsafe: bool) {
+pub(crate) unsafe fn encode_to_ptr<const CACHED: bool>(
+    input: &[u8],
+    output: *mut u8,
+    urlsafe: bool,
+) {
     if input.len() < 16 {
         unsafe { encode_scalar_ptr(input, output, urlsafe) };
 
         return;
     }
 
-    let input_offset = unsafe { encode_with_runtime_backend(input, output, urlsafe, true) };
-    unsafe {
-        encode_scalar_ptr(
-            &input[input_offset..],
-            output.add(input_offset / 3 * 4),
-            urlsafe,
-        )
-    };
-}
-
-#[inline]
-#[cfg(feature = "python")]
-pub(crate) unsafe fn encode_to_ptr_cached(input: &[u8], output: *mut u8, urlsafe: bool) {
-    if input.len() < 16 {
-        unsafe { encode_scalar_ptr(input, output, urlsafe) };
-
-        return;
-    }
-
-    let input_offset = unsafe { encode_with_runtime_backend(input, output, urlsafe, false) };
+    let input_offset = unsafe { encode_with_runtime_backend(input, output, urlsafe, !CACHED) };
     unsafe {
         encode_scalar_ptr(
             &input[input_offset..],

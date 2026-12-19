@@ -1,6 +1,7 @@
 use std::hint;
 use std::time::Duration;
 
+use base64::Engine;
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
 
 mod support;
@@ -16,6 +17,10 @@ fn base64_encode(c: &mut Criterion) {
 
     for size in BASE64_ENCODE_SIZES {
         let input = support::data(size, 17);
+        assert_eq!(
+            hashcodecs::base64::b64encode(&input),
+            base64::engine::general_purpose::STANDARD.encode(&input)
+        );
         group.throughput(Throughput::Bytes(size as u64));
         group.bench_with_input(BenchmarkId::from_parameter(size), &input, |bench, input| {
             bench.iter(|| hashcodecs::base64::b64encode(hint::black_box(input)));
@@ -30,8 +35,11 @@ fn base64_decode(c: &mut Criterion) {
 
     for size in BASE64_DECODE_SIZES {
         let input = vec![b'A'; size];
-        assert!(hashcodecs::base64::b64decode(&input).is_ok());
-        group.throughput(Throughput::Bytes(size as u64));
+        let expected = base64::engine::general_purpose::STANDARD
+            .decode(&input)
+            .unwrap();
+        assert_eq!(hashcodecs::base64::b64decode(&input).unwrap(), expected);
+        group.throughput(Throughput::Bytes(expected.len() as u64));
         group.bench_with_input(BenchmarkId::from_parameter(size), &input, |bench, input| {
             bench.iter(|| hashcodecs::base64::b64decode(hint::black_box(input)).unwrap());
         });
@@ -41,11 +49,12 @@ fn base64_decode(c: &mut Criterion) {
 }
 
 macro_rules! murmur_group {
-    ($criterion:expr, $name:literal, $function:path, $sizes:expr) => {{
+    ($criterion:expr, $name:literal, $function:path, $reference:path, $sizes:expr) => {{
         let mut group = $criterion.benchmark_group($name);
 
         for size in $sizes {
             let input = support::data(size, 17);
+            assert_eq!($function(&input, 42), $reference(&input, 42));
             group.throughput(Throughput::Bytes(size as u64));
             group.bench_with_input(BenchmarkId::from_parameter(size), &input, |bench, input| {
                 bench.iter(|| $function(hint::black_box(input), 42));
@@ -61,18 +70,21 @@ fn murmur3(c: &mut Criterion) {
         c,
         "murmur_x86_32_crossover",
         hashcodecs::murmur3::murmur3_x86_32,
+        murmurs::murmur3_x86_32,
         MURMUR_SIZES
     );
     murmur_group!(
         c,
         "murmur_x86_128_crossover",
         hashcodecs::murmur3::murmur3_x86_128,
+        murmurs::murmur3_x86_128,
         MURMUR_X86_128_SIZES
     );
     murmur_group!(
         c,
         "murmur_x64_128_crossover",
         hashcodecs::murmur3::murmur3_x64_128,
+        murmurs::murmur3_x64_128,
         MURMUR_X64_SIZES
     );
 }

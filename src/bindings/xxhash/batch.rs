@@ -133,7 +133,6 @@ unsafe fn with_detached_exact<T: Send>(
 
 /// # Safety
 /// `hash` must initialize every destination before returning.
-#[cfg(Py_GIL_DISABLED)]
 #[inline(always)]
 unsafe fn collect_retained_hashes<T: Copy>(
     retained: &[Py<PyBytes>],
@@ -292,24 +291,7 @@ unsafe fn batch_hashes<'a, T: Copy + Send + Sync>(
         }
 
         let retained = exact.retain()?;
-        let hashes = py.detach(|| {
-            let mut hashes = batch_results(retained.len(), BATCH_TOO_LARGE)?;
-            let mut inputs = [&[][..]; STACK_BATCH_INPUTS];
-
-            for chunk in retained.chunks(STACK_BATCH_INPUTS) {
-                let inputs = &mut inputs[..chunk.len()];
-                borrow_retained(chunk, inputs);
-                let end = hashes.len() + inputs.len();
-                hash(
-                    inputs,
-                    seed,
-                    &mut hashes.spare_capacity_mut()[..inputs.len()],
-                );
-                unsafe { hashes.set_len(end) };
-            }
-
-            Ok(hashes)
-        });
+        let hashes = py.detach(|| unsafe { collect_retained_hashes(&retained, seed, hash) });
 
         for item in retained {
             drop(item.into_bound(py));

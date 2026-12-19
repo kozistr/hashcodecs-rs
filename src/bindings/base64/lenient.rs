@@ -11,9 +11,8 @@ use crate::base64::{
     Base64Error, DecodeAlphabet, STANDARD_ALPHABET, decode_to_ptr_with_unpadded_layout,
     decode_unpadded_layout, decode_valid_prefix,
 };
-use crate::bindings::buffer::{BytesLike, with_bytearray};
+use crate::bindings::buffer::BytesLike;
 use crate::bindings::compatibility::PythonSemantics;
-use crate::bindings::objects::{bytearray_data, bytearray_size};
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 
 pub(super) fn try_decode_lenient<'py>(
@@ -81,31 +80,17 @@ pub(super) fn try_decode_lenient<'py>(
     }
 }
 
-pub(super) fn try_decode_lenient_into(
+/// # Safety
+/// Keep input and output disjoint. Snapshot mutable inputs on free-threaded builds.
+pub(super) unsafe fn try_decode_lenient_into(
     input: &BytesLike<'_, '_>,
     output: &Bound<'_, PyByteArray>,
     altchars: Option<[u8; 2]>,
     padding: Padding,
     table: &[u8; 256],
     semantics: PythonSemantics,
-) -> PyResult<Result<usize, Base64Error>> {
-    let continue_after_padding = semantics.continues_after_padding;
-
-    if let Some(input) = input.snapshot_for_output(output)? {
-        return Ok(with_bytearray(output, || unsafe {
-            decode_lenient_slice_into(
-                &input,
-                bytearray_data(output.as_ptr()),
-                bytearray_size(output.as_ptr()),
-                table,
-                altchars,
-                padding.is_padded(),
-                continue_after_padding,
-            )
-        }));
-    }
-
-    Ok(unsafe {
+) -> Result<usize, Base64Error> {
+    unsafe {
         input.with_bytes_and_output(output, |input, output, provided| {
             decode_lenient_slice_into(
                 input,
@@ -114,10 +99,10 @@ pub(super) fn try_decode_lenient_into(
                 table,
                 altchars,
                 padding.is_padded(),
-                continue_after_padding,
+                semantics.continues_after_padding,
             )
         })
-    })
+    }
 }
 
 /// Decode lenient input without partially writing an undersized destination.

@@ -173,7 +173,7 @@ def test_decode_options(
     actual = _decode_keyword_outcome(base64.b64decode, value, altchars, kwargs)
     assert actual == expected
 
-    output = bytearray(len(value) + 1)
+    output = bytearray(b'\xa5' * (len(value) + 1))
 
     def decode_into() -> bytes:
         written = dynamic_b64decode_into(value, output, altchars, **kwargs)
@@ -196,7 +196,7 @@ def test_ignorechars_warnings() -> None:
     assert base64.b64decode(b'Y WJj', ignorechars=memoryview(b' ')) == b'abc'
     with pytest.raises(TypeError):
         dynamic_b64decode(b'YWJj', ignorechars=None)
-    output = bytearray(2)
+    output = bytearray(b'\xa5' * 2)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always')
         assert base64.b64decode(b'-_8=', b'-_', validate=True) == b'\xfb\xff'
@@ -232,6 +232,7 @@ def test_urlsafe_padding() -> None:
     decoded = bytearray(2)
     assert base64.urlsafe_b64decode_into(b'-_8', decoded, padded=False) == 2
     assert decoded == b'\xfb\xff'
+    decoded[:] = b'\xa5' * len(decoded)
     assert base64.urlsafe_b64decode_into(b'-_8=', decoded, padded=True) == 2
     assert decoded == b'\xfb\xff'
 

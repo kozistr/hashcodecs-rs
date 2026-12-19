@@ -1,5 +1,7 @@
 //! Base64 decoding API, layout validation, and scalar fallback.
 
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+use crate::base64::alphabet::DECODE_STORE_PADDING;
 use crate::base64::output_buffer::{allocate_uninitialized_output, assume_output_initialized};
 #[cfg(any(feature = "python", test))]
 use crate::base64::runtime_dispatch::decode_standard_validated_with_runtime_backend;
@@ -7,8 +9,7 @@ use crate::base64::runtime_dispatch::{
     ErrorWritePolicy, decode_with_runtime_backend, validate_with_runtime_backend,
 };
 use crate::base64::{
-    Base64Error, DECODE_STORE_PADDING, DecodeAlphabet, INVALID_VALUE, MIXED_DECODE,
-    STANDARD_DECODE, URLSAFE_DECODE,
+    Base64Error, DecodeAlphabet, INVALID_VALUE, MIXED_DECODE, STANDARD_DECODE, URLSAFE_DECODE,
 };
 
 /// Decodes padded RFC 4648 Base64 input with the standard alphabet.
@@ -190,12 +191,16 @@ fn b64decode_with_alphabet(input: &[u8], urlsafe: bool) -> Result<Vec<u8>, Base6
     }
 
     let layout = decode_layout(input)?;
-    let simd_len = input.len() - usize::from(layout.padding != 0) * 4;
-    // Two tail quartets provide at least four bytes even with padding. Bit 3
-    // detects them before or after removing the padded quartet.
-    let output_has_scalar_tail_room = (input.len() | simd_len) & 8 != 0;
-    let alloc_padding =
-        usize::from(simd_len >= 16 && !output_has_scalar_tail_room) * DECODE_STORE_PADDING;
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    let alloc_padding = {
+        let simd_len = input.len() - usize::from(layout.padding != 0) * 4;
+        // Two tail quartets provide at least four bytes even with padding. Bit 3
+        // detects them before or after removing the padded quartet.
+        let output_has_scalar_tail_room = (input.len() | simd_len) & 8 != 0;
+        usize::from(simd_len >= 16 && !output_has_scalar_tail_room) * DECODE_STORE_PADDING
+    };
+    #[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
+    let alloc_padding = 0;
     let mut output = allocate_uninitialized_output(layout.output_len + alloc_padding);
 
     let alphabet = if urlsafe {

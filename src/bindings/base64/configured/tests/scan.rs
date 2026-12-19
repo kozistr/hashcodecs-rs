@@ -10,7 +10,7 @@ use crate::bindings::base64::{
     policy::{Padding, PreparedPolicy, Validation, WarningScan},
     scan::{
         is_lenient_symbol, lenient_symbol_count,
-        scalar::{alphanumeric_prefix, symbol_prefix, translate_bytes},
+        scalar::{alphanumeric_prefix, symbol_prefix, translate},
     },
 };
 
@@ -79,7 +79,7 @@ fn bound_scalar_scans() {
     assert_eq!(symbol_prefix(b"A+/9-_!", Some(*b"-_")), 6);
 
     let mut input = *b"@a#b@#";
-    translate_bytes(&mut input, b'@', b'+', b'#', b'/');
+    translate(&mut input, b'@', b'+', b'#', b'/');
     assert_eq!(&input, b"+a/b+/");
 }
 
@@ -122,7 +122,7 @@ fn match_x86_scans() {
 
     let original: Vec<u8> = b"@#ab".iter().copied().cycle().take(67).collect();
     let mut expected = original.clone();
-    translate_bytes(&mut expected, b'@', b'+', b'#', b'/');
+    translate(&mut expected, b'@', b'+', b'#', b'/');
     let mut translated = original;
     unsafe { x86::translate_sse2(&mut translated, b'@', b'+', b'#', b'/') };
     assert_eq!(translated, expected);
@@ -159,7 +159,7 @@ fn match_x86_scans() {
         );
         let mut translated: Vec<u8> = b"@#ab".iter().copied().cycle().take(99).collect();
         let mut expected = translated.clone();
-        translate_bytes(&mut expected, b'@', b'+', b'#', b'/');
+        translate(&mut expected, b'@', b'+', b'#', b'/');
         unsafe { x86::translate_avx2(&mut translated, b'@', b'+', b'#', b'/') };
         assert_eq!(translated, expected);
     }
@@ -190,8 +190,7 @@ fn cache_alphanumeric_flag() {
             alphabet: None,
             validation: Validation::Lenient,
             padding: Padding::Padded,
-            ignorechars_specified: true,
-            ignored: None,
+            ignored: Some(Default::default()),
             canonical: false,
         });
         assert_eq!(decoder.preserves_alphanumeric, expected);

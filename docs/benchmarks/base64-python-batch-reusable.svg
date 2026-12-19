@@ -56,18 +56,18 @@
 <text x="718.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8</text>
 <text x="964.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64</text>
 <text x="1210.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1,024</text>
-<polyline points="718.0,188.6 964.0,197.3 1210.0,202.2" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="718.0,188.6 964.0,191.0 1210.0,202.2" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="718.0" cy="188.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B items: encode, 8, 5.47 GiB/s</title></circle>
 <text x="736.2" y="205.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.47</text>
-<circle cx="964.0" cy="197.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B items: encode, 64, 5.22 GiB/s</title></circle>
-<text x="964.0" y="187.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.22</text>
+<circle cx="964.0" cy="191.0" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B items: encode, 64, 5.40 GiB/s</title></circle>
+<text x="964.0" y="181.0" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.40</text>
 <circle cx="1210.0" cy="202.2" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>256 B items: encode, 1,024, 5.08 GiB/s</title></circle>
 <text x="1191.8" y="192.2" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5.08</text>
-<polyline points="718.0,220.4 964.0,218.0 1210.0,210.3" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="718.0,220.4 964.0,212.0 1210.0,210.3" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="718.0" cy="220.4" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>256 B items: decode, 8, 4.56 GiB/s</title></circle>
 <text x="736.2" y="237.4" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.56</text>
-<circle cx="964.0" cy="218.0" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>256 B items: decode, 64, 4.63 GiB/s</title></circle>
-<text x="964.0" y="235.0" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.63</text>
+<circle cx="964.0" cy="212.0" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>256 B items: decode, 64, 4.80 GiB/s</title></circle>
+<text x="964.0" y="229.0" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.80</text>
 <circle cx="1210.0" cy="210.3" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>256 B items: decode, 1,024, 4.85 GiB/s</title></circle>
 <text x="1191.8" y="227.3" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4.85</text>
 <text x="50" y="454" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">4 KiB items</text>

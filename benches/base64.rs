@@ -140,6 +140,10 @@ fn standard_decode(c: &mut Criterion) {
         let expected = support::data(size, 17);
         let input = hashcodecs::base64::b64encode(&expected);
         assert_eq!(
+            hashcodecs::base64::b64decode(input.as_bytes()).unwrap(),
+            expected
+        );
+        assert_eq!(
             base64::engine::general_purpose::STANDARD
                 .decode(&input)
                 .unwrap(),
@@ -178,6 +182,10 @@ fn urlsafe_decode(c: &mut Criterion) {
     for size in SIZES {
         let expected = support::data(size, 17);
         let input = hashcodecs::base64::b64encode_urlsafe(&expected);
+        assert_eq!(
+            hashcodecs::base64::b64decode_urlsafe(input.as_bytes()).unwrap(),
+            expected
+        );
         assert_eq!(
             base64::engine::general_purpose::URL_SAFE
                 .decode(&input)

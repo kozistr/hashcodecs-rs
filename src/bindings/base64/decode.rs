@@ -123,7 +123,7 @@ impl<'py> DecodeOutput<'py> for Bound<'py, PyByteArray> {
 
     fn native(
         &self,
-        py: Python<'py>,
+        _py: Python<'py>,
         input: &BytesLike<'_, 'py>,
         decoder: NativeDecoder<'_>,
         prepared: &PreparedDecoder,
@@ -139,10 +139,14 @@ impl<'py> DecodeOutput<'py> for Bound<'py, PyByteArray> {
                 Ok(unsafe { decode_unpadded_into(input, self, alphabet, writes) })
             }
             NativeDecoder::CustomStrict(decoder, altchars) => {
-                decode_configured_strict_into(input, self, altchars, decoder, writes)
+                Ok(
+                    unsafe {
+                        decode_configured_strict_into(input, self, altchars, decoder, writes)
+                    },
+                )
             }
             NativeDecoder::Configured(decoder) => {
-                decode_configured_into(py, input, self, decoder, prepared.semantics)
+                Ok(unsafe { decode_configured_into(input, self, decoder, prepared.semantics) })
             }
         }
     }
@@ -153,7 +157,7 @@ impl<'py> DecodeOutput<'py> for Bound<'py, PyByteArray> {
         input: &BytesLike<'_, 'py>,
         prepared: &PreparedDecoder,
     ) -> PyResult<Result<usize, Base64Error>> {
-        prepared.with_lenient_table(|table| {
+        Ok(prepared.with_lenient_table(|table| unsafe {
             try_decode_lenient_into(
                 input,
                 self,
@@ -162,7 +166,7 @@ impl<'py> DecodeOutput<'py> for Bound<'py, PyByteArray> {
                 table,
                 prepared.semantics,
             )
-        })
+        }))
     }
 
     fn store_fallback(&self, bytes: Bound<'py, PyBytes>) -> PyResult<usize> {
@@ -642,7 +646,7 @@ impl PreparedDecoder {
         py: Python<'py>,
         input: &BytesLike<'_, '_>,
     ) -> PyResult<Bound<'py, PyBytes>> {
-        let translated = if self.policy.ignorechars_specified {
+        let translated = if self.policy.ignored.is_some() {
             None
         } else if let Some(altchars) = self.policy.altchars {
             unsafe { input.with_bytes(|input| translate_altchars(input, altchars)) }?
@@ -662,7 +666,7 @@ impl PreparedDecoder {
         kwargs.set_item("canonical", self.policy.canonical)?;
 
         let constructed_alphabet = if self.policy.alphabet.is_none()
-            && self.policy.ignorechars_specified
+            && self.policy.ignored.is_some()
             && let Some(altchars) = self.policy.altchars
         {
             let mut alphabet = *STANDARD_ALPHABET;
@@ -676,13 +680,8 @@ impl PreparedDecoder {
             kwargs.set_item("alphabet", PyBytes::new(py, &alphabet))?;
         }
 
-        if self.policy.ignorechars_specified {
-            let ignorechars = self
-                .policy
-                .ignored
-                .expect("specified ignorechars has a prepared byte set")
-                .iter()
-                .collect::<Vec<_>>();
+        if let Some(ignored) = self.policy.ignored {
+            let ignorechars = ignored.iter().collect::<Vec<_>>();
             kwargs.set_item("ignorechars", PyBytes::new(py, &ignorechars))?;
         }
 
@@ -694,7 +693,7 @@ impl PreparedDecoder {
     }
 
     fn legacy_warning_byte(&self, input: &BytesLike<'_, '_>) -> Option<u8> {
-        if self.policy.ignorechars_specified || !self.semantics.warns_legacy_altchars {
+        if self.policy.ignored.is_some() || !self.semantics.warns_legacy_altchars {
             return None;
         }
 
@@ -919,8 +918,7 @@ fn b64decode_with<'py, T>(
         let input = if PyBytes::is_exact_type_of(s) {
             BytesLike::Bytes(unsafe { s.cast_unchecked::<PyBytes>() })
         } else {
-            ascii_or_bytes(py, s, "s")?
-                .into_stable_after_callbacks(arguments.before_output_write)?
+            ascii_or_bytes(s, "s")?.into_stable_after_callbacks(arguments.before_output_write)?
         };
 
         let decoder = arguments.prepare(py)?;
@@ -996,7 +994,7 @@ fn b64decode_with<'py, T>(
     let padded = arguments.padded.truthy(py)?;
     let ignorechars = arguments
         .ignorechars
-        .map(|ignorechars| contiguous_bytes_like_exported(ignorechars, "ignorechars"))
+        .map(|ignorechars| contiguous_bytes_like_exported(ignorechars, Some("ignorechars")))
         .transpose()?;
     let canonical = arguments.canonical.truthy(py)?;
 
@@ -1089,7 +1087,7 @@ pub(super) fn standard_b64decode<'py>(
     py: Python<'py>,
     s: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyBytes>> {
-    let input = ascii_or_bytes(py, s, "s")?;
+    let input = ascii_or_bytes(s, "s")?;
     PreparedDecoder::try_new(py, DecodePolicy::standard())?.decode_allocating(py, &input)
 }
 
@@ -1099,7 +1097,7 @@ pub(super) fn standard_b64decode_into(
     s: &Bound<'_, PyAny>,
     output: &Bound<'_, PyByteArray>,
 ) -> PyResult<usize> {
-    let input = ascii_or_bytes(py, s, "s")?;
+    let input = ascii_or_bytes(s, "s")?;
     let input = input.into_stable_after_callbacks(true)?;
     PreparedDecoder::try_new(py, DecodePolicy::standard())?.decode_into(&input, output, None)
 }

@@ -21,11 +21,8 @@ pub use encode::{
 };
 pub use error::Base64Error;
 
-use alphabet::{
-    DECODE_STORE_PADDING, INVALID_VALUE, MIXED_DECODE, STANDARD_DECODE, URLSAFE_ALPHABET,
-    URLSAFE_DECODE,
-};
 pub(crate) use alphabet::{DecodeAlphabet, STANDARD_ALPHABET};
+use alphabet::{INVALID_VALUE, MIXED_DECODE, STANDARD_DECODE, URLSAFE_ALPHABET, URLSAFE_DECODE};
 
 #[cfg(all(feature = "python", any(target_arch = "x86", target_arch = "x86_64")))]
 pub(crate) use decode::{STANDARD_HIGH_CLASSES, STANDARD_LOW_CLASSES_COMPLEMENT};
@@ -42,7 +39,7 @@ pub(crate) use decode::{
 pub(crate) use encode::encoded_len;
 #[cfg(feature = "python")]
 pub(crate) use encode::{
-    CustomEncodeAlphabet, encode_to_ptr, encode_to_ptr_cached, encode_to_ptr_with_custom_alphabet,
+    CustomEncodeAlphabet, encode_to_ptr, encode_to_ptr_with_custom_alphabet,
     encode_wrapped_to_ptr_cached, encode_wrapped_to_ptr_custom,
 };
 #[cfg(any(feature = "python", test))]

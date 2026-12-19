@@ -1,8 +1,10 @@
 import base64 as stdlib_base64
 import binascii
 from collections.abc import Callable
+from functools import partial
 
 import pytest
+from base64_compat_harness import Raised, Returned, observe_call
 
 import hashcodecs.base64 as base64
 
@@ -120,23 +122,19 @@ def test_ascii_boundaries(length: int, validate: bool, altchars: bytes | None) -
     + [(text, altchars) for text in ('YWJj', 'é') for altchars in (b'', b'_', b'abc')],
 )
 def test_exact_strings(text: str, validate: bool, altchars: bytes | None) -> None:
-    failure = None
-    try:
-        expected = stdlib_base64.b64decode(text, altchars, validate=validate)
-    except (ValueError, binascii.Error, AssertionError) as reference:
-        failure = (type(reference), reference.args)
-    if failure is not None:
-        with pytest.raises(failure[0]) as actual:
-            base64.b64decode(text, altchars, validate=validate)
-        assert actual.value.args == failure[1]
-        with pytest.raises(failure[0]) as actual:
-            base64.b64decode_into(text, bytearray(16), altchars, validate=validate)
-        assert actual.value.args == failure[1]
+    reference = observe_call(partial(stdlib_base64.b64decode, text, altchars, validate=validate))
+    assert observe_call(partial(base64.b64decode, text, altchars, validate=validate)) == reference
+    if isinstance(reference.outcome, Raised):
+        output = bytearray(b'\xa5' * 16)
+        assert observe_call(partial(base64.b64decode_into, text, output, altchars, validate=validate)) == reference
         return
 
-    assert base64.b64decode(text, altchars, validate=validate) == expected
+    expected = reference.outcome.value
+    assert isinstance(expected, bytes)
     output = bytearray(b'\xa5' * (len(expected) + 7))
-    assert base64.b64decode_into(text, output, altchars, validate=validate) == len(expected)
+    actual = observe_call(partial(base64.b64decode_into, text, output, altchars, validate=validate))
+    assert actual.outcome == Returned(int, len(expected))
+    assert actual.warnings == reference.warnings
     assert output == expected + b'\xa5' * 7
 
 

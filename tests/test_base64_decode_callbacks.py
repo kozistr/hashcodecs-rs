@@ -593,10 +593,16 @@ def _decode_into_action_case(
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
 @pytest.mark.parametrize('hook', ['canonical', 'input.release'])
 @pytest.mark.parametrize('action_name', ['invalid', 'raise', 'replace', 'grow', 'shrink', 'reenter'])
-def test_destination_actions(hook: str, action_name: ActionKind) -> None:
+def test_destination_actions(hook: str, action_name: ActionKind, monkeypatch: pytest.MonkeyPatch) -> None:
+    unraisable: list[tuple[type[BaseException] | None, str]] = []
+    monkeypatch.setattr(sys, 'unraisablehook', lambda error: unraisable.append((error.exc_type, str(error.exc_value))))
     expected = observe(_decode_into_action_case(stdlib_base64.b64decode, False, hook, action_name))
+    reference_errors = unraisable.copy()
+    unraisable.clear()
     actual = observe(_decode_into_action_case(base64.b64decode_into, True, hook, action_name))
     assert actual == expected
+    expected_errors = [(SentinelError, 'sentinel')] if hook == 'input.release' and action_name == 'raise' else []
+    assert unraisable == reference_errors == expected_errors
 
 
 def _invalid_args_case(function: Callable[..., bytes], scenario: str) -> Callable[[], Invocation]:

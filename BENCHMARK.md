@@ -24,7 +24,7 @@ payload size for both encoding and decoding. Batch throughput counts the total p
 Python Base64 comparisons use immutable `bytes` and strict decoding (`validate=True`).
 
 Cases that return output include result allocation. Cases with reusable output allocate destinations before timing.
-The allocating `bytearray` benchmarks each hold one reference to the input.
+The allocating Python Base64 `bytearray` benchmarks each hold one reference to the input.
 The harnesses reuse inputs across iterations, so cache residency affects the results. Compare like input types,
 sizes, and output models. These measurements describe this host and workload.
 
@@ -33,7 +33,9 @@ affected series and retain the other measurements, so the charts combine results
 The Linux measurements use logical CPU 2 and cover the Rust Base64 and MurmurHash3 charts, the pybase64 series,
 the Python Base64 encode and ASCII string panels, allocating Python Base64 calls with `bytearray` input, hashcodecs
 lenient decoding with the standard alphabet, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels.
-The Rust Base64 and MurmurHash3 charts use Rust 1.100.1.
+The refreshed hashcodecs Rust XXH3 batch series also use Linux. The Rust Base64, MurmurHash3, and refreshed XXH3
+measurements use Rust 1.100.1. Linux measurements also include the hashcodecs Python Base64 strict 4 KiB and 1 MiB
+returned and reusable outputs, custom lenient 4 KiB inputs, and 4 KiB mutable inputs with reusable output.
 The other measurements use Windows.
 
 ## Base64 results
@@ -91,20 +93,25 @@ equivalent CPU pinning before collecting comparison results.
 
 ### Rust
 
-Choose the relevant harness:
+Choose the relevant chart workload using `just`.
 
 ```sh
-cargo bench --manifest-path benches/Cargo.toml --bench base64
-cargo bench --manifest-path benches/Cargo.toml --bench murmur3
-cargo bench --manifest-path benches/Cargo.toml --bench xxhash
+just bench-base64
+just bench-murmur3
+just bench-xxhash
 ```
+
+The recipes select published chart cases. Run the full harness or select a diagnostic group using Criterion filters,
+such as `cargo bench --manifest-path benches/Cargo.toml --bench base64 -- consumed`,
+`cargo bench --manifest-path benches/Cargo.toml --bench xxhash -- xxh3_prepared`, or
+`cargo bench --manifest-path benches/Cargo.toml --bench crossover`.
 
 To reproduce the Windows XXH3 C baseline, set the compiler flags and rebuild its package before running the harness:
 
 ```powershell
 $env:CFLAGS = '/O2 /arch:AVX2'
 cargo clean -p xxhash-c-sys
-cargo bench --manifest-path benches/Cargo.toml --bench xxhash
+just bench-xxhash
 ```
 
 Use the equivalent AVX2 compiler flag on other platforms. Match the baseline instruction set to the backend under

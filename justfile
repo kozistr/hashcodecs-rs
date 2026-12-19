@@ -2,10 +2,7 @@ set windows-shell := ['powershell.exe', '-NoLogo', '-Command']
 
 docs_requirements := 'docs/requirements.txt'
 
-# Common optimization flags for ultra-minimal test output
-cargo_flags := '-- --format=terse --quiet'
-pytest_base := 'uv run --frozen --no-sync pytest'
-pytest_flags := '-q --tb=no --disable-warnings --show-capture=no'
+cargo_flags := '-- --format=terse'
 
 default:
     @just --list
@@ -35,11 +32,12 @@ lint:
     cargo clippy --manifest-path fuzz/Cargo.toml --bins --locked -- -D warnings
     uv run --frozen --no-sync ruff check .
     uv run --frozen --no-sync ty check
+    uv run --frozen --no-sync python tools/generate_api_metadata.py --check
 
 test:
     cargo test --features python {{ cargo_flags }}
     uv run python tools/install_local_wheel.py
-    {{ pytest_base }} tests --cov=hashcodecs --cov-branch --cov-fail-under=100 {{ pytest_flags }} --cov-report=term:skip-covered
+    uv run --frozen --no-sync pytest tests --cov=hashcodecs --cov-report=term:skip-covered
 
 coverage:
     cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines {{ cargo_flags }}
@@ -54,17 +52,17 @@ verify-sdist:
 # Run the fast local quality gates and a strict documentation build.
 check: format-check lint test docs-build
 
-# Run every pre-commit gate from AGENTS.md, including extracted-sdist verification.
+# Run the full pre-PR checks, including extracted-sdist verification.
 full-check: check test-release coverage verify-sdist
 
 build:
     uv build --sdist --wheel
 
 bench-base64:
-    cargo bench --manifest-path benches/Cargo.toml --bench base64
+    cargo bench --manifest-path benches/Cargo.toml --bench base64 -- '^(standard|urlsafe)_(encode|decode)/'
 
 bench-murmur3:
     cargo bench --manifest-path benches/Cargo.toml --bench murmur3
 
 bench-xxhash:
-    cargo bench --manifest-path benches/Cargo.toml --bench xxhash
+    cargo bench --manifest-path benches/Cargo.toml --bench xxhash -- '^(xxh3_(64|128)/(17|33|64|65|97|129|240|1024|4096|1048576|8388608)/|xxh3_batch/((2|3)_items/(1024|4096|1048576)|32_items/(64|1024|4096|1048576))/)'

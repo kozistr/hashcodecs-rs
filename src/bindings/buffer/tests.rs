@@ -142,7 +142,7 @@ fn reject_noncontiguous_exports() {
     Python::initialize();
     Python::attach(|py| {
         let view = py.eval(c"memoryview(b'abcdef')[::2]", None, None).unwrap();
-        let error = buffer_bytes_like(&view, "s", true).err().unwrap();
+        let error = buffer_bytes_like(&view, Some("s"), true).err().unwrap();
         assert!(error.is_instance_of::<PyBufferError>(py));
 
         #[cfg(Py_3_12)]
@@ -152,10 +152,10 @@ fn reject_noncontiguous_exports() {
                 None,
                 None,
             ).unwrap();
-            let error = buffer_bytes_like(&exporter, "s", true).err().unwrap();
+            let error = buffer_bytes_like(&exporter, Some("s"), true).err().unwrap();
             assert!(error.is_instance_of::<PyBufferError>(py));
             assert_eq!(
-                buffer_bytes_like(&exporter, "s", false)
+                buffer_bytes_like(&exporter, Some("s"), false)
                     .unwrap()
                     .stable_bytes(),
                 b"ace"
@@ -209,7 +209,7 @@ fn encode_string_subclasses() {
         let value = py
             .eval(c"type('Text', (str,), {} )('YWJj')", None, None)
             .unwrap();
-        let input = ascii_or_bytes(py, &value, "s").unwrap();
+        let input = ascii_or_bytes(&value, "s").unwrap();
         assert_eq!(input.stable_bytes(), b"YWJj");
     });
 }

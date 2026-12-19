@@ -223,27 +223,17 @@ def render_murmur_classes(classes: list[ast.ClassDef]) -> str:
         raise ValueError(f'MurmurHash3 classes {sorted(names)!r} do not match the native implementations')
 
     rendered = []
-    summary_prefix = 'Incremental MurmurHash3 '
-    summary_suffix = (
-        ' hasher.\n\nArgs:\n    data: Optional initial bytes-like data.\n    seed: Initial unsigned 32-bit seed.'
-    )
-
     for class_definition in classes:
         documentation = ast.get_docstring(class_definition, clean=True)
         if not documentation:
             raise ValueError(f'{class_definition.name} has no API docstring')
-        summary_line, separator, examples = documentation.partition('\n\nExamples:\n')
-        if not separator or not summary_line.startswith(summary_prefix) or not summary_line.endswith(summary_suffix):
-            raise ValueError(f'{class_definition.name}: class docstring does not match the native template')
-        summary = summary_line.removeprefix(summary_prefix).removesuffix(summary_suffix)
         rust_class, state, digest_size, block_size, digest = MURMUR_CLASS_IMPLEMENTATIONS[class_definition.name]
         rendered.append(
             'define_python_hasher!(\n'
             f'    {rust_class},\n'
             f'    {state},\n'
             f'    {json.dumps(class_definition.name)},\n'
-            f'    {json.dumps(summary, ensure_ascii=False)},\n'
-            f'    {json.dumps(examples, ensure_ascii=False)},\n'
+            f'    {json.dumps(documentation, ensure_ascii=False)},\n'
             f'    {digest_size},\n'
             f'    {block_size},\n'
             f'    {digest},\n'

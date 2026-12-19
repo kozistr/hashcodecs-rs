@@ -13,7 +13,6 @@ readme = "README.md"
 include = [
     "/generated/**",
     "/src/**",
-    "/benches/**",
     "/tests/sanitizers.rs",
     "/build.rs",
     "/rustfmt.toml",

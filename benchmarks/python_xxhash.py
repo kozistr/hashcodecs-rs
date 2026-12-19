@@ -50,7 +50,7 @@ def benchmark_thresholds(item_sizes: list[int], thresholds_kib: list[int], csv_p
             {max(1, threshold * 1024 // size + delta) for threshold in thresholds_kib for delta in (-1, 0, 1)}
         )
         for count in counts:
-            # Independent allocations with distinct contents avoid the repeated-object cache shortcut.
+            # Use independent inputs with distinct contents for each batch.
             items = [index.to_bytes(8, 'little')[:size] + data(max(0, size - 8)) for index in range(count)]
             for bits in (64, 128):
                 one_shot = getattr(hashcodecs_xxhash, f'xxh3_{bits}')

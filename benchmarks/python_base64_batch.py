@@ -57,6 +57,7 @@ def benchmark_into(
     returned_rate: float | None = None,
 ) -> None:
     written = ours()
+    assert written == [len(value) for value in expected]
     assert [bytes(output[:length]) for output, length in zip(outputs, written, strict=True)] == expected
 
     total_size = item_size * batch_size
@@ -188,6 +189,7 @@ def decode_operations(
 def check_result(name: str, result: object, expected: list[bytes], outputs: list[bytearray]) -> None:
     if name == 'batch-into':
         assert isinstance(result, list)
+        assert result == [len(value) for value in expected]
         assert [bytes(output[:length]) for output, length in zip(outputs, result, strict=True)] == expected
     else:
         assert result == expected

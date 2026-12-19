@@ -49,7 +49,7 @@ def test_custom_equals(encoded: bytes, altchars: bytes) -> None:
             base64.b64decode_into(encoded, bytearray(16), altchars)
     else:
         assert base64.b64decode(encoded, altchars) == expected
-        output = bytearray(len(expected))
+        output = bytearray(b'\xa5' * len(expected))
         assert base64.b64decode_into(encoded, output, altchars) == len(expected)
         assert output == expected
 
@@ -61,7 +61,7 @@ def _outcome(
 
 
 def _into_outcome(value: bytes | bytearray, altchars: bytes | None, validate: bool) -> Observation:
-    output = bytearray(len(value))
+    output = bytearray(b'\xa5' * len(value))
 
     def decode_into() -> bytes:
         written = base64.b64decode_into(value, output, altchars, validate=validate)

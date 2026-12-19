@@ -1,8 +1,5 @@
 //! x86-64 cache-topology policy for memory-bound encoding kernels.
 
-#[cfg(target_arch = "x86")]
-use std::arch::x86::{__cpuid, __cpuid_count};
-#[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::{__cpuid, __cpuid_count};
 
 pub(in crate::base64) fn cached_input_limit() -> Option<usize> {

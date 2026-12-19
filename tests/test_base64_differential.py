@@ -1,7 +1,6 @@
 import base64 as stdlib_base64
 import binascii
 import random
-import re
 import sys
 from collections.abc import Callable
 from functools import partial
@@ -12,8 +11,11 @@ from base64_compat_harness import (
     AltcharsHook,
     Invocation,
     Observation,
+    Raised,
+    Returned,
     SentinelError,
     observe,
+    observe_call,
 )
 
 import hashcodecs.base64 as base64
@@ -35,19 +37,9 @@ def test_decode_all_bytes(validate: bool) -> None:
     for template in templates:
         for value in range(256):
             encoded = template.replace(b'{}', bytes([value]))
-            assert _decode_result(base64.b64decode, encoded, validate) == _decode_result(
-                stdlib_base64.b64decode, encoded, validate
+            assert _configured_result(base64.b64decode, encoded, validate=validate) == _configured_result(
+                stdlib_base64.b64decode, encoded, validate=validate
             )
-
-
-def _decode_result(function: Callable[..., bytes], encoded: bytes, validate: bool) -> Observation:
-    return observe(
-        lambda: Invocation(
-            lambda: function(encoded, validate=validate),
-            [],
-            SentinelError('sentinel'),
-        )
-    )
 
 
 @pytest.mark.parametrize(
@@ -76,22 +68,26 @@ def test_decode_symbol_runs(altchars: bytes | None, length: int) -> None:
     for prefix in (b'', b'!A!', b'!AA!', b'!AAA!'):
         for tail in (b'', b'=', b'==', b'===', b'!AA==AAAA==', b'A=!=A==AAAA', b'!AAAA', b'!A'):
             encoded = prefix + run + tail
-            try:
-                expected = stdlib_b64decode(encoded, altchars)
-            except binascii.Error as error:
-                with pytest.raises(binascii.Error, match=f'^{re.escape(str(error))}$'):
-                    base64.b64decode(encoded, altchars)
+            reference = observe_call(partial(stdlib_b64decode, encoded, altchars))
+            assert observe_call(partial(base64.b64decode, encoded, altchars)) == reference
+            if isinstance(reference.outcome, Raised):
+                assert reference.outcome.type is binascii.Error
                 continue
 
-            assert base64.b64decode(encoded, altchars) == expected
+            expected = reference.outcome.value
+            assert isinstance(expected, bytes)
             for extra in (0, 7):
                 output = bytearray(b'\xa5' * (len(expected) + extra))
-                assert base64.b64decode_into(encoded, output, altchars) == len(expected)
+                actual = observe_call(partial(base64.b64decode_into, encoded, output, altchars))
+                assert actual.outcome == Returned(int, len(expected))
+                assert actual.warnings == reference.warnings
                 assert output == expected + b'\xa5' * extra
             if expected:
                 output = bytearray(b'\xa5' * (len(expected) - 1))
-                with pytest.raises(ValueError, match='Base64 output requires'):
-                    base64.b64decode_into(encoded, output, altchars)
+                actual = observe_call(partial(base64.b64decode_into, encoded, output, altchars))
+                assert isinstance(actual.outcome, Raised)
+                assert actual.outcome.type is ValueError
+                assert 'Base64 output requires' in actual.outcome.message
                 assert output == b'\xa5' * (len(expected) - 1)
 
 
@@ -110,20 +106,8 @@ def test_altchar_classes() -> None:
         for payload in payloads:
             assert base64.b64encode(payload, altchars) == stdlib_base64.b64encode(payload, altchars), altchars
         for encoded in inputs:
-            expected = observe(
-                lambda encoded=encoded, altchars=altchars: Invocation(
-                    lambda: stdlib_base64.b64decode(encoded, altchars, validate=True),
-                    [],
-                    SentinelError('sentinel'),
-                )
-            )
-            actual = observe(
-                lambda encoded=encoded, altchars=altchars: Invocation(
-                    lambda: base64.b64decode(encoded, altchars, validate=True),
-                    [],
-                    SentinelError('sentinel'),
-                )
-            )
+            expected = observe_call(partial(stdlib_b64decode, encoded, altchars, validate=True))
+            actual = observe_call(partial(base64.b64decode, encoded, altchars, validate=True))
             assert actual == expected, (altchars, encoded)
 
 
@@ -180,13 +164,7 @@ def _configured_result(
     *args: object,
     **kwargs: object,
 ) -> Observation:
-    return observe(
-        lambda: Invocation(
-            lambda: function(encoded, *args, **kwargs),
-            [],
-            SentinelError('sentinel'),
-        )
-    )
+    return observe_call(partial(function, encoded, *args, **kwargs))
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')

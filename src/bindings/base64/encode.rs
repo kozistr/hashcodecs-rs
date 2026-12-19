@@ -8,9 +8,8 @@ use pyo3::types::{PyByteArray, PyBytes};
 
 use super::staging::{pybytes_with_len, with_output_ptr};
 use crate::base64::{
-    CustomEncodeAlphabet, STANDARD_ALPHABET, encode_to_ptr, encode_to_ptr_cached,
-    encode_to_ptr_with_custom_alphabet, encode_wrapped_to_ptr_cached, encode_wrapped_to_ptr_custom,
-    encoded_len,
+    CustomEncodeAlphabet, STANDARD_ALPHABET, encode_to_ptr, encode_to_ptr_with_custom_alphabet,
+    encode_wrapped_to_ptr_cached, encode_wrapped_to_ptr_custom, encoded_len,
 };
 use crate::bindings::buffer::{
     BytesLike, binascii_contiguous_bytes_like_exported, contiguous_bytes_like,
@@ -193,7 +192,7 @@ fn encode_padded_bytes<'py>(
     let (output, ()) = unsafe {
         pybytes_with_len(py, encoded_len(input.len()), |output| {
             let address = output as usize;
-            let encode = move || encode_to_ptr(input, address as *mut u8, urlsafe);
+            let encode = move || encode_to_ptr::<false>(input, address as *mut u8, urlsafe);
 
             if input.len() >= BASE64_DETACH_THRESHOLD {
                 py.detach(encode);
@@ -370,11 +369,7 @@ unsafe fn encode_unwrapped_ptr<const CACHED: bool>(
 unsafe fn encode_ptr<const CACHED: bool>(input: &[u8], output: *mut u8, alphabet: &EncodeAlphabet) {
     match alphabet {
         EncodeAlphabet::Standard | EncodeAlphabet::UrlSafe => {
-            if CACHED {
-                unsafe { encode_to_ptr_cached(input, output, alphabet.is_urlsafe()) };
-            } else {
-                unsafe { encode_to_ptr(input, output, alphabet.is_urlsafe()) };
-            }
+            unsafe { encode_to_ptr::<CACHED>(input, output, alphabet.is_urlsafe()) };
         }
         EncodeAlphabet::Custom(alphabet) => unsafe {
             encode_to_ptr_with_custom_alphabet(input, output, alphabet, CACHED)
@@ -535,7 +530,7 @@ pub(super) fn urlsafe_b64encode_into(
     output: &Bound<'_, PyByteArray>,
     padded: Argument,
 ) -> PyResult<usize> {
-    let input = contiguous_bytes_like_exported(s, "s")?;
+    let input = contiguous_bytes_like_exported(s, Some("s"))?;
     let padded = padded.truthy(py)?;
     let input = input.into_stable_after_callbacks(true)?;
     encode_into(
@@ -587,7 +582,7 @@ pub(super) fn b64encode<'py>(
                         return false;
                     }
 
-                    encode_to_ptr(input, output, false);
+                    encode_to_ptr::<false>(input, output, false);
                     true
                 })
             })

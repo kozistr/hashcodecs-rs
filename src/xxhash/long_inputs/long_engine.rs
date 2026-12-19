@@ -75,17 +75,17 @@ impl<'input> LongInput<'input> {
     }
 
     #[inline(always)]
-    #[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     pub(in crate::xxhash) fn regular_stripes(self) -> usize {
         (self.len() - 1) / 64
     }
 }
 
-#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[derive(Clone, Copy, Debug)]
 pub(in crate::xxhash) struct LongBatch<'input, const N: usize>([LongInput<'input>; N]);
 
-#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 impl<'input, const N: usize> LongBatch<'input, N> {
     #[inline(always)]
     pub(in crate::xxhash) fn into_inputs(self) -> [LongInput<'input>; N] {
@@ -98,13 +98,13 @@ impl<'input, const N: usize> LongBatch<'input, N> {
     }
 }
 
-#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[derive(Clone, Copy, Debug)]
 pub(in crate::xxhash) struct LongRun<'batch, 'input> {
     inputs: &'batch [&'input [u8]],
 }
 
-#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 impl<'batch, 'input> LongRun<'batch, 'input> {
     #[inline(always)]
     pub(in crate::xxhash) fn new(inputs: &'batch [&'input [u8]]) -> Option<Self> {
@@ -133,27 +133,18 @@ impl<'batch, 'input> LongRun<'batch, 'input> {
     }
 
     #[inline(always)]
-    pub(in crate::xxhash) fn batch2(self, index: usize) -> LongBatch<'input, 2> {
-        LongBatch([self.input(index), self.input(index + 1)])
+    pub(in crate::xxhash) fn batch2(self) -> LongBatch<'input, 2> {
+        LongBatch([self.input(0), self.input(1)])
     }
 
     #[inline(always)]
-    pub(in crate::xxhash) fn batch3(self, index: usize) -> LongBatch<'input, 3> {
-        LongBatch([
-            self.input(index),
-            self.input(index + 1),
-            self.input(index + 2),
-        ])
+    pub(in crate::xxhash) fn batch3(self) -> LongBatch<'input, 3> {
+        LongBatch([self.input(0), self.input(1), self.input(2)])
     }
 
     #[inline(always)]
-    pub(in crate::xxhash) fn batch4(self, index: usize) -> LongBatch<'input, 4> {
-        LongBatch([
-            self.input(index),
-            self.input(index + 1),
-            self.input(index + 2),
-            self.input(index + 3),
-        ])
+    pub(in crate::xxhash) fn batch4(self) -> LongBatch<'input, 4> {
+        LongBatch([self.input(0), self.input(1), self.input(2), self.input(3)])
     }
 }
 
@@ -415,17 +406,10 @@ impl LongEngine {
         derived.unwrap_or(&DEFAULT_SECRET)
     }
 
-    #[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     #[inline(always)]
     pub(in crate::xxhash) fn has_batch_kernel(&self) -> bool {
-        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-        {
-            self.avx2_available
-        }
-        #[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
-        {
-            false
-        }
+        self.avx2_available
     }
 
     #[inline(always)]
@@ -439,64 +423,43 @@ impl LongEngine {
         }
     }
 
-    #[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    /// # Safety
+    /// The engine must have an available AVX2 batch kernel.
     #[inline(always)]
-    pub(in crate::xxhash) fn accumulate_batch2(
+    pub(in crate::xxhash) unsafe fn accumulate_batch2(
         &self,
         inputs: LongBatch<'_, 2>,
         secret: &Secret,
     ) -> [[u64; 8]; 2] {
-        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-        if self.avx2_available {
-            return unsafe { x86::avx2_batch::accumulate_batch2(inputs.into_inputs(), secret) };
-        }
-
-        let [first, second] = inputs.into_inputs();
-        [
-            self.accumulate(first, secret),
-            self.accumulate(second, secret),
-        ]
+        debug_assert!(self.has_batch_kernel());
+        unsafe { x86::avx2_batch::accumulate_batch2(inputs.into_inputs(), secret) }
     }
 
-    #[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    /// # Safety
+    /// The engine must have an available AVX2 batch kernel.
     #[inline(always)]
-    pub(in crate::xxhash) fn accumulate_batch3(
+    pub(in crate::xxhash) unsafe fn accumulate_batch3(
         &self,
         inputs: LongBatch<'_, 3>,
         secret: &Secret,
     ) -> [[u64; 8]; 3] {
-        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-        if self.avx2_available {
-            return unsafe { x86::avx2_batch::accumulate_batch3(inputs.into_inputs(), secret) };
-        }
-
-        let [first, second, third] = inputs.into_inputs();
-        [
-            self.accumulate(first, secret),
-            self.accumulate(second, secret),
-            self.accumulate(third, secret),
-        ]
+        debug_assert!(self.has_batch_kernel());
+        unsafe { x86::avx2_batch::accumulate_batch3(inputs.into_inputs(), secret) }
     }
 
-    #[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    /// # Safety
+    /// The engine must have an available AVX2 batch kernel.
     #[inline(always)]
-    pub(in crate::xxhash) fn accumulate_batch4(
+    pub(in crate::xxhash) unsafe fn accumulate_batch4(
         &self,
         inputs: LongBatch<'_, 4>,
         secret: &Secret,
     ) -> [[u64; 8]; 4] {
-        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-        if self.avx2_available {
-            return unsafe { x86::avx2_batch::accumulate_batch4(inputs.into_inputs(), secret) };
-        }
-
-        let [first, second, third, fourth] = inputs.into_inputs();
-        [
-            self.accumulate(first, secret),
-            self.accumulate(second, secret),
-            self.accumulate(third, secret),
-            self.accumulate(fourth, secret),
-        ]
+        debug_assert!(self.has_batch_kernel());
+        unsafe { x86::avx2_batch::accumulate_batch4(inputs.into_inputs(), secret) }
     }
 
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]

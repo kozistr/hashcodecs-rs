@@ -39,11 +39,10 @@ def test_decode_aliases_and_urlsafe_errors() -> None:
     with pytest.raises(binascii.Error):
         base64.b64decode_into(shared, shared)
 
-    output = bytearray([0xA5] * 2)
-    assert base64.b64decode_into(b'AA', output, validate=False, padded=False) == 1
-    assert output == bytearray(b'\x00\xa5')
-    assert base64.b64decode_into(b'AA!', output, validate=False, padded=False) == 1
-    assert output == bytearray(b'\x00\xa5')
+    for encoded in (b'AA', b'AA!'):
+        output = bytearray(b'\xa5' * 2)
+        assert base64.b64decode_into(encoded, output, validate=False, padded=False) == 1
+        assert output == b'\x00\xa5'
 
     for encoded, padded in ((b'-_8=', True), (b'-_8', False)):
         output = bytearray([0xA5])
@@ -136,34 +135,32 @@ def test_lenient_avx2_retry_bounds(valid_symbols: int, altchars: bytes | None) -
 
 
 def test_into_arguments() -> None:
-    encoded = bytearray([0xA5] * 12)
-    assert base64.b64encode_into(b'abc', encoded) == 4
-    assert encoded[:4] == b'YWJj'
-    assert encoded[4:] == bytearray([0xA5] * 8)
-    assert base64.b64encode_into(bytearray(b'abc'), encoded) == 4
-    assert base64.standard_b64encode_into(b'abc', encoded) == 4
-    assert hashcodecs.b64encode_into(b'\xfb\xff', encoded, b'@#') == 4
-    assert encoded[:4] == b'@#8='
-    assert hashcodecs.b64encode_into(b'\xfb\xff', encoded, b'/+') == 4
-    assert encoded[:4] == b'/+8='
-    assert base64.b64encode_into(b'\xfb\xff', encoded, b'+/') == 4
-    assert encoded[:4] == b'+/8='
-    assert base64.urlsafe_b64encode_into(b'\xfb\xff', encoded) == 4
-    assert encoded[:4] == b'-_8='
+    encode_cases: tuple[tuple[Callable[[bytearray], int], bytes], ...] = (
+        (lambda output: base64.b64encode_into(b'abc', output), b'YWJj'),
+        (lambda output: base64.b64encode_into(bytearray(b'abc'), output), b'YWJj'),
+        (lambda output: base64.standard_b64encode_into(b'abc', output), b'YWJj'),
+        (lambda output: hashcodecs.b64encode_into(b'\xfb\xff', output, b'@#'), b'@#8='),
+        (lambda output: hashcodecs.b64encode_into(b'\xfb\xff', output, b'/+'), b'/+8='),
+        (lambda output: base64.b64encode_into(b'\xfb\xff', output, b'+/'), b'+/8='),
+        (lambda output: base64.urlsafe_b64encode_into(b'\xfb\xff', output), b'-_8='),
+    )
+    for encode, expected in encode_cases:
+        encoded = bytearray(b'\xa5' * 12)
+        assert encode(encoded) == len(expected)
+        assert encoded == expected + b'\xa5' * (12 - len(expected))
 
-    decoded = bytearray([0xA5] * 8)
-    assert base64.b64decode_into(b'Y W\nJj', decoded) == 3
-    assert decoded[:3] == b'abc'
-    assert decoded[3:] == bytearray([0xA5] * 5)
-    assert base64.standard_b64decode_into(b'YWJj', decoded) == 3
-    assert hashcodecs.b64decode_into(b'@#8=', decoded, b'@#', validate=True) == 2
-    assert decoded[:2] == b'\xfb\xff'
-    assert base64.b64decode_into(b'+/8=', decoded, b'+/', validate=True) == 2
-    assert decoded[:2] == b'\xfb\xff'
-    assert base64.urlsafe_b64decode_into(b'-_8=', decoded) == 2
-    assert decoded[:2] == b'\xfb\xff'
-    assert base64.b64decode_into(b'YWJj', decoded, b'-_', padded=False) == 3
-    assert decoded[:3] == b'abc'
+    decode_cases: tuple[tuple[Callable[[bytearray], int], bytes], ...] = (
+        (lambda output: base64.b64decode_into(b'Y W\nJj', output), b'abc'),
+        (lambda output: base64.standard_b64decode_into(b'YWJj', output), b'abc'),
+        (lambda output: hashcodecs.b64decode_into(b'@#8=', output, b'@#', validate=True), b'\xfb\xff'),
+        (lambda output: base64.b64decode_into(b'+/8=', output, b'+/', validate=True), b'\xfb\xff'),
+        (lambda output: base64.urlsafe_b64decode_into(b'-_8=', output), b'\xfb\xff'),
+        (lambda output: base64.b64decode_into(b'YWJj', output, b'-_', padded=False), b'abc'),
+    )
+    for decode, expected in decode_cases:
+        decoded = bytearray(b'\xa5' * 8)
+        assert decode(decoded) == len(expected)
+        assert decoded == expected + b'\xa5' * (8 - len(expected))
 
     with pytest.raises(ValueError, match='requires 4 bytes'):
         base64.b64encode_into(b'abc', bytearray(3))
@@ -227,7 +224,7 @@ def test_lenient_output_bounds() -> None:
     expected = stdlib_base64.b64decode(encoded)
     assert len(expected) == 93
 
-    exact = bytearray(len(expected))
+    exact = bytearray(b'\xa5' * len(expected))
     assert base64.b64decode_into(encoded, exact) == len(expected)
     assert exact == expected
 
@@ -249,7 +246,7 @@ def test_lenient_output_bounds() -> None:
 )
 def test_lenient_counter_widths(encoded: bytes) -> None:
     expected = stdlib_base64.b64decode(encoded, validate=False)
-    output = bytearray(len(expected))
+    output = bytearray(b'\xa5' * len(expected))
 
     written = base64.b64decode_into(encoded, output, validate=False)
 

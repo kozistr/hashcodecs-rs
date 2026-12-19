@@ -25,7 +25,7 @@ Move byte-heavy work into Rust without changing your Python inputs. `hashcodecs`
 
 - Base64 encode and decode with standard, URL-safe, padded, unpadded, wrapped, and canonical modes.
 - MurmurHash3 x86-32, x86-128, and x64-128 with one-shot and incremental APIs.
-- Bit-for-bit compatible XXH3-64 and XXH3-128 with prepared seeds and allocating and allocation-free native batch APIs.
+- Bit-for-bit compatible XXH3-64 and XXH3-128 with prepared Rust seeds, Rust batch callbacks, and native Python batches.
 - Caller-managed `*_into` outputs for allocation-sensitive workloads.
 - Runtime dispatch across AVX-512, AVX2, SSE4.1, SSSE3, NEON, and scalar implementations where applicable.
 - Direct CPython buffer handling for `bytes`, `bytearray`, and `memoryview` inputs.
@@ -60,8 +60,8 @@ assert xxh3_128_batch([b'hello', b'world']) == [
 
 ### Reusable outputs
 
-`*_into` functions write into caller-managed `bytearray` storage and return the number of bytes written. XXH3 batch
-outputs are packed little-endian digests.
+`*_into` functions write into caller-managed `bytearray` storage. Base64 batches return one byte count per item.
+Other reusable-output functions return the total bytes written. XXH3 batch outputs are packed little-endian digests.
 
 ```python
 import hashcodecs.base64 as base64
@@ -193,40 +193,13 @@ Read the focused cases, commands, and values in [BENCHMARK.md](BENCHMARK.md). Re
 
 ### Reproduce
 
-Comparison crates and Python packages are development-only dependencies and are not included in consumer builds.
-
-```sh
-cargo bench --manifest-path benches/Cargo.toml --bench base64
-cargo bench --manifest-path benches/Cargo.toml --bench murmur3
-cargo bench --manifest-path benches/Cargo.toml --bench xxhash
-cargo bench --manifest-path benches/Cargo.toml --bench crossover
-
-uv sync --python 3.15.0t --frozen --group benchmark --no-install-project
-uv run --python 3.15.0t --frozen --no-sync python tools/install_local_wheel.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_base64.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_base64_batch.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_calls.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_murmur3.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_xxhash.py
-```
-
-The Python benchmarks expose focused modes such as `--into`, `--lenient`, `--bytearray-input`, `--memoryview-input`,
-`--sliced-memoryview-input`, `--buffer-inputs`, `--incremental`, `--large`, and `--hashcodecs-only`. All scripts also
-accept `--samples` and `--minimum-sample-seconds`; use `--help` on a benchmark script for its supported modes and
-defaults.
-
-For the same-ISA Windows XXH3 comparison shown above, rebuild the C baseline with:
-
-```powershell
-$env:CFLAGS='/O2 /arch:AVX2'
-cargo clean -p xxhash-c-sys
-cargo bench --manifest-path benches/Cargo.toml --bench xxhash
-```
+Comparison crates and Python packages are development-only dependencies. See [BENCHMARK.md](BENCHMARK.md) for
+pinned workloads, chart reproduction commands, and diagnostic benchmarks.
 
 ## Performance snapshot
 
 With CPython 3.15.0t, `hashcodecs.xxh3_64` processes a 1 MiB input at 82.39 GiB/s on Windows 10. The Base64 batch
-API reaches 5.53 GiB/s for encoding and 5.17 GiB/s for decoding 256 B items in batches of 64 on Linux (WSL 2).
+API reaches 5.61 GiB/s for encoding and 5.33 GiB/s for decoding 256 B items in batches of 64 on Linux (WSL 2).
 Each run pins one logical CPU and uses 15 samples with a 0.2-second minimum per sample. Read the
 [benchmark details](BENCHMARK.md) and [raw comparison results](docs/benchmarks/results.csv).
 
@@ -249,7 +222,7 @@ just check
 ```
 
 `just check` builds and reinstalls the current wheel before running Python tests. Run `just full-check` before
-committing to also check release builds, Rust core coverage, and the extracted source distribution.
+opening a pull request to also check release builds, Rust core coverage, and the extracted source distribution.
 
 Optimized paths are also checked with differential fuzzing, Kani, strict-provenance Miri, AddressSanitizer, and
 MemorySanitizer in CI.
@@ -260,8 +233,7 @@ Version 1.x keeps the documented Python API stable under the
 [compatibility policy](docs/compatibility.md). Release wheels target CPython 3.10 through 3.15 on manylinux x86-64,
 macOS 11+ ARM64, and Windows x86-64. CPython 3.14t and 3.15t receive free-threaded wheels on the same platforms.
 
-The Rust crate and Python package share one release version. The documented Python API follows the compatibility
-policy below. See [Security Policy](SECURITY.md) for vulnerability reporting.
+The Rust crate and Python package share one release version. See [Security Policy](SECURITY.md) for vulnerability reporting.
 
 ## References
 

@@ -5,7 +5,7 @@ use std::arch::x86::*;
 #[allow(clippy::wildcard_imports, reason = "architecture intrinsic vocabulary")]
 use std::arch::x86_64::*;
 
-use super::scalar::is_lenient_symbol;
+use super::scalar::{self, is_lenient_symbol};
 use crate::base64::{STANDARD_HIGH_CLASSES, STANDARD_LOW_CLASSES_COMPLEMENT};
 
 macro_rules! define_symbol_count_avx2 {
@@ -135,13 +135,7 @@ pub(in crate::bindings::base64) fn translate_avx2(
         offset += 32;
     }
 
-    for byte in &mut input[offset..] {
-        if *byte == source0 {
-            *byte = target0;
-        } else if *byte == source1 {
-            *byte = target1;
-        }
-    }
+    scalar::translate(&mut input[offset..], source0, target0, source1, target1);
 }
 
 #[target_feature(enable = "avx2")]
@@ -286,13 +280,7 @@ pub(in crate::bindings::base64) fn translate_sse2(
         offset += 16;
     }
 
-    for byte in &mut input[offset..] {
-        if *byte == source0 {
-            *byte = target0;
-        } else if *byte == source1 {
-            *byte = target1;
-        }
-    }
+    scalar::translate(&mut input[offset..], source0, target0, source1, target1);
 }
 
 #[target_feature(enable = "sse2")]

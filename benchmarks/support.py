@@ -101,6 +101,7 @@ def measure(
         assert result == expected
     for _, reference in references:
         assert result == reference()
+    del result
     rate = throughput(operation, input_size)
     rates = [] if hashcodecs_only else [(label, throughput(reference, input_size)) for label, reference in references]
     return rate, rates

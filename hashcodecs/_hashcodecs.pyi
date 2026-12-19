@@ -30,7 +30,8 @@ def b64encode(
 
     Raises:
         TypeError: An argument has an unsupported type.
-        ValueError: altchars is not exactly two bytes or wrapcol is negative.
+        ValueError: wrapcol is negative or altchars is not length two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> b64encode(b'hello')
@@ -57,7 +58,8 @@ def b64encode_batch(items: list[_ReadableBufferT], altchars: ReadableBuffer | No
 
     Raises:
         TypeError: items is not a list or an item is not bytes-like.
-        ValueError: altchars is not exactly two bytes.
+        ValueError: altchars is not length two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> b64encode_batch([b'one', b'two'])
@@ -89,8 +91,9 @@ def b64encode_batch_into(
     Raises:
         TypeError: A container, input item, or destination has an invalid type.
         ValueError: The list lengths differ, two entries use the same
-            destination, a destination is too small, or altchars is not exactly
-            two bytes.
+            destination, a destination is too small, or altchars is not length
+            two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> outputs = [bytearray(4), bytearray(4)]
@@ -127,8 +130,9 @@ def b64encode_into(
 
     Raises:
         TypeError: An argument has an unsupported type.
-        ValueError: The destination is too small, altchars is not exactly two
-            bytes, or wrapcol is negative.
+        ValueError: The destination is too small, wrapcol is negative, or
+            altchars is not length two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> output = bytearray(12)
@@ -141,7 +145,7 @@ def b64encode_into(
 def b64decode(
     s: str | ReadableBuffer,
     altchars: str | ReadableBuffer | None = None,
-    validate: bool = ...,
+    validate: bool | None = ...,
     *,
     padded: bool = True,
     ignorechars: ReadableBuffer = ...,
@@ -157,11 +161,13 @@ def b64decode(
         s: ASCII text or bytes-like Base64 data.
         altchars: Two characters replacing "+" and "/", or None for the
             standard alphabet.
-        validate: If true, reject bytes outside the alphabet. The function uses
-            lenient mode by default unless the caller supplies ignorechars.
+        validate: If true, reject bytes outside the alphabet and ignorechars.
+            Omitting validate selects strict mode when ignorechars is supplied.
+            False or None selects lenient mode.
         padded: If true, require normal padding and complete four-byte groups.
             If false, accept a final group without padding.
-        ignorechars: Bytes permitted outside the alphabet in lenient mode.
+        ignorechars: Bytes permitted outside the alphabet. Supplying this
+            option selects strict mode when validate is omitted.
         canonical: Reject non-zero unused bits in the final Base64 quantum.
 
     Returns:
@@ -170,7 +176,8 @@ def b64decode(
     Raises:
         binascii.Error: The input has invalid Base64 data, padding, or tail bits.
         TypeError: An argument has an unsupported type.
-        ValueError: Text input is not ASCII or altchars is not length two.
+        ValueError: Text input is not ASCII or altchars is not length two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> b64decode(b'aGVsbG8=', validate=True)
@@ -203,7 +210,8 @@ def b64decode_batch(
     Raises:
         binascii.Error: An item contains invalid Base64 data or padding.
         TypeError: items is not a list or an item has an invalid type.
-        ValueError: Text is not ASCII or altchars is not length two.
+        ValueError: Text is not ASCII or altchars is not length two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> b64decode_batch([b'b25l', b'dHdv'], validate=True)
@@ -239,7 +247,8 @@ def b64decode_batch_into(
         TypeError: A container, item, or destination has an invalid type.
         ValueError: The lists differ in length or two entries use the same
             destination. The function also raises this error if a destination
-            is too small, text is not ASCII, or altchars is not length two.
+            is too small, text is not ASCII, or altchars is not length two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> outputs = [bytearray(3), bytearray(3)]
@@ -254,7 +263,7 @@ def b64decode_into(
     s: str | ReadableBuffer,
     output: bytearray,
     altchars: str | ReadableBuffer | None = None,
-    validate: bool = ...,
+    validate: bool | None = ...,
     *,
     padded: bool = True,
     ignorechars: ReadableBuffer = ...,
@@ -275,11 +284,13 @@ def b64decode_into(
         output: Destination bytearray with room for the complete result.
         altchars: Two characters replacing "+" and "/", or None for the
             standard alphabet.
-        validate: If true, reject bytes outside the alphabet. The function uses
-            lenient mode by default unless the caller supplies ignorechars.
+        validate: If true, reject bytes outside the alphabet and ignorechars.
+            Omitting validate selects strict mode when ignorechars is supplied.
+            False or None selects lenient mode.
         padded: If true, require padding and complete four-byte groups. If
             false, accept a final group without padding.
-        ignorechars: Bytes permitted outside the alphabet in lenient mode.
+        ignorechars: Bytes permitted outside the alphabet. Supplying this
+            option selects strict mode when validate is omitted.
         canonical: Reject non-zero unused bits in the final Base64 quantum.
 
     Returns:
@@ -289,7 +300,8 @@ def b64decode_into(
         binascii.Error: The input has invalid Base64 data, padding, or tail bits.
         TypeError: An argument has an unsupported type.
         ValueError: The destination is too small, text is not ASCII, or
-            altchars is not length two.
+            altchars is not length two on Python 3.15+.
+        AssertionError: altchars is not length two on Python 3.10-3.14.
 
     Examples:
         >>> output = bytearray(8)

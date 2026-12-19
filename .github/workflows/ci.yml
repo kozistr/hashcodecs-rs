@@ -105,9 +105,11 @@ jobs:
           tool: cargo-llvm-cov
 
       - name: Check Rust core line coverage
-        run: |
-          cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines
-          cargo llvm-cov report --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path coverage.xml
+        run: cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines
+
+      - name: Generate Rust coverage report
+        if: ${{ !inputs.skip_coverage_upload }}
+        run: cargo llvm-cov report --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path coverage.xml
 
       - name: Upload Rust coverage to Codecov
         if: ${{ !inputs.skip_coverage_upload }}
@@ -155,7 +157,10 @@ jobs:
           python_libdir="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
           LD_LIBRARY_PATH="$python_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
             uv run --no-sync cargo test --release --features python --lib
-          cargo llvm-cov report --release --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path rust-bindings-coverage.xml
+
+          if [[ '${{ inputs.skip_coverage_upload }}' != 'true' ]]; then
+            cargo llvm-cov report --release --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path rust-bindings-coverage.xml
+          fi
 
       - name: Upload Rust binding coverage to Codecov
         if: ${{ !inputs.skip_coverage_upload }}
@@ -243,7 +248,7 @@ jobs:
           CARGO_TARGET_DIR: target
         run: |
           for python_version in 3.12 3.15t; do
-            uv run --python "$python_version" --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report="xml:coverage-$python_version.xml"
+            uv run --python "$python_version" --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage-$python_version.xml' }}"
           done
 
       - name: Upload Python coverage to Codecov
@@ -460,7 +465,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Test Python API and coverage
-        run: uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report=xml:coverage.xml
+        run: uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage.xml' }}"
 
       - name: Upload Python coverage to Codecov
         if: ${{ !inputs.skip_coverage_upload }}

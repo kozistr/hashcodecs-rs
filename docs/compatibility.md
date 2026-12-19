@@ -27,5 +27,4 @@ support for targets outside this table.
 ## Rust API
 
 The crates.io crate and PyPI package share one release version. The Rust API follows Cargo's Semantic Versioning
-conventions. Before 1.0, minor releases may contain breaking Rust API changes; changes that affect Rust users are
-documented in the changelog.
+conventions. Changes that affect Rust users are documented in the changelog.

@@ -194,8 +194,11 @@ fn b64decode_with_alphabet(input: &[u8], urlsafe: bool) -> Result<Vec<u8>, Base6
     // Two tail quartets provide at least four bytes even with padding. Bit 3
     // detects them before or after removing the padded quartet.
     let output_has_scalar_tail_room = (input.len() | simd_len) & 8 != 0;
-    let alloc_padding =
-        usize::from(simd_len >= 16 && !output_has_scalar_tail_room) * DECODE_STORE_PADDING;
+    let alloc_padding = usize::from(
+        cfg!(any(target_arch = "x86", target_arch = "x86_64"))
+            && simd_len >= 16
+            && !output_has_scalar_tail_room,
+    ) * DECODE_STORE_PADDING;
     let mut output = allocate_uninitialized_output(layout.output_len + alloc_padding);
 
     let alphabet = if urlsafe {

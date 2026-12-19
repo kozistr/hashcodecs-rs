@@ -105,7 +105,7 @@ pub(super) fn parse_altchars(
     };
 
     let bytes = if allow_text {
-        ascii_or_bytes(py, value, "altchars")?
+        ascii_or_bytes(value, "altchars")?
     } else {
         contiguous_bytes_like(value, "altchars")?
     };

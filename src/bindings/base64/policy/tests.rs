@@ -10,7 +10,6 @@ fn prepared_policy() -> PreparedPolicy {
         alphabet: None,
         validation: Validation::Lenient,
         padding: Padding::Padded,
-        ignorechars_specified: false,
         ignored: None,
         canonical: false,
     }
@@ -84,7 +83,7 @@ fn select_decode_routes() {
                 altchars: Some(*b"@#"),
                 warning_altchars: Some(*b"@#"),
                 validation: Validation::Strict,
-                ignorechars_specified: true,
+                ignored: Some(IgnoredBytes::default()),
                 ..prepared_policy()
             },
             false,
@@ -93,7 +92,7 @@ fn select_decode_routes() {
         ),
         (
             PreparedPolicy {
-                ignorechars_specified: true,
+                ignored: Some(IgnoredBytes::default()),
                 ..prepared_policy()
             },
             false,
@@ -102,7 +101,7 @@ fn select_decode_routes() {
         ),
         (
             PreparedPolicy {
-                ignorechars_specified: true,
+                ignored: Some(IgnoredBytes::default()),
                 ..prepared_policy()
             },
             true,
@@ -117,7 +116,7 @@ fn select_decode_routes() {
             policy.altchars,
             policy.validation,
             policy.padding,
-            policy.ignorechars_specified,
+            policy.ignored.is_some(),
             policy.canonical,
         );
     }

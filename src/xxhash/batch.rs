@@ -1,11 +1,11 @@
-#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 use super::long_inputs::{LongBatch, LongRun};
 use super::long_inputs::{LongEngine, LongInput, Secret, finalize_long_64, finalize_long_128};
 use super::one_shot::{xxh3_64, xxh3_128};
 
 macro_rules! emit_long_group {
     ($name:ident, $size:literal, $(($acc:ident, $index:literal)),+ $(,)?) => {
-        #[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
         #[inline(always)]
         fn $name<T, F, O>(
             secret: &Secret,
@@ -102,15 +102,17 @@ pub(super) fn hash_each_input_with_secret<T, S, H, F, O>(
     // of production builds on architectures that process inputs individually.
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     if engine.has_batch_kernel() {
-        hash_input_runs(
-            &inputs[index..],
-            seed,
-            short,
-            (_medium, finalize),
-            engine,
-            secret,
-            output,
-        );
+        unsafe {
+            hash_input_runs(
+                &inputs[index..],
+                seed,
+                short,
+                (_medium, finalize),
+                engine,
+                secret,
+                output,
+            );
+        }
 
         return;
     }
@@ -126,9 +128,11 @@ pub(super) fn hash_each_input_with_secret<T, S, H, F, O>(
     }
 }
 
-#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+/// # Safety
+/// `engine` must have an available AVX2 batch kernel.
 #[inline(always)]
-fn hash_input_runs<T, S, H, F, O>(
+unsafe fn hash_input_runs<T, S, H, F, O>(
     inputs: &[&[u8]],
     seed: u64,
     short: S,
@@ -153,16 +157,16 @@ fn hash_input_runs<T, S, H, F, O>(
         };
 
         if run.len() == 4 {
-            let group = run.batch4(0);
-            let accumulators = engine.accumulate_batch4(group, secret);
+            let group = run.batch4();
+            let accumulators = unsafe { engine.accumulate_batch4(group, secret) };
             emit_long_group4(secret, group, accumulators, finalize, &mut output);
         } else if run.len() == 3 {
-            let group = run.batch3(0);
-            let accumulators = engine.accumulate_batch3(group, secret);
+            let group = run.batch3();
+            let accumulators = unsafe { engine.accumulate_batch3(group, secret) };
             emit_long_group3(secret, group, accumulators, finalize, &mut output);
         } else if run.len() == 2 {
-            let group = run.batch2(0);
-            let accumulators = engine.accumulate_batch2(group, secret);
+            let group = run.batch2();
+            let accumulators = unsafe { engine.accumulate_batch2(group, secret) };
             emit_long_group2(secret, group, accumulators, finalize, &mut output);
         } else {
             let input = run.input(0);

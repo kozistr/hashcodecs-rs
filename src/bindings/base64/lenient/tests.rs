@@ -1,4 +1,6 @@
 use super::*;
+use crate::bindings::base64::policy::{DecodePolicy, PreparedDecoder};
+use crate::bindings::buffer::with_bytearray;
 use crate::bindings::compatibility::python_semantics;
 
 #[test]
@@ -19,18 +21,8 @@ fn snapshot_mutable_input() {
         .unwrap()
         .unwrap();
         assert_eq!(output.as_bytes(), b"abc");
-        assert_eq!(
-            try_decode_lenient_into(
-                &input,
-                &source,
-                None,
-                Padding::Padded,
-                &STANDARD_LENIENT_TABLE,
-                semantics,
-            )
-            .unwrap(),
-            Ok(3)
-        );
+        let prepared = PreparedDecoder::try_new(py, DecodePolicy::standard()).unwrap();
+        assert_eq!(prepared.decode_into(&input, &source, None).unwrap(), 3);
         with_bytearray(&source, || {
             assert_eq!(unsafe { source.as_bytes() }, b"abcJj")
         });

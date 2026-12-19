@@ -11,9 +11,8 @@ use crate::base64::{
     Base64Error, DecodeAlphabet, STANDARD_ALPHABET, decode_layout, decode_unpadded_layout,
     validate_alphabet,
 };
-use crate::bindings::buffer::{BytesLike, with_bytearray};
+use crate::bindings::buffer::BytesLike;
 use crate::bindings::compatibility::PythonSemantics;
-use crate::bindings::objects::{bytearray_data, bytearray_size};
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 
 #[derive(Clone, Copy)]
@@ -131,7 +130,7 @@ impl ConfiguredDecoder {
         }
 
         let custom_alphabet =
-            (altchars.is_some() || policy.alphabet.is_some()) && policy.ignorechars_specified;
+            (altchars.is_some() || policy.alphabet.is_some()) && policy.ignored.is_some();
 
         if custom_alphabet && policy.alphabet.is_none() {
             for byte in b"+/" {
@@ -295,24 +294,16 @@ pub(super) fn translated_strict_decoded_len(
     decode_unpadded_layout(input).map(|layout| layout.output_len())
 }
 
-pub(super) fn decode_configured_strict_into(
+/// # Safety
+/// Keep input and output disjoint. Snapshot mutable inputs on free-threaded builds.
+pub(super) unsafe fn decode_configured_strict_into(
     input: &BytesLike<'_, '_>,
     output: &Bound<'_, PyByteArray>,
     altchars: [u8; 2],
     decoder: &ConfiguredDecoder,
     error_writes: ErrorWrites,
-) -> PyResult<Result<usize, Base64Error>> {
-    if let Some(input) = input.snapshot_for_output(output)? {
-        return decode_configured_strict_into(
-            &BytesLike::OwnedVec(input),
-            output,
-            altchars,
-            decoder,
-            error_writes,
-        );
-    }
-
-    Ok(unsafe {
+) -> Result<usize, Base64Error> {
+    unsafe {
         input.with_bytes_and_output(output, |input, output, provided| {
             if error_writes.validated_prefix_only() {
                 let Some(required) = decoder.decoded_len(input, false) else {
@@ -340,7 +331,7 @@ pub(super) fn decode_configured_strict_into(
                 .decode_checked_to_ptr(input, output, false)
                 .ok_or(Base64Error::InvalidInput)
         })
-    })
+    }
 }
 
 pub(super) fn decode_configured<'py>(
@@ -395,63 +386,30 @@ pub(super) fn decode_configured<'py>(
     }
 }
 
-unsafe fn decode_configured_slice_into(
-    input: &[u8],
-    output: *mut u8,
-    provided: usize,
-    decoder: &ConfiguredDecoder,
-    continue_after_padding: bool,
-) -> Result<usize, Base64Error> {
-    let Some(required) = decoder.decoded_len(input, continue_after_padding) else {
-        return Err(Base64Error::InvalidInput);
-    };
-
-    if provided < required {
-        return Err(Base64Error::OutputTooSmall { required, provided });
-    }
-
-    let written = unsafe { decoder.decode_validated_to_ptr(input, output, continue_after_padding) };
-    debug_assert_eq!(written, required);
-    Ok(written)
-}
-
-pub(super) fn decode_configured_into(
-    _py: Python<'_>,
+/// # Safety
+/// Follow the input stabilization and disjointness requirements of `decode_configured_strict_into`.
+pub(super) unsafe fn decode_configured_into(
     input: &BytesLike<'_, '_>,
     output: &Bound<'_, PyByteArray>,
     decoder: &ConfiguredDecoder,
     semantics: PythonSemantics,
-) -> PyResult<Result<usize, Base64Error>> {
-    #[cfg(Py_GIL_DISABLED)]
-    if let Some(input) = input.snapshot_mutable()? {
-        return decode_configured_into(
-            _py,
-            &BytesLike::OwnedVec(input),
-            output,
-            decoder,
-            semantics,
-        );
-    }
-
+) -> Result<usize, Base64Error> {
     let continue_after_padding = semantics.continues_after_padding;
-
-    if let Some(input) = input.snapshot_for_output(output)? {
-        return Ok(with_bytearray(output, || unsafe {
-            decode_configured_slice_into(
-                &input,
-                bytearray_data(output.as_ptr()),
-                bytearray_size(output.as_ptr()),
-                decoder,
-                continue_after_padding,
-            )
-        }));
-    }
-
-    Ok(unsafe {
+    unsafe {
         input.with_bytes_and_output(output, |input, output, provided| {
-            decode_configured_slice_into(input, output, provided, decoder, continue_after_padding)
+            let Some(required) = decoder.decoded_len(input, continue_after_padding) else {
+                return Err(Base64Error::InvalidInput);
+            };
+
+            if provided < required {
+                return Err(Base64Error::OutputTooSmall { required, provided });
+            }
+
+            let written = decoder.decode_validated_to_ptr(input, output, continue_after_padding);
+            debug_assert_eq!(written, required);
+            Ok(written)
         })
-    })
+    }
 }
 
 trait ScanSink: Sized {

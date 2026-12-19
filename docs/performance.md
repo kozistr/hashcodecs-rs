@@ -50,20 +50,6 @@ The focused lenient benchmark covers MIME whitespace and ignored non-alphabet by
 Benchmarks pin one logical CPU, validate results before timing, and are not run in CI. Run only the relevant group
 when comparing a change.
 
-```sh
-cargo bench --manifest-path benches/Cargo.toml --bench base64
-cargo bench --manifest-path benches/Cargo.toml --bench murmur3
-cargo bench --manifest-path benches/Cargo.toml --bench xxhash
-
-uv sync --python 3.15.0t --frozen --group benchmark --no-install-project
-uv run --python 3.15.0t --frozen --no-sync python tools/install_local_wheel.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_base64.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_base64_batch.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_calls.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_murmur3.py
-uv run --python 3.15.0t --frozen --no-sync python benchmarks/python_xxhash.py
-```
-
 The [benchmark guide](https://github.com/kozistr/hashcodecs-rs/blob/main/BENCHMARK.md) describes the full
 methodology, focused modes, and interpretation notes. The corresponding raw values are available in
 [results.csv](benchmarks/results.csv).

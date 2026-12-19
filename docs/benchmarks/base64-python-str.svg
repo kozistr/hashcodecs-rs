@@ -28,20 +28,20 @@
 <text x="272.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="436.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
 <text x="600.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8 MiB</text>
-<polyline points="108.0,317.9 272.0,249.1 436.0,182.3 600.0,262.1" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="108.0,317.9 272.0,248.5 436.0,182.3 600.0,262.1" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="108.0" cy="317.9" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: returned bytes, 1 KiB, 8.87 GiB/s</title></circle>
 <text x="126.2" y="307.9" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.87</text>
-<circle cx="272.0" cy="249.1" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: returned bytes, 4 KiB, 18.70 GiB/s</title></circle>
-<text x="272.0" y="239.1" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.70</text>
+<circle cx="272.0" cy="248.5" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: returned bytes, 4 KiB, 18.79 GiB/s</title></circle>
+<text x="272.0" y="238.5" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.79</text>
 <circle cx="436.0" cy="182.3" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: returned bytes, 1 MiB, 28.24 GiB/s</title></circle>
 <text x="436.0" y="199.3" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">28.24</text>
 <circle cx="600.0" cy="262.1" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>Standard decode: returned bytes, 8 MiB, 16.84 GiB/s</title></circle>
 <text x="578.5" y="252.1" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">16.84</text>
-<polyline points="108.0,311.5 272.0,250.0 436.0,180.9 600.0,261.7" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="108.0,311.5 272.0,247.3 436.0,180.9 600.0,261.7" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="108.0" cy="311.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: reusable bytearray, 1 KiB, 9.78 GiB/s</title></circle>
 <text x="126.2" y="328.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">9.78</text>
-<circle cx="272.0" cy="250.0" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: reusable bytearray, 4 KiB, 18.57 GiB/s</title></circle>
-<text x="272.0" y="267.0" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.57</text>
+<circle cx="272.0" cy="247.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: reusable bytearray, 4 KiB, 18.96 GiB/s</title></circle>
+<text x="272.0" y="264.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.96</text>
 <circle cx="436.0" cy="180.9" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: reusable bytearray, 1 MiB, 28.44 GiB/s</title></circle>
 <text x="436.0" y="213.9" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">28.44</text>
 <circle cx="600.0" cy="261.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>Standard decode: reusable bytearray, 8 MiB, 16.90 GiB/s</title></circle>
@@ -88,20 +88,20 @@
 <text x="882.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="1046.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
 <text x="1210.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8 MiB</text>
-<polyline points="718.0,323.2 882.0,257.4 1046.0,184.0 1210.0,263.0" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="718.0,323.2 882.0,253.4 1046.0,184.0 1210.0,263.0" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="718.0" cy="323.2" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: returned bytes, 1 KiB, 8.11 GiB/s</title></circle>
 <text x="736.2" y="313.2" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.11</text>
-<circle cx="882.0" cy="257.4" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: returned bytes, 4 KiB, 17.52 GiB/s</title></circle>
-<text x="882.0" y="247.4" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.52</text>
+<circle cx="882.0" cy="253.4" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: returned bytes, 4 KiB, 18.09 GiB/s</title></circle>
+<text x="882.0" y="243.4" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.09</text>
 <circle cx="1046.0" cy="184.0" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: returned bytes, 1 MiB, 28.00 GiB/s</title></circle>
 <text x="1046.0" y="201.0" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">28.00</text>
 <circle cx="1210.0" cy="263.0" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: returned bytes, 8 MiB, 16.71 GiB/s</title></circle>
 <text x="1188.5" y="253.0" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">16.71</text>
-<polyline points="718.0,322.7 882.0,273.9 1046.0,230.8 1210.0,296.4" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="718.0,322.7 882.0,274.5 1046.0,230.8 1210.0,296.4" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="718.0" cy="322.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: reusable bytearray, 1 KiB, 8.18 GiB/s</title></circle>
 <text x="736.2" y="339.7" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.18</text>
-<circle cx="882.0" cy="273.9" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: reusable bytearray, 4 KiB, 15.16 GiB/s</title></circle>
-<text x="882.0" y="290.9" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15.16</text>
+<circle cx="882.0" cy="274.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: reusable bytearray, 4 KiB, 15.07 GiB/s</title></circle>
+<text x="882.0" y="291.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15.07</text>
 <circle cx="1046.0" cy="230.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: reusable bytearray, 1 MiB, 21.32 GiB/s</title></circle>
 <text x="1046.0" y="247.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.32</text>
 <circle cx="1210.0" cy="296.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>URL-safe decode: reusable bytearray, 8 MiB, 11.94 GiB/s</title></circle>

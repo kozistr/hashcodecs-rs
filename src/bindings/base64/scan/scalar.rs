@@ -29,17 +29,7 @@ pub(in crate::bindings::base64) fn symbol_prefix(input: &[u8], altchars: Option<
         .unwrap_or(input.len())
 }
 
-#[cfg(test)]
-pub(in crate::bindings::base64) fn translate_bytes(
-    input: &mut [u8],
-    source0: u8,
-    target0: u8,
-    source1: u8,
-    target1: u8,
-) {
-    translate(input, source0, target0, source1, target1);
-}
-
+#[inline]
 pub(in crate::bindings::base64) fn translate(
     input: &mut [u8],
     source0: u8,

@@ -21,11 +21,10 @@ pub use encode::{
 };
 pub use error::Base64Error;
 
-use alphabet::{
-    DECODE_STORE_PADDING, INVALID_VALUE, MIXED_DECODE, STANDARD_DECODE, URLSAFE_ALPHABET,
-    URLSAFE_DECODE,
-};
+#[cfg(any(test, target_arch = "x86", target_arch = "x86_64"))]
+use alphabet::DECODE_STORE_PADDING;
 pub(crate) use alphabet::{DecodeAlphabet, STANDARD_ALPHABET};
+use alphabet::{INVALID_VALUE, MIXED_DECODE, STANDARD_DECODE, URLSAFE_ALPHABET, URLSAFE_DECODE};
 
 #[cfg(all(feature = "python", any(target_arch = "x86", target_arch = "x86_64")))]
 pub(crate) use decode::{STANDARD_HIGH_CLASSES, STANDARD_LOW_CLASSES_COMPLEMENT};

@@ -119,17 +119,11 @@ jobs:
           fail_ci_if_error: true
 
   rust_binding_coverage:
-    name: ${{ matrix.name }}
+    name: Rust / CPython binding coverage / Python ${{ matrix.python-version }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: Rust / CPython binding coverage / Python 3.10
-            python-version: "3.10"
-          - name: Rust / CPython binding coverage / Python 3.12
-            python-version: "3.12"
-          - name: Rust / CPython binding coverage / Python 3.15t
-            python-version: "3.15t"
+        python-version: ["3.10", "3.12", "3.15t"]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -145,12 +139,8 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.12.5"
           python-version: ${{ matrix.python-version }}
           cache-dependency-glob: uv.lock
-
-      - name: Install test dependencies
-        run: uv sync --no-install-project --frozen
 
       - name: Install Rust coverage tool
         uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
@@ -161,9 +151,7 @@ jobs:
         run: |
           cargo llvm-cov clean --workspace
           eval "$(cargo llvm-cov show-env --export-prefix)"
-          uv build --wheel --out-dir coverage-dist
-          uv pip install --python .venv --reinstall --no-index --find-links coverage-dist hashcodecs
-          uv run --no-sync pytest tests
+          uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests
           python_libdir="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
           LD_LIBRARY_PATH="$python_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
             uv run --no-sync cargo test --release --features python --lib
@@ -246,7 +234,6 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.12.5"
           cache-dependency-glob: uv.lock
 
       - name: Test Python API and coverage
@@ -255,9 +242,7 @@ jobs:
           CARGO_TARGET_DIR: target
         run: |
           for python_version in 3.12 3.15t; do
-            uv sync --python "$python_version" --no-install-project --frozen
-            uv run --python "$python_version" --frozen --no-sync python tools/install_local_wheel.py
-            uv run --python "$python_version" --frozen --no-sync pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report="xml:coverage-$python_version.xml"
+            uv run --python "$python_version" --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report="xml:coverage-$python_version.xml"
           done
 
       - name: Upload Python coverage to Codecov
@@ -388,7 +373,6 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.12.5"
           python-version: "3.12"
           cache-dependency-glob: uv.lock
 
@@ -427,7 +411,6 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.12.5"
           python-version: "3.12"
           cache-dependency-glob: uv.lock
 
@@ -435,51 +418,17 @@ jobs:
         run: python tools/verify_sdist.py
 
   python_test:
-    name: Python / Test / ${{ matrix.name }}
+    name: Python / Test / ${{ matrix.os == 'ubuntu-latest' && 'Linux' || 'Windows' }} / Python ${{ matrix.python-version }}
     strategy:
       fail-fast: true
       matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "3.14t", "3.15t"]
         include:
-          - name: Linux / Python 3.10
-            os: ubuntu-latest
-            python-version: "3.10"
-            upload-coverage: true
-          - name: Linux / Python 3.11
-            os: ubuntu-latest
-            python-version: "3.11"
-            upload-coverage: true
-          - name: Linux / Python 3.12
-            os: ubuntu-latest
+          - os: windows-latest
             python-version: "3.12"
-            upload-coverage: true
-          - name: Linux / Python 3.13
-            os: ubuntu-latest
-            python-version: "3.13"
-            upload-coverage: true
-          - name: Linux / Python 3.14
-            os: ubuntu-latest
-            python-version: "3.14"
-            upload-coverage: true
-          - name: Linux / Python 3.15
-            os: ubuntu-latest
-            python-version: "3.15"
-            upload-coverage: true
-          - name: Linux / Python 3.14t
-            os: ubuntu-latest
-            python-version: "3.14t"
-            upload-coverage: true
-          - name: Linux / Python 3.15t
-            os: ubuntu-latest
+          - os: windows-latest
             python-version: "3.15t"
-            upload-coverage: true
-          - name: Windows / Python 3.12
-            os: windows-latest
-            python-version: "3.12"
-            upload-coverage: true
-          - name: Windows / Python 3.15t
-            os: windows-latest
-            python-version: "3.15t"
-            upload-coverage: true
     runs-on: ${{ matrix.os }}
     env:
       # Use the target directory cached by rust-cache.
@@ -506,24 +455,14 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.12.5"
           python-version: ${{ matrix.python-version }}
           cache-dependency-glob: uv.lock
 
-      - name: Install test dependencies
-        run: uv sync --no-install-project --frozen
-
-      - name: Build Python wheel
-        run: uv build --wheel --out-dir dist
-
-      - name: Install Python wheel
-        run: uv pip install --python .venv --reinstall --no-index --find-links dist hashcodecs
-
       - name: Test Python API and coverage
-        run: uv run --frozen --no-sync pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report=xml:coverage.xml
+        run: uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report=xml:coverage.xml
 
       - name: Upload Python coverage to Codecov
-        if: ${{ matrix.upload-coverage && !inputs.skip_coverage_upload }}
+        if: ${{ !inputs.skip_coverage_upload }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

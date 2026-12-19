@@ -369,6 +369,9 @@ jobs:
       - name: Check Python formatting
         run: uv run --frozen --no-sync ruff format --check .
 
+      - name: Check Python types
+        run: uv run --frozen --no-sync ty check
+
       - name: Check generated API metadata
         run: uv run --frozen --no-sync python tools/generate_api_metadata.py --check
 

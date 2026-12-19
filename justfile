@@ -34,6 +34,7 @@ lint:
     cargo clippy --workspace --all-targets --features python -- -D warnings
     cargo clippy --manifest-path fuzz/Cargo.toml --bins --locked -- -D warnings
     uv run --frozen --no-sync ruff check .
+    uv run --frozen --no-sync ty check
 
 test:
     cargo test --features python {{ cargo_flags }}

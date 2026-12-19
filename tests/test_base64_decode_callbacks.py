@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import base64 as stdlib_base64
 import binascii
 import sys
 from collections.abc import Callable
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, SupportsIndex, cast
 
 import pytest
 from base64_compat_harness import (
@@ -21,6 +23,9 @@ from base64_compat_harness import (
 )
 
 import hashcodecs.base64 as base64
+
+if TYPE_CHECKING:
+    from _typeshed import ReadableBuffer
 
 PYTHON_315 = sys.version_info >= (3, 15)
 
@@ -63,7 +68,9 @@ def test_decode_dispatches_translate_for_bytes_subclasses(
 
     source = Source(b'YWJj')
     if translated == 'é':
-        reference_function = stdlib_base64.urlsafe_b64decode if urlsafe else stdlib_base64.b64decode
+        reference_function = cast(
+            Callable[..., bytes], stdlib_base64.urlsafe_b64decode if urlsafe else stdlib_base64.b64decode
+        )
         reference_args = (source,) if urlsafe else (source, b'-_')
         with pytest.raises(ValueError, match='ASCII') as reference:
             reference_function(*reference_args)
@@ -107,7 +114,7 @@ def test_propagate_input_errors(urlsafe: bool, reusable: bool, hook: str) -> Non
     failure = SentinelError(hook)
 
     class Source(bytes):
-        def __contains__(self, item: object) -> bool:
+        def __contains__(self, item: SupportsIndex | ReadableBuffer) -> bool:
             if hook == 'contains':
                 raise failure
             return super().__contains__(item)
@@ -116,7 +123,7 @@ def test_propagate_input_errors(urlsafe: bool, reusable: bool, hook: str) -> Non
             raise failure
 
     source = Source(b'-_8=')
-    reference = stdlib_base64.urlsafe_b64decode if urlsafe else stdlib_base64.b64decode
+    reference = cast(Callable[..., bytes], stdlib_base64.urlsafe_b64decode if urlsafe else stdlib_base64.b64decode)
     args = (source,) if urlsafe else (source, b'-_')
     with pytest.raises(SentinelError) as expected:
         reference(*args)

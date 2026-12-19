@@ -11,6 +11,8 @@ behind the results, read [Architecture](docs/ARCHITECTURE.md).
 | Operating system | Windows 10 x64 and Linux x86-64 (WSL 2) |
 | Execution | One thread, pinned to one logical CPU |
 | Rust | Criterion, 50 samples per case, release optimization |
+| Rust Base64 baselines | base64 0.23.1, base64-turbo 0.6.3 |
+| Rust MurmurHash3 baselines | murmur3 0.6.1, murmurs 1.0.5, fastmurmur3 0.2.0, mm3h 0.1.3 |
 | Python timing | Median of 15 samples, calibrated to at least 0.2 seconds per sample |
 | Python | Free-threaded CPython 3.15.0 (`3.15t`), GIL disabled |
 | Python baselines | pybase64 1.5.2, mmh3 5.3.0, xxhash 4.0.1 |
@@ -28,10 +30,10 @@ sizes, and output models. These measurements describe this host and workload.
 
 The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart values. Focused updates replace the
 affected series and retain the other measurements, so the charts combine results from multiple runs.
-The Linux measurements use logical CPU 2 and cover the pybase64 series, hashcodecs Rust Base64 decode, the Python
-Base64 encode and ASCII string panels, allocating Python Base64 calls with `bytearray` input, hashcodecs lenient
-decoding with the standard alphabet, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels.
-The Rust Base64 decode values average two Criterion runs.
+The Linux measurements use logical CPU 2 and cover the Rust Base64 and MurmurHash3 charts, the pybase64 series,
+the Python Base64 encode and ASCII string panels, allocating Python Base64 calls with `bytearray` input, hashcodecs
+lenient decoding with the standard alphabet, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels.
+The Rust Base64 and MurmurHash3 charts use Rust 1.100.1.
 The other measurements use Windows.
 
 ## Base64 results

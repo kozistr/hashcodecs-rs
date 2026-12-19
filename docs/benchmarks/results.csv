@@ -1,84 +1,84 @@
 chart,panel,input,implementation,gib_per_second
-Rust Base64 throughput,Standard encode,1 KiB,hashcodecs,26.46
-Rust Base64 throughput,Standard encode,4 KiB,hashcodecs,34.67
-Rust Base64 throughput,Standard encode,1 MiB,hashcodecs,39.03
-Rust Base64 throughput,Standard encode,8 MiB,hashcodecs,31.48
-Rust Base64 throughput,Standard encode,1 KiB,base64,4.82
-Rust Base64 throughput,Standard encode,4 KiB,base64,5.42
-Rust Base64 throughput,Standard encode,1 MiB,base64,4.82
-Rust Base64 throughput,Standard encode,8 MiB,base64,4.07
-Rust Base64 throughput,Standard encode,1 KiB,base64 turbo,25.63
-Rust Base64 throughput,Standard encode,4 KiB,base64 turbo,33.44
-Rust Base64 throughput,Standard encode,1 MiB,base64 turbo,37.90
-Rust Base64 throughput,Standard encode,8 MiB,base64 turbo,31.01
-Rust Base64 throughput,Standard decode,1 KiB,hashcodecs,22.952
-Rust Base64 throughput,Standard decode,4 KiB,hashcodecs,27.344
-Rust Base64 throughput,Standard decode,1 MiB,hashcodecs,28.754
-Rust Base64 throughput,Standard decode,8 MiB,hashcodecs,18.636
-Rust Base64 throughput,Standard decode,1 KiB,base64,3.76
-Rust Base64 throughput,Standard decode,4 KiB,base64,3.98
-Rust Base64 throughput,Standard decode,1 MiB,base64,3.79
-Rust Base64 throughput,Standard decode,8 MiB,base64,3.56
-Rust Base64 throughput,Standard decode,1 KiB,base64 turbo,17.37
-Rust Base64 throughput,Standard decode,4 KiB,base64 turbo,23.28
-Rust Base64 throughput,Standard decode,1 MiB,base64 turbo,20.50
-Rust Base64 throughput,Standard decode,8 MiB,base64 turbo,16.87
-Rust Base64 throughput,URL-safe encode,1 KiB,hashcodecs,26.68
-Rust Base64 throughput,URL-safe encode,4 KiB,hashcodecs,34.04
-Rust Base64 throughput,URL-safe encode,1 MiB,hashcodecs,39.25
-Rust Base64 throughput,URL-safe encode,8 MiB,hashcodecs,31.50
-Rust Base64 throughput,URL-safe encode,1 KiB,base64,4.83
-Rust Base64 throughput,URL-safe encode,4 KiB,base64,5.41
-Rust Base64 throughput,URL-safe encode,1 MiB,base64,4.84
-Rust Base64 throughput,URL-safe encode,8 MiB,base64,4.07
-Rust Base64 throughput,URL-safe encode,1 KiB,base64 turbo,25.59
-Rust Base64 throughput,URL-safe encode,4 KiB,base64 turbo,33.83
-Rust Base64 throughput,URL-safe encode,1 MiB,base64 turbo,37.99
-Rust Base64 throughput,URL-safe encode,8 MiB,base64 turbo,31.05
-Rust Base64 throughput,URL-safe decode,1 KiB,hashcodecs,24.301
-Rust Base64 throughput,URL-safe decode,4 KiB,hashcodecs,28.026
-Rust Base64 throughput,URL-safe decode,1 MiB,hashcodecs,29.508
-Rust Base64 throughput,URL-safe decode,8 MiB,hashcodecs,18.554
-Rust Base64 throughput,URL-safe decode,1 KiB,base64,3.76
-Rust Base64 throughput,URL-safe decode,4 KiB,base64,4.03
-Rust Base64 throughput,URL-safe decode,1 MiB,base64,3.81
-Rust Base64 throughput,URL-safe decode,8 MiB,base64,3.57
-Rust Base64 throughput,URL-safe decode,1 KiB,base64 turbo,17.37
-Rust Base64 throughput,URL-safe decode,4 KiB,base64 turbo,23.16
-Rust Base64 throughput,URL-safe decode,1 MiB,base64 turbo,20.87
-Rust Base64 throughput,URL-safe decode,8 MiB,base64 turbo,17.10
-Rust MurmurHash3 throughput,x86 32-bit,1 KiB,hashcodecs,3.86
-Rust MurmurHash3 throughput,x86 32-bit,4 KiB,hashcodecs,3.77
-Rust MurmurHash3 throughput,x86 32-bit,1 MiB,hashcodecs,3.74
-Rust MurmurHash3 throughput,x86 32-bit,8 MiB,hashcodecs,3.77
-Rust MurmurHash3 throughput,x86 32-bit,1 KiB,murmur3,2.25
-Rust MurmurHash3 throughput,x86 32-bit,4 KiB,murmur3,2.26
-Rust MurmurHash3 throughput,x86 32-bit,1 MiB,murmur3,2.25
-Rust MurmurHash3 throughput,x86 32-bit,8 MiB,murmur3,2.26
-Rust MurmurHash3 throughput,x86 32-bit,1 KiB,murmurs,3.67
-Rust MurmurHash3 throughput,x86 32-bit,4 KiB,murmurs,3.51
-Rust MurmurHash3 throughput,x86 32-bit,1 MiB,murmurs,3.46
-Rust MurmurHash3 throughput,x86 32-bit,8 MiB,murmurs,3.51
+Rust Base64 throughput,Standard encode,1 KiB,hashcodecs,27.72
+Rust Base64 throughput,Standard encode,4 KiB,hashcodecs,35.10
+Rust Base64 throughput,Standard encode,1 MiB,hashcodecs,38.04
+Rust Base64 throughput,Standard encode,8 MiB,hashcodecs,30.91
+Rust Base64 throughput,Standard encode,1 KiB,base64,4.63
+Rust Base64 throughput,Standard encode,4 KiB,base64,5.19
+Rust Base64 throughput,Standard encode,1 MiB,base64,4.59
+Rust Base64 throughput,Standard encode,8 MiB,base64,3.73
+Rust Base64 throughput,Standard encode,1 KiB,base64 turbo,13.11
+Rust Base64 throughput,Standard encode,4 KiB,base64 turbo,17.79
+Rust Base64 throughput,Standard encode,1 MiB,base64 turbo,13.16
+Rust Base64 throughput,Standard encode,8 MiB,base64 turbo,7.93
+Rust Base64 throughput,Standard decode,1 KiB,hashcodecs,25.08
+Rust Base64 throughput,Standard decode,4 KiB,hashcodecs,27.35
+Rust Base64 throughput,Standard decode,1 MiB,hashcodecs,28.94
+Rust Base64 throughput,Standard decode,8 MiB,hashcodecs,18.81
+Rust Base64 throughput,Standard decode,1 KiB,base64,3.69
+Rust Base64 throughput,Standard decode,4 KiB,base64,4.08
+Rust Base64 throughput,Standard decode,1 MiB,base64,3.70
+Rust Base64 throughput,Standard decode,8 MiB,base64,3.42
+Rust Base64 throughput,Standard decode,1 KiB,base64 turbo,19.46
+Rust Base64 throughput,Standard decode,4 KiB,base64 turbo,24.34
+Rust Base64 throughput,Standard decode,1 MiB,base64 turbo,19.54
+Rust Base64 throughput,Standard decode,8 MiB,base64 turbo,11.53
+Rust Base64 throughput,URL-safe encode,1 KiB,hashcodecs,27.54
+Rust Base64 throughput,URL-safe encode,4 KiB,hashcodecs,35.19
+Rust Base64 throughput,URL-safe encode,1 MiB,hashcodecs,37.87
+Rust Base64 throughput,URL-safe encode,8 MiB,hashcodecs,30.60
+Rust Base64 throughput,URL-safe encode,1 KiB,base64,4.80
+Rust Base64 throughput,URL-safe encode,4 KiB,base64,5.30
+Rust Base64 throughput,URL-safe encode,1 MiB,base64,4.57
+Rust Base64 throughput,URL-safe encode,8 MiB,base64,3.83
+Rust Base64 throughput,URL-safe encode,1 KiB,base64 turbo,13.45
+Rust Base64 throughput,URL-safe encode,4 KiB,base64 turbo,17.69
+Rust Base64 throughput,URL-safe encode,1 MiB,base64 turbo,13.05
+Rust Base64 throughput,URL-safe encode,8 MiB,base64 turbo,7.07
+Rust Base64 throughput,URL-safe decode,1 KiB,hashcodecs,23.43
+Rust Base64 throughput,URL-safe decode,4 KiB,hashcodecs,27.82
+Rust Base64 throughput,URL-safe decode,1 MiB,hashcodecs,29.65
+Rust Base64 throughput,URL-safe decode,8 MiB,hashcodecs,18.55
+Rust Base64 throughput,URL-safe decode,1 KiB,base64,3.78
+Rust Base64 throughput,URL-safe decode,4 KiB,base64,4.11
+Rust Base64 throughput,URL-safe decode,1 MiB,base64,3.79
+Rust Base64 throughput,URL-safe decode,8 MiB,base64,3.35
+Rust Base64 throughput,URL-safe decode,1 KiB,base64 turbo,18.73
+Rust Base64 throughput,URL-safe decode,4 KiB,base64 turbo,23.46
+Rust Base64 throughput,URL-safe decode,1 MiB,base64 turbo,18.07
+Rust Base64 throughput,URL-safe decode,8 MiB,base64 turbo,11.80
+Rust MurmurHash3 throughput,x86 32-bit,1 KiB,hashcodecs,3.97
+Rust MurmurHash3 throughput,x86 32-bit,4 KiB,hashcodecs,3.92
+Rust MurmurHash3 throughput,x86 32-bit,1 MiB,hashcodecs,3.91
+Rust MurmurHash3 throughput,x86 32-bit,8 MiB,hashcodecs,3.90
+Rust MurmurHash3 throughput,x86 32-bit,1 KiB,murmur3,2.07
+Rust MurmurHash3 throughput,x86 32-bit,4 KiB,murmur3,2.13
+Rust MurmurHash3 throughput,x86 32-bit,1 MiB,murmur3,2.16
+Rust MurmurHash3 throughput,x86 32-bit,8 MiB,murmur3,2.15
+Rust MurmurHash3 throughput,x86 32-bit,1 KiB,murmurs,3.74
+Rust MurmurHash3 throughput,x86 32-bit,4 KiB,murmurs,3.70
+Rust MurmurHash3 throughput,x86 32-bit,1 MiB,murmurs,3.70
+Rust MurmurHash3 throughput,x86 32-bit,8 MiB,murmurs,3.70
 Rust MurmurHash3 throughput,x86 32-bit,1 KiB,fastmurmur3,
 Rust MurmurHash3 throughput,x86 32-bit,4 KiB,fastmurmur3,
 Rust MurmurHash3 throughput,x86 32-bit,1 MiB,fastmurmur3,
 Rust MurmurHash3 throughput,x86 32-bit,8 MiB,fastmurmur3,
-Rust MurmurHash3 throughput,x86 32-bit,1 KiB,mm3h,3.93
-Rust MurmurHash3 throughput,x86 32-bit,4 KiB,mm3h,3.74
-Rust MurmurHash3 throughput,x86 32-bit,1 MiB,mm3h,3.79
-Rust MurmurHash3 throughput,x86 32-bit,8 MiB,mm3h,3.74
-Rust MurmurHash3 throughput,x86 128-bit,1 KiB,hashcodecs,10.86
-Rust MurmurHash3 throughput,x86 128-bit,4 KiB,hashcodecs,11.29
-Rust MurmurHash3 throughput,x86 128-bit,1 MiB,hashcodecs,11.70
-Rust MurmurHash3 throughput,x86 128-bit,8 MiB,hashcodecs,11.57
-Rust MurmurHash3 throughput,x86 128-bit,1 KiB,murmur3,4.40
-Rust MurmurHash3 throughput,x86 128-bit,4 KiB,murmur3,4.55
-Rust MurmurHash3 throughput,x86 128-bit,1 MiB,murmur3,4.64
-Rust MurmurHash3 throughput,x86 128-bit,8 MiB,murmur3,4.82
-Rust MurmurHash3 throughput,x86 128-bit,1 KiB,murmurs,7.67
-Rust MurmurHash3 throughput,x86 128-bit,4 KiB,murmurs,8.10
-Rust MurmurHash3 throughput,x86 128-bit,1 MiB,murmurs,8.19
-Rust MurmurHash3 throughput,x86 128-bit,8 MiB,murmurs,8.18
+Rust MurmurHash3 throughput,x86 32-bit,1 KiB,mm3h,4.03
+Rust MurmurHash3 throughput,x86 32-bit,4 KiB,mm3h,3.92
+Rust MurmurHash3 throughput,x86 32-bit,1 MiB,mm3h,3.84
+Rust MurmurHash3 throughput,x86 32-bit,8 MiB,mm3h,3.81
+Rust MurmurHash3 throughput,x86 128-bit,1 KiB,hashcodecs,11.03
+Rust MurmurHash3 throughput,x86 128-bit,4 KiB,hashcodecs,11.66
+Rust MurmurHash3 throughput,x86 128-bit,1 MiB,hashcodecs,11.74
+Rust MurmurHash3 throughput,x86 128-bit,8 MiB,hashcodecs,11.68
+Rust MurmurHash3 throughput,x86 128-bit,1 KiB,murmur3,4.47
+Rust MurmurHash3 throughput,x86 128-bit,4 KiB,murmur3,4.72
+Rust MurmurHash3 throughput,x86 128-bit,1 MiB,murmur3,4.76
+Rust MurmurHash3 throughput,x86 128-bit,8 MiB,murmur3,4.66
+Rust MurmurHash3 throughput,x86 128-bit,1 KiB,murmurs,7.55
+Rust MurmurHash3 throughput,x86 128-bit,4 KiB,murmurs,7.91
+Rust MurmurHash3 throughput,x86 128-bit,1 MiB,murmurs,7.92
+Rust MurmurHash3 throughput,x86 128-bit,8 MiB,murmurs,7.96
 Rust MurmurHash3 throughput,x86 128-bit,1 KiB,fastmurmur3,
 Rust MurmurHash3 throughput,x86 128-bit,4 KiB,fastmurmur3,
 Rust MurmurHash3 throughput,x86 128-bit,1 MiB,fastmurmur3,
@@ -87,26 +87,26 @@ Rust MurmurHash3 throughput,x86 128-bit,1 KiB,mm3h,
 Rust MurmurHash3 throughput,x86 128-bit,4 KiB,mm3h,
 Rust MurmurHash3 throughput,x86 128-bit,1 MiB,mm3h,
 Rust MurmurHash3 throughput,x86 128-bit,8 MiB,mm3h,
-Rust MurmurHash3 throughput,x64 128-bit,1 KiB,hashcodecs,12.24
-Rust MurmurHash3 throughput,x64 128-bit,4 KiB,hashcodecs,12.18
-Rust MurmurHash3 throughput,x64 128-bit,1 MiB,hashcodecs,12.31
-Rust MurmurHash3 throughput,x64 128-bit,8 MiB,hashcodecs,12.30
-Rust MurmurHash3 throughput,x64 128-bit,1 KiB,murmur3,6.24
-Rust MurmurHash3 throughput,x64 128-bit,4 KiB,murmur3,6.49
-Rust MurmurHash3 throughput,x64 128-bit,1 MiB,murmur3,6.50
-Rust MurmurHash3 throughput,x64 128-bit,8 MiB,murmur3,6.43
-Rust MurmurHash3 throughput,x64 128-bit,1 KiB,murmurs,8.80
-Rust MurmurHash3 throughput,x64 128-bit,4 KiB,murmurs,8.88
-Rust MurmurHash3 throughput,x64 128-bit,1 MiB,murmurs,8.90
-Rust MurmurHash3 throughput,x64 128-bit,8 MiB,murmurs,8.84
-Rust MurmurHash3 throughput,x64 128-bit,1 KiB,fastmurmur3,9.39
-Rust MurmurHash3 throughput,x64 128-bit,4 KiB,fastmurmur3,9.40
-Rust MurmurHash3 throughput,x64 128-bit,1 MiB,fastmurmur3,9.40
-Rust MurmurHash3 throughput,x64 128-bit,8 MiB,fastmurmur3,9.39
-Rust MurmurHash3 throughput,x64 128-bit,1 KiB,mm3h,9.08
-Rust MurmurHash3 throughput,x64 128-bit,4 KiB,mm3h,9.01
-Rust MurmurHash3 throughput,x64 128-bit,1 MiB,mm3h,9.01
-Rust MurmurHash3 throughput,x64 128-bit,8 MiB,mm3h,8.98
+Rust MurmurHash3 throughput,x64 128-bit,1 KiB,hashcodecs,12.08
+Rust MurmurHash3 throughput,x64 128-bit,4 KiB,hashcodecs,12.41
+Rust MurmurHash3 throughput,x64 128-bit,1 MiB,hashcodecs,12.65
+Rust MurmurHash3 throughput,x64 128-bit,8 MiB,hashcodecs,12.35
+Rust MurmurHash3 throughput,x64 128-bit,1 KiB,murmur3,5.85
+Rust MurmurHash3 throughput,x64 128-bit,4 KiB,murmur3,6.19
+Rust MurmurHash3 throughput,x64 128-bit,1 MiB,murmur3,6.23
+Rust MurmurHash3 throughput,x64 128-bit,8 MiB,murmur3,6.11
+Rust MurmurHash3 throughput,x64 128-bit,1 KiB,murmurs,8.54
+Rust MurmurHash3 throughput,x64 128-bit,4 KiB,murmurs,8.49
+Rust MurmurHash3 throughput,x64 128-bit,1 MiB,murmurs,8.72
+Rust MurmurHash3 throughput,x64 128-bit,8 MiB,murmurs,8.64
+Rust MurmurHash3 throughput,x64 128-bit,1 KiB,fastmurmur3,9.20
+Rust MurmurHash3 throughput,x64 128-bit,4 KiB,fastmurmur3,9.20
+Rust MurmurHash3 throughput,x64 128-bit,1 MiB,fastmurmur3,9.08
+Rust MurmurHash3 throughput,x64 128-bit,8 MiB,fastmurmur3,9.19
+Rust MurmurHash3 throughput,x64 128-bit,1 KiB,mm3h,8.79
+Rust MurmurHash3 throughput,x64 128-bit,4 KiB,mm3h,8.64
+Rust MurmurHash3 throughput,x64 128-bit,1 MiB,mm3h,8.70
+Rust MurmurHash3 throughput,x64 128-bit,8 MiB,mm3h,8.58
 Rust XXH3 throughput,XXH3-64 small inputs,17 B,hashcodecs,14.97
 Rust XXH3 throughput,XXH3-64 small inputs,33 B,hashcodecs,17.98
 Rust XXH3 throughput,XXH3-64 small inputs,65 B,hashcodecs,25.45

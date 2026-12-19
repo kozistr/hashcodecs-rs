@@ -58,8 +58,6 @@ jobs:
       - name: Set up uv
         if: github.event_name == 'workflow_dispatch'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.12.5"
 
       - name: Bump version, commit, and push
         id: version
@@ -196,11 +194,12 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: [cp310, cp311, cp312, cp313, cp314, cp315, cp314t, cp315t]
+        include:
+          - os: macos-latest
+            python: all
     runs-on: ${{ matrix.os }}
-    env:
-      CIBW_BUILD: ${{ matrix.python }}-*
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -219,6 +218,11 @@ jobs:
         with:
           key: wheels-${{ matrix.python }}
 
+      - name: Select Python version
+        if: matrix.python != 'all'
+        shell: bash
+        run: echo "CIBW_BUILD=${{ matrix.python }}-*" >> "$GITHUB_ENV"
+
       - name: Build wheels
         uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
         with:
@@ -230,8 +234,9 @@ jobs:
         run: |
           shopt -s nullglob
           wheels=(dist/*.whl)
-          if [[ "${#wheels[@]}" -ne 1 ]]; then
-            echo "Expected 1 wheel for $RUNNER_OS / $CIBW_BUILD, found ${#wheels[@]}" >&2
+          expected=${{ matrix.python == 'all' && 8 || 1 }}
+          if [[ "${#wheels[@]}" -ne "$expected" ]]; then
+            echo "Expected $expected wheels for $RUNNER_OS / ${{ matrix.python }}, found ${#wheels[@]}" >&2
             exit 1
           fi
 
@@ -253,8 +258,6 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.12.5"
 
       - name: Build source distribution
         run: uv build --sdist --no-sources --out-dir dist
@@ -295,8 +298,6 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.12.5"
 
       - name: Verify distribution set
         shell: bash
@@ -342,8 +343,6 @@ jobs:
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.12.5"
 
       - name: Generate distribution attestations
         uses: astral-sh/attest-action@feb3cb0c981e24ce823147a4d0027be06c8276d5 # v0.0.8

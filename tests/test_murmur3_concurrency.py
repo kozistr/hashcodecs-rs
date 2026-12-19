@@ -14,7 +14,7 @@ FREE_THREADED = not getattr(sys, '_is_gil_enabled', lambda: True)()
 
 
 @pytest.mark.skipif(FREE_THREADED, reason='requires a GIL-enabled CPython build')
-def test_large_murmur3_calls_release_the_gil(assert_releases_gil: GILProgressAssertion) -> None:
+def test_calls_release_gil(assert_releases_gil: GILProgressAssertion) -> None:
     payload = bytes(range(256)) * 257
     for function in (
         hashcodecs.murmur3_32,
@@ -44,8 +44,9 @@ def test_large_murmur3_calls_release_the_gil(assert_releases_gil: GILProgressAss
         (hashcodecs.murmur3_x86_128_digest, murmur3.murmur3_x86_128),
         (hashcodecs.murmur3_x64_128_digest, murmur3.murmur3_x64_128),
     ],
+    ids=['x86_32', 'x86_128', 'x64_128'],
 )
-def test_murmur3_mutable_input_races_are_serialized(
+def test_mutable_input_races(
     one_shot: Callable[[object], object],
     constructor: Callable[..., Any],
     use_memoryview: bool,

@@ -3,7 +3,7 @@ use std::ptr;
 
 #[cfg(Py_GIL_DISABLED)]
 #[test]
-fn exported_readonly_view_retains_backing_owner() {
+fn retain_readonly_owner() {
     Python::initialize();
     Python::attach(|py| {
         let view = py
@@ -27,7 +27,7 @@ fn exported_readonly_view_retains_backing_owner() {
 
 #[cfg(Py_GIL_DISABLED)]
 #[test]
-fn exported_immutable_view_borrows_bytes_slice() {
+fn borrow_immutable_slice() {
     Python::initialize();
     Python::attach(|py| {
         let view = py.eval(c"memoryview(b'_abc_')[1:-1]", None, None).unwrap();
@@ -48,7 +48,7 @@ fn exported_immutable_view_borrows_bytes_slice() {
 }
 
 #[test]
-fn exported_memoryview_retains_immutable_owner() {
+fn retain_memoryview_owner() {
     Python::initialize();
     Python::attach(|py| {
         let owner = PyBytes::new(py, b"abc");
@@ -63,7 +63,7 @@ fn exported_memoryview_retains_immutable_owner() {
 
 #[cfg(Py_GIL_DISABLED)]
 #[test]
-fn exported_view_without_owner_is_snapshotted() {
+fn snapshot_ownerless_view() {
     Python::initialize();
     Python::attach(|py| {
         let source = b"abc";
@@ -215,7 +215,7 @@ fn encode_string_subclasses() {
 }
 
 #[test]
-fn retain_inline_buffer_metadata_after_moves() {
+fn retain_metadata_after_move() {
     Python::initialize();
     Python::attach(|py| {
         for bytes in [b"".as_slice(), b"YWJj"] {
@@ -295,7 +295,7 @@ fn copy_buffer_layouts() {
 }
 
 #[test]
-fn copy_temporary_buffer_without_exporter() {
+fn copy_ownerless_buffer() {
     Python::initialize();
     Python::attach(|py| {
         let source = b"abc";

@@ -31,25 +31,31 @@ fn round_trip_alphabets() {
 
 #[test]
 fn reject_invalid_input() {
-    assert_eq!(b64decode(b"AAAA!AAA"), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decode(b"abc"), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decode(b"A"), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decode(b"A=AA"), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decode(b"AA=A"), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decode(b"===="), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decode(b"Y!=="), Err(Base64Error::InvalidInput));
-    assert_eq!(
-        b64decode(b"AAAAAAAAAAAAAAA!"),
-        Err(Base64Error::InvalidInput)
-    );
-    assert_eq!(
-        b64decode(b"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA!"),
-        Err(Base64Error::InvalidInput)
-    );
+    for input in [
+        b"AAAA!AAA".as_slice(),
+        b"abc",
+        b"A",
+        b"A=AA",
+        b"AA=A",
+        b"====",
+        b"Y!==",
+    ] {
+        assert_eq!(
+            b64decode(input),
+            Err(Base64Error::InvalidInput),
+            "input={input:?}"
+        );
+    }
 
-    let mut invalid_wide = [b'A'; 128];
-    invalid_wide[127] = b'!';
-    assert_eq!(b64decode(&invalid_wide), Err(Base64Error::InvalidInput));
+    for length in [16, 32, 128] {
+        let mut input = vec![b'A'; length];
+        input[length - 1] = b'!';
+        assert_eq!(
+            b64decode(&input),
+            Err(Base64Error::InvalidInput),
+            "length={length}"
+        );
+    }
 }
 
 #[test]
@@ -109,20 +115,31 @@ fn match_random_inputs() {
 
 #[test]
 fn check_length_bounds() {
-    assert_eq!(b64encoded_len(0), Some(0));
-    assert_eq!(b64encoded_len(1), Some(4));
-    assert_eq!(b64encoded_len(2), Some(4));
-    assert_eq!(b64encoded_len(3), Some(4));
-    assert_eq!(b64encoded_len(4), Some(8));
-    assert_eq!(b64encoded_len(usize::MAX), None);
-    assert_eq!(b64decoded_len(b""), Ok(0));
-    assert_eq!(b64decoded_len(b"YQ=="), Ok(1));
-    assert_eq!(b64decoded_len(b"YWI="), Ok(2));
-    assert_eq!(b64decoded_len(b"YWJj"), Ok(3));
-    assert_eq!(b64decoded_len(b"abc"), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decoded_len(b"===="), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decoded_len(b"A==="), Err(Base64Error::InvalidInput));
-    assert_eq!(b64decoded_len(b"AA=A"), Err(Base64Error::InvalidInput));
+    for (length, expected) in [
+        (0, Some(0)),
+        (1, Some(4)),
+        (2, Some(4)),
+        (3, Some(4)),
+        (4, Some(8)),
+        (usize::MAX, None),
+    ] {
+        assert_eq!(b64encoded_len(length), expected, "length={length}");
+    }
+    for (input, expected) in [
+        (b"".as_slice(), 0),
+        (b"YQ==", 1),
+        (b"YWI=", 2),
+        (b"YWJj", 3),
+    ] {
+        assert_eq!(b64decoded_len(input), Ok(expected), "input={input:?}");
+    }
+    for input in [b"abc".as_slice(), b"====", b"A===", b"AA=A"] {
+        assert_eq!(
+            b64decoded_len(input),
+            Err(Base64Error::InvalidInput),
+            "input={input:?}"
+        );
+    }
 }
 
 #[test]

@@ -178,7 +178,7 @@ mod tests {
     use pyo3::exceptions::PyBufferError;
 
     #[test]
-    fn release_retained_prefix_when_next_export_has_an_item_format() {
+    fn release_prefix_on_formatted_export() {
         Python::initialize();
         Python::attach(|py| {
             let items = [
@@ -197,7 +197,7 @@ mod tests {
     }
 
     #[test]
-    fn snapshot_readonly_view_of_mutable_storage() {
+    fn snapshot_readonly_mutable_view() {
         Python::initialize();
         Python::attach(|py| {
             let items = [

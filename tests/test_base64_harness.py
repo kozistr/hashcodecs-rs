@@ -10,7 +10,7 @@ from base64_compat_harness import (
 )
 
 
-def test_harness_exception_details() -> None:
+def test_exception_details() -> None:
     def factory(error: BaseException) -> Callable[[], Invocation]:
         def make() -> Invocation:
             sentinel = SentinelError('sentinel')
@@ -27,7 +27,7 @@ def test_harness_exception_details() -> None:
     assert not first.outcome.is_sentinel
 
 
-def test_harness_return_type() -> None:
+def test_return_type() -> None:
     def observed(value: object) -> Observation:
         return observe(lambda: Invocation(lambda: value, [], SentinelError('sentinel')))
 

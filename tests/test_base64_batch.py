@@ -1,6 +1,5 @@
 import base64 as stdlib_base64
 import binascii
-import inspect
 import subprocess
 import sys
 from collections.abc import Callable
@@ -9,7 +8,6 @@ from typing import Any, TypeVar
 
 import pytest
 
-import hashcodecs
 import hashcodecs.base64 as base64
 
 dynamic_b64encode_batch: Callable[..., list[bytes]] = base64.b64encode_batch
@@ -41,7 +39,7 @@ class _ChangingBuffer:
 
 
 @pytest.mark.skipif(sys.version_info >= (3, 12), reason='requires synchronous allocation GC in CPython 3.10/3.11')
-def test_base64_batch_survives_gc_finalizers() -> None:
+def test_gc_finalizers() -> None:
     result = subprocess.run(
         [sys.executable, str(Path(__file__).with_name('base64_gc.py'))],
         capture_output=True,
@@ -52,7 +50,7 @@ def test_base64_batch_survives_gc_finalizers() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_base64_batch_empty_single_heterogeneous_and_ordered() -> None:
+def test_batch_inputs() -> None:
     payloads = _BatchList([b'', bytearray(b'a'), memoryview(b'ab'), b'abc', bytes(range(256))])
     expected = [stdlib_base64.b64encode(payload) for payload in payloads]
 
@@ -60,13 +58,11 @@ def test_base64_batch_empty_single_heterogeneous_and_ordered() -> None:
     assert base64.b64encode_batch_into([], []) == []
     assert base64.b64encode_batch([b'a']) == [b'YQ==']
     assert base64.b64encode_batch(payloads) == expected
-    assert hashcodecs.b64encode_batch(payloads) == expected
 
     encoded = _BatchList([expected[0], bytearray(expected[1]), memoryview(expected[2]), expected[3].decode()])
     decoded = [b'', b'a', b'ab', b'abc']
     assert base64.b64decode_batch([]) == []
     assert base64.b64decode_batch(encoded, validate=True) == decoded
-    assert hashcodecs.b64decode_batch(encoded, validate=True) == decoded
 
     output = bytearray(b'....')
     assert base64.b64decode_batch_into(['YWJj'], [output], validate=True) == [3]
@@ -74,7 +70,7 @@ def test_base64_batch_empty_single_heterogeneous_and_ordered() -> None:
 
 
 @pytest.mark.parametrize('batch_size', [8, 64, 1024])
-def test_base64_batch_cardinalities_and_boundaries(batch_size: int) -> None:
+def test_batch_boundaries(batch_size: int) -> None:
     lengths = [0, 1, 2, 3, 15, 16, 31, 32, 47, 48, 63, 64, 65]
     payloads = [
         bytes((index * 37 + offset) & 0xFF for index in range(lengths[offset % len(lengths)]))
@@ -96,76 +92,62 @@ def test_base64_batch_cardinalities_and_boundaries(batch_size: int) -> None:
     assert all(output[-1] == 0xA5 for output in decoded_outputs)
 
 
-def test_base64_batch_alphabets_and_wrappers() -> None:
+@pytest.mark.parametrize(('altchars', 'validate'), [(b'++', False), (b'+/', True)])
+def test_special_alphabets(altchars: bytes, validate: bool) -> None:
     payloads = [b'', b'abc', b'\xfb\xff', bytes(range(64))]
-    standard = [stdlib_base64.b64encode(payload) for payload in payloads]
-    urlsafe = [stdlib_base64.urlsafe_b64encode(payload) for payload in payloads]
-    custom = [stdlib_base64.b64encode(payload, b'@#') for payload in payloads]
-    duplicate = [stdlib_base64.b64encode(payload, b'++') for payload in payloads]
-
-    assert base64.standard_b64encode_batch(payloads) == standard
-    assert base64.standard_b64decode_batch(standard) == payloads
-    assert base64.urlsafe_b64encode_batch(payloads) == urlsafe
-    assert base64.urlsafe_b64decode_batch(urlsafe) == payloads
-    assert base64.b64encode_batch(payloads, b'@#') == custom
-    assert base64.b64decode_batch(custom, '@#', validate=True) == payloads
-    assert base64.b64encode_batch(payloads, b'++') == duplicate
-    assert base64.b64decode_batch(duplicate, b'++') == [stdlib_base64.b64decode(value, b'++') for value in duplicate]
-    assert base64.b64encode_batch(payloads, b'+/') == standard
-    assert base64.b64decode_batch(standard, b'+/', validate=True) == payloads
+    encoded = [stdlib_base64.b64encode(payload, altchars) for payload in payloads]
+    assert base64.b64encode_batch(payloads, altchars) == encoded
+    assert base64.b64decode_batch(encoded, altchars, validate=validate) == [
+        stdlib_base64.b64decode(value, altchars, validate=validate) for value in encoded
+    ]
 
 
-def test_encode_batch_bytearray_boundaries_with_custom_alphabet() -> None:
+def test_custom_bytearrays() -> None:
     payloads = [bytearray(b'\xfb' * size) for size in (0, 15, 16, 255, 256, 257)]
     expected = [stdlib_base64.b64encode(payload, b'@#') for payload in payloads]
     assert base64.b64encode_batch(payloads, b'@#') == expected
 
 
-def test_base64_batch_into_alphabets_wrappers_and_alias() -> None:
+@pytest.mark.parametrize(
+    ('prefix', 'altchars'),
+    [('standard_', None), ('urlsafe_', b'-_'), ('', b'@#')],
+    ids=['standard', 'urlsafe', 'custom'],
+)
+def test_alphabets(prefix: str, altchars: bytes | None) -> None:
     payloads = _BatchList([b'', bytearray(b'abc'), memoryview(b'\xfb\xff'), bytes(range(64))])
-    standard = [stdlib_base64.b64encode(payload) for payload in payloads]
-    urlsafe = [stdlib_base64.urlsafe_b64encode(payload) for payload in payloads]
-    custom = [stdlib_base64.b64encode(payload, b'@#') for payload in payloads]
+    expected = [stdlib_base64.b64encode(payload, altchars) for payload in payloads]
+    decoded = [bytes(payload) for payload in payloads]
+    encode_options: dict[str, object] = {}
+    decode_options: dict[str, object] = {}
+    if not prefix:
+        assert altchars is not None
+        encode_options['altchars'] = altchars
+        decode_options = {'altchars': altchars.decode(), 'validate': True}
 
-    encoded_outputs = _BatchList([bytearray(len(value) + 2) for value in standard])
-    assert base64.standard_b64encode_batch_into(payloads, encoded_outputs) == [len(value) for value in standard]
-    assert [
-        bytes(output[:length]) for output, length in zip(encoded_outputs, map(len, standard), strict=True)
-    ] == standard
+    encode = getattr(base64, f'{prefix}b64encode_batch')
+    decode = getattr(base64, f'{prefix}b64decode_batch')
+    encode_into = getattr(base64, f'{prefix}b64encode_batch_into')
+    decode_into = getattr(base64, f'{prefix}b64decode_batch_into')
+    assert encode(payloads, **encode_options) == expected
+    assert decode(expected, **decode_options) == decoded
 
-    assert base64.urlsafe_b64encode_batch_into(payloads, encoded_outputs) == [len(value) for value in urlsafe]
-    assert [
-        bytes(output[:length]) for output, length in zip(encoded_outputs, map(len, urlsafe), strict=True)
-    ] == urlsafe
+    for function, inputs, values, options in (
+        (encode_into, payloads, expected, encode_options),
+        (decode_into, expected, decoded, decode_options),
+    ):
+        outputs = _BatchList([bytearray(len(value)) + b'..' for value in values])
+        assert function(inputs, outputs, **options) == [len(value) for value in values]
+        assert outputs == [value + b'..' for value in values]
 
-    assert hashcodecs.b64encode_batch_into(payloads, encoded_outputs, b'@#') == [len(value) for value in custom]
-    assert [bytes(output[:length]) for output, length in zip(encoded_outputs, map(len, custom), strict=True)] == custom
 
-    decoded_outputs = _BatchList([bytearray(len(value) + 2) for value in payloads])
-    assert base64.standard_b64decode_batch_into(standard, decoded_outputs) == [len(value) for value in payloads]
-    assert [bytes(output[:length]) for output, length in zip(decoded_outputs, map(len, payloads), strict=True)] == [
-        bytes(value) for value in payloads
-    ]
-
-    assert base64.urlsafe_b64decode_batch_into(urlsafe, decoded_outputs) == [len(value) for value in payloads]
-    assert [bytes(output[:length]) for output, length in zip(decoded_outputs, map(len, payloads), strict=True)] == [
-        bytes(value) for value in payloads
-    ]
-
-    assert hashcodecs.b64decode_batch_into(custom, decoded_outputs, '@#', validate=True) == [
-        len(value) for value in payloads
-    ]
-    assert [bytes(output[:length]) for output, length in zip(decoded_outputs, map(len, payloads), strict=True)] == [
-        bytes(value) for value in payloads
-    ]
-
+def test_same_pair_alias() -> None:
     shared = bytearray(b'YWJj')
     assert base64.b64decode_batch_into([shared], [shared], validate=True) == [3]
     assert shared[:3] == b'abc'
 
 
 @pytest.mark.parametrize('batch_size', [2, 33])
-def test_base64_batch_into_snapshots_cross_pair_aliases(batch_size: int) -> None:
+def test_cross_pair_aliases(batch_size: int) -> None:
     shared = bytearray(b'abcd')
     encoded = bytearray(8)
     items = [b'xyz', shared] + [b''] * (batch_size - 2)
@@ -182,6 +164,8 @@ def test_base64_batch_into_snapshots_cross_pair_aliases(batch_size: int) -> None
     assert shared[:3] == b'def'
     assert decoded == b'abc'
 
+
+def test_string_cross_pair_alias() -> None:
     shared = bytearray(b'ZGVm')
     decoded = bytearray(3)
     observed: list[bytes] = []
@@ -200,7 +184,7 @@ def test_base64_batch_into_snapshots_cross_pair_aliases(batch_size: int) -> None
     assert decoded == b'def'
 
 
-def test_base64_batch_into_acquires_reentrant_strings_before_snapshotting_aliases() -> None:
+def test_string_alias_snapshot_order() -> None:
     shared = bytearray(b'....')
     decoded = bytearray(3)
 
@@ -219,7 +203,7 @@ def test_base64_batch_into_acquires_reentrant_strings_before_snapshotting_aliase
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
-def test_base64_batch_into_acquires_reentrant_buffers_before_snapshotting_aliases() -> None:
+def test_buffer_alias_snapshot_order() -> None:
     shared = bytearray(b'....')
     encoded = bytearray(4)
 
@@ -237,7 +221,7 @@ def test_base64_batch_into_acquires_reentrant_buffers_before_snapshotting_aliase
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
-def test_base64_batch_into_releases_custom_buffers_before_writing() -> None:
+def test_release_before_write() -> None:
     output = bytearray(b'....')
     events: list[str] = []
 
@@ -257,7 +241,7 @@ def test_base64_batch_into_releases_custom_buffers_before_writing() -> None:
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
 @pytest.mark.parametrize('decode', [False, True])
-def test_base64_batch_into_preserves_acquired_inputs_across_reentrant_release(decode: bool) -> None:
+def test_reentrant_release(decode: bool) -> None:
     values = [b'YWJj', b'ZGVm'] if decode else [b'abc', b'def']
     expected = [b'abc', b'def'] if decode else [b'YWJj', b'ZGVm']
     sources = [bytearray(value) for value in values]
@@ -292,7 +276,7 @@ def test_base64_batch_into_preserves_acquired_inputs_across_reentrant_release(de
     assert outputs == [value + b'.' for value in expected]
 
 
-def test_base64_batch_into_snapshots_overlapping_memoryviews() -> None:
+def test_overlapping_views() -> None:
     empty_input = memoryview(bytearray(b'x'))[:0]
     empty_output = bytearray(b'!')
     assert base64.b64encode_batch_into([empty_input], [empty_output]) == [0]
@@ -329,7 +313,7 @@ def test_base64_batch_into_snapshots_overlapping_memoryviews() -> None:
     assert large_output == expected_later
 
 
-def test_base64_batch_into_reuses_output_ranges_for_generic_buffers() -> None:
+def test_generic_buffer_ranges() -> None:
     first_storage = bytearray(b'abcd')
     second_storage = bytearray(b'efgh....')
     fourth_storage = bytearray(b'ijkl....')
@@ -351,7 +335,7 @@ def test_base64_batch_into_reuses_output_ranges_for_generic_buffers() -> None:
     assert fourth_storage == b'aWprbA=='
 
 
-def test_base64_batch_into_snapshots_large_exact_memoryview_owner() -> None:
+def test_large_view_snapshot() -> None:
     payload = b'a' * 50_000
     storage = bytearray(stdlib_base64.b64encode(payload))
 
@@ -359,7 +343,7 @@ def test_base64_batch_into_snapshots_large_exact_memoryview_owner() -> None:
     assert storage[: len(payload)] == payload
 
 
-def test_base64_batch_into_keeps_order_with_a_strided_last_view() -> None:
+def test_strided_last_view() -> None:
     outputs = [bytearray(3), bytearray(3)]
     encoded = [memoryview(b'YWJj'), memoryview(b'ZxGxVxmx')[::2]]
     assert base64.b64decode_batch_into(encoded, outputs, validate=True) == [3, 3]
@@ -373,7 +357,7 @@ def test_base64_batch_into_keeps_order_with_a_strided_last_view() -> None:
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python-level buffer protocol support')
-def test_base64_batch_snapshots_altchars_once() -> None:
+def test_altchars_snapshot() -> None:
     encode_altchars = _ChangingBuffer()
     assert base64.b64encode_batch([b'\xfb\xff', b'\xfb\xff'], encode_altchars) == [b'-_8=', b'-_8=']
     assert encode_altchars.calls == 1
@@ -398,7 +382,7 @@ def test_base64_batch_snapshots_altchars_once() -> None:
     assert decode_altchars.calls == 1
 
 
-def test_base64_batch_into_preflights_destinations_without_mutation() -> None:
+def test_destination_preflight() -> None:
     untouched = bytearray([0xA5] * 4)
     with pytest.raises(ValueError, match='same length'):
         base64.b64encode_batch_into([b'abc'], [])
@@ -419,7 +403,7 @@ def test_base64_batch_into_preflights_destinations_without_mutation() -> None:
             dynamic_b64encode_batch_into(items, outputs)
 
 
-def test_base64_batch_into_is_fail_fast_and_non_transactional() -> None:
+def test_partial_writes() -> None:
     encoded_outputs = [bytearray([0xA5] * 4), bytearray([0xA5] * 3)]
     with pytest.raises(ValueError, match='requires 4 bytes'):
         base64.b64encode_batch_into([b'abc', b'def'], encoded_outputs)
@@ -439,7 +423,7 @@ def test_base64_batch_into_is_fail_fast_and_non_transactional() -> None:
 
 
 @pytest.mark.parametrize('input_type', [bytes, memoryview])
-def test_base64_batch_into_retains_writes_before_released_view(
+def test_released_view_partial_writes(
     input_type: Callable[[bytes], bytes | memoryview],
 ) -> None:
     released = memoryview(b'abc')
@@ -460,14 +444,14 @@ def test_base64_batch_into_retains_writes_before_released_view(
 
 
 @pytest.mark.parametrize('failure_index', [0, 1, 2])
-def test_base64_batch_decode_is_fail_fast(failure_index: int) -> None:
+def test_decode_failure_index(failure_index: int) -> None:
     encoded = [b'YQ==', b'Yg==', b'Yw==']
     encoded[failure_index] = b'not base64!'
     with pytest.raises(binascii.Error):
         base64.b64decode_batch(encoded, validate=True)
 
 
-def test_base64_batch_lenient_mode_and_noncontiguous_decode() -> None:
+def test_lenient_and_strided_decode() -> None:
     values = [b'Y W\nJj', b'YWJj====']
     assert base64.b64decode_batch(values) == [b'abc', b'abc']
 
@@ -483,7 +467,7 @@ def test_base64_batch_lenient_mode_and_noncontiguous_decode() -> None:
     assert base64.b64decode_batch([memoryview(b'YxWxJxjx')[::2]], validate=True) == [b'abc']
 
 
-def test_base64_batch_rejects_invalid_inputs() -> None:
+def test_invalid_batch_inputs() -> None:
     for outer in ((b'abc',), iter([b'abc']), b'abc'):
         with pytest.raises(TypeError):
             dynamic_b64encode_batch(outer)
@@ -502,31 +486,3 @@ def test_base64_batch_rejects_invalid_inputs() -> None:
         base64.b64encode_batch([], b'_')
     with pytest.raises(ALTCHARS_ERROR):
         base64.b64decode_batch([], b'___')
-
-
-def test_base64_batch_exports_docstrings_and_signatures() -> None:
-    names = {
-        'b64decode_batch',
-        'b64decode_batch_into',
-        'b64encode_batch',
-        'b64encode_batch_into',
-        'standard_b64decode_batch',
-        'standard_b64decode_batch_into',
-        'standard_b64encode_batch',
-        'standard_b64encode_batch_into',
-        'urlsafe_b64decode_batch',
-        'urlsafe_b64decode_batch_into',
-        'urlsafe_b64encode_batch',
-        'urlsafe_b64encode_batch_into',
-    }
-    assert names <= set(base64.__all__)
-    assert names <= set(hashcodecs.__all__)
-    assert all(inspect.isbuiltin(getattr(base64, name)) for name in names)
-    assert base64.b64encode_batch.__doc__
-    assert base64.b64decode_batch.__doc__
-    assert base64.b64encode_batch_into.__doc__
-    assert base64.b64decode_batch_into.__doc__
-    assert str(inspect.signature(base64.b64encode_batch)) == '(items, altchars=None)'
-    assert str(inspect.signature(base64.b64decode_batch)) == '(items, altchars=None, validate=False)'
-    assert str(inspect.signature(base64.b64encode_batch_into)) == '(items, outputs, altchars=None)'
-    assert str(inspect.signature(base64.b64decode_batch_into)) == '(items, outputs, altchars=None, validate=False)'

@@ -22,13 +22,13 @@ HasherCase = tuple[Callable[..., Any], Callable[..., bytes], str, int, int]
         (murmur3.murmur3_x86_128, murmur3.murmur3_x86_128_digest, 'murmur3_x86_128', 16, 16),
         (murmur3.murmur3_x64_128, murmur3.murmur3_x64_128_digest, 'murmur3_x64_128', 16, 16),
     ],
-    ids=lambda case: case[2],
+    ids=lambda case: case[2].removeprefix('murmur3_'),
 )
 def hasher_case(request: pytest.FixtureRequest) -> HasherCase:
     return request.param
 
 
-def test_hasher_metadata_and_digest_formats(hasher_case: HasherCase) -> None:
+def test_metadata_and_digest(hasher_case: HasherCase) -> None:
     constructor, one_shot, name, digest_size, block_size = hasher_case
     hasher = constructor(memoryview(b'prefix'), 42)
     assert hasher.update(bytearray(b'-suffix')) is None
@@ -44,7 +44,7 @@ def test_hasher_metadata_and_digest_formats(hasher_case: HasherCase) -> None:
 
 
 @pytest.mark.parametrize('length', [3, 4, 15, 16, 17])
-def test_hasher_copy_preserves_independent_state(hasher_case: HasherCase, length: int) -> None:
+def test_copy_independence(hasher_case: HasherCase, length: int) -> None:
     constructor, one_shot, *_ = hasher_case
     prefix = b'p' * length
     original = constructor(prefix, seed=42)
@@ -58,7 +58,7 @@ def test_hasher_copy_preserves_independent_state(hasher_case: HasherCase, length
     assert snapshot.digest() == one_shot(prefix + b'-snapshot', 42)
 
 
-def test_chunked_updates_match_one_shot_at_block_boundaries(hasher_case: HasherCase) -> None:
+def test_chunk_boundaries(hasher_case: HasherCase) -> None:
     _, one_shot, name, *_ = hasher_case
     constructor = getattr(hashcodecs, name)
 
@@ -70,7 +70,7 @@ def test_chunked_updates_match_one_shot_at_block_boundaries(hasher_case: HasherC
         assert actual.digest() == one_shot(payload, 0xFEEDBEEF), f'{length=}'
 
 
-def test_hasher_rejects_invalid_inputs(hasher_case: HasherCase) -> None:
+def test_invalid_inputs(hasher_case: HasherCase) -> None:
     constructor, *_ = hasher_case
     with pytest.raises(TypeError):
         constructor([1, 2, 3])

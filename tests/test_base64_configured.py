@@ -20,7 +20,7 @@ PYTHON_315 = sys.version_info >= (3, 15)
 
 
 @pytest.mark.parametrize('options', [{}, {'altchars': b'@#'}, {'ignorechars': b'!'}])
-def test_large_discarded_prefix_does_not_reserve_an_input_sized_output(options: dict[str, object]) -> None:
+def test_discarded_prefix_allocation(options: dict[str, object]) -> None:
     encoded = b'!' * (1024 * 1024) + b'YWJj'
     tracemalloc.start()
     try:
@@ -37,7 +37,7 @@ def test_large_discarded_prefix_does_not_reserve_an_input_sized_output(options: 
     + [(altchars, 1, bytearray) for altchars in (None, b'@#', b'==')]
     + [(altchars, 2, memoryview) for altchars in (None, b'@#', b'==')],
 )
-def test_large_lenient_decode_preserves_exact_output_boundaries(
+def test_large_lenient_bounds(
     altchars: bytes | None,
     remainder: int,
     kind: Callable[[bytes], bytes | bytearray | memoryview],
@@ -66,7 +66,7 @@ def _decode_keyword_outcome(
     return observe_call(lambda: function(value, altchars, **kwargs))
 
 
-def test_strict_custom_decode_preserves_detailed_errors_and_capacity_ordering() -> None:
+def test_strict_error_order() -> None:
     def error_outcome(function: Callable[[], object]) -> tuple[type[Exception], str]:
         try:
             function()
@@ -109,9 +109,7 @@ def test_strict_custom_decode_preserves_detailed_errors_and_capacity_ordering() 
         (b'@#', {'ignorechars': b'! \r\n', 'validate': False}),
     ],
 )
-def test_decode_routes_preserve_exact_capacity_suffix_and_aliases(
-    length: int, altchars: bytes | None, kwargs: dict[str, object]
-) -> None:
+def test_route_output_bounds(length: int, altchars: bytes | None, kwargs: dict[str, object]) -> None:
     payload = bytes((index * 37 + 11) & 0xFF for index in range(length))
     encoded = stdlib_base64.b64encode(payload, altchars)
     if kwargs.get('padded') is False:
@@ -135,9 +133,7 @@ def test_decode_routes_preserve_exact_capacity_suffix_and_aliases(
 @pytest.mark.parametrize('prefix_length', [0, 12, 16, 28, 32, 60, 64, 76, 4096])
 @pytest.mark.parametrize('altchars', [None, b'@#', b'=_', b'=='])
 @pytest.mark.parametrize('tail', [b'YQ==AAAA', b'YQ=! =AAAA', b'YQ=AAAA', b'YQ', b'YQ==!'])
-def test_lenient_sizing_preserves_padding_semantics_across_simd_runs(
-    prefix_length: int, altchars: bytes | None, tail: bytes
-) -> None:
+def test_lenient_simd_padding(prefix_length: int, altchars: bytes | None, tail: bytes) -> None:
     encoded = b'A' * prefix_length + b'!\r\n' + tail
     try:
         expected = stdlib_base64.b64decode(encoded, altchars)
@@ -158,14 +154,14 @@ def test_lenient_sizing_preserves_padding_semantics_across_simd_runs(
 
 @pytest.mark.parametrize('validate', [False, True])
 @pytest.mark.parametrize('encoded', [b'AB==', b'AAB=', b'A' * 4096 + b'AB=='])
-def test_configured_canonical_failure_preserves_reusable_output(validate: bool, encoded: bytes) -> None:
+def test_canonical_failure_preserves_output(validate: bool, encoded: bytes) -> None:
     output = bytearray(b'\xa5' * len(encoded))
     with pytest.raises(binascii.Error):
         base64.b64decode_into(encoded, output, validate=validate, canonical=True, ignorechars=b'! \r\n')
     assert output == b'\xa5' * len(encoded)
 
 
-def test_strict_custom_decode_uses_staged_translation() -> None:
+def test_strict_staged_translation() -> None:
     payload = bytes((index * 37 + 11) & 0xFF for index in range(16_385))
     standard = stdlib_base64.b64encode(payload)
     custom = standard.translate(bytes.maketrans(b'+/', b'@#'))
@@ -198,7 +194,7 @@ def test_strict_custom_decode_uses_staged_translation() -> None:
         {'validate': False, 'ignorechars': b''},
     ],
 )
-def test_standard_decode_into_strict_fast_paths(kwargs: dict[str, object]) -> None:
+def test_strict_into_paths(kwargs: dict[str, object]) -> None:
     payload = bytes(range(256)) * 64
     encoded = stdlib_base64.b64encode(payload)
     output = bytearray([0xA5] * (len(payload) + 16))
@@ -217,7 +213,7 @@ def test_standard_decode_into_strict_fast_paths(kwargs: dict[str, object]) -> No
         assert malformed == bytes([0xA5] * 8)
 
 
-def test_configured_decode_native_staging_and_dispatch_paths() -> None:
+def test_native_staging() -> None:
     payload = bytes(range(256)) * 32 + b'native configured decoder tail'
     encoded = stdlib_base64.b64encode(payload)
 
@@ -254,7 +250,7 @@ def test_configured_decode_native_staging_and_dispatch_paths() -> None:
         b'A' * 4095 + b'?',
     ],
 )
-def test_configured_decode_native_rejects_invalid_staging(encoded: bytes) -> None:
+def test_invalid_staging(encoded: bytes) -> None:
     with pytest.raises(binascii.Error):
         base64.b64decode(encoded, ignorechars=b'!')
     output = bytearray([0xA5] * len(encoded))
@@ -281,7 +277,7 @@ def test_configured_decode_native_rejects_invalid_staging(encoded: bytes) -> Non
     ],
 )
 @pytest.mark.parametrize('validate', [None, True])
-def test_strict_explicitly_ignored_equals(
+def test_strict_ignored_equals(
     ignorechars: bytes, encoded: bytes, padded: bool, expected: bytes, validate: bool | None
 ) -> None:
     options = {'ignorechars': ignorechars, 'padded': padded}
@@ -296,7 +292,7 @@ def test_strict_explicitly_ignored_equals(
 
 
 @pytest.mark.parametrize('ignorechars', [b'', b'!', b'!?', b'!?~'])
-def test_configured_decode_native_special_search_widths(ignorechars: bytes) -> None:
+def test_special_search_widths(ignorechars: bytes) -> None:
     encoded = b'Y' + ignorechars + b'WJj'
     assert base64.b64decode(encoded, b'@#', ignorechars=ignorechars) == b'abc'
     output = bytearray(3)
@@ -304,14 +300,14 @@ def test_configured_decode_native_special_search_widths(ignorechars: bytes) -> N
     assert output == b'abc'
 
 
-def test_configured_decode_native_single_altchar_translation() -> None:
+def test_single_altchar_translation() -> None:
     assert base64.b64decode(b'@@8=', b'@/', ignorechars=b'') == b'\xfb\xef'
     output = bytearray(2)
     assert base64.b64decode_into(b'@@8=', output, b'@/', ignorechars=b'') == 2
     assert output == b'\xfb\xef'
 
 
-def test_canonical_unpadded_decode_direct_paths() -> None:
+def test_canonical_unpadded_paths() -> None:
     assert base64.b64decode(b'AAAA', padded=False, canonical=True) == b'\x00\x00\x00'
     output = bytearray(3)
     assert base64.b64decode_into(b'AAAA', output, padded=False, canonical=True) == 3
@@ -322,12 +318,12 @@ def test_canonical_unpadded_decode_direct_paths() -> None:
             base64.b64decode(encoded, b'@#', padded=False, canonical=True)
 
 
-def test_lenient_unpadded_decode_into_checks_final_output_size() -> None:
+def test_unpadded_final_size() -> None:
     with pytest.raises(ValueError, match='requires 1 bytes'):
         base64.b64decode_into(b'AA', bytearray(), validate=False, padded=False)
 
 
-def test_configured_lenient_padding_matches_the_running_cpython() -> None:
+def test_lenient_padding() -> None:
     encoded = b'AA==AAAA'
     kwargs: dict[str, object] = {'validate': False, 'ignorechars': b'!$%&'}
     stdlib_kwargs = kwargs if PYTHON_315 else {'validate': False}

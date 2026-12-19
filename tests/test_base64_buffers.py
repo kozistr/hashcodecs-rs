@@ -19,7 +19,7 @@ dynamic_b64encode_into: Callable[..., int] = base64.b64encode_into
 dynamic_b64decode_into: Callable[..., int] = base64.b64decode_into
 
 
-def test_native_decode_into_handles_aliases_and_urlsafe_errors() -> None:
+def test_decode_aliases_and_urlsafe_errors() -> None:
     assert base64.b64decode(bytearray(b'YWJj'), validate=True, padded=False) == b'abc'
 
     shared = bytearray(b'Y!WJj...')
@@ -57,7 +57,7 @@ def test_native_decode_into_handles_aliases_and_urlsafe_errors() -> None:
     assert output == bytearray([0xA5] * 4)
 
 
-def test_buffer_conversion_uses_the_real_memoryview_type(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_real_memoryview_type(monkeypatch: pytest.MonkeyPatch) -> None:
     encoded = memoryview(b'YWJj')
     payload = memoryview(b'abc')
 
@@ -76,7 +76,7 @@ def test_buffer_conversion_uses_the_real_memoryview_type(monkeypatch: pytest.Mon
         dynamic_b64encode(object())
 
 
-def test_exact_builtin_inputs_and_memoryviews_use_the_native_path() -> None:
+def test_native_builtin_inputs() -> None:
     payload = b'abc'
     encoded = b'YWJj'
     for value in (payload, bytearray(payload), memoryview(payload)):
@@ -108,7 +108,7 @@ def test_exact_builtin_inputs_and_memoryviews_use_the_native_path() -> None:
 
 @pytest.mark.parametrize('length', [1024, 65536, 262144, 1048576])
 @pytest.mark.parametrize('altchars', [None, b'-_', b'@#'])
-def test_sliced_decode_preserves_exact_output_boundaries(length: int, altchars: bytes | None) -> None:
+def test_sliced_decode_bounds(length: int, altchars: bytes | None) -> None:
     payload = (bytes(range(256)) * (length // 256 + 1))[:length]
     encoded = stdlib_base64.b64encode(payload, altchars)
     view = memoryview(b'!' + encoded + b'!')[1:-1]
@@ -122,9 +122,7 @@ def test_sliced_decode_preserves_exact_output_boundaries(length: int, altchars: 
 
 @pytest.mark.parametrize('valid_symbols', [32, 128, 4096])
 @pytest.mark.parametrize('altchars', [None, b'-_', b'@#', b'=='])
-def test_lenient_retry_preserves_suffix_after_avx2_validation_boundary(
-    valid_symbols: int, altchars: bytes | None
-) -> None:
+def test_lenient_avx2_retry_bounds(valid_symbols: int, altchars: bytes | None) -> None:
     encoded = b'A' * valid_symbols + b'!' * 32
     expected = bytes(valid_symbols // 4 * 3)
     output = bytearray(b'~' * (len(expected) + 40))
@@ -137,7 +135,7 @@ def test_lenient_retry_preserves_suffix_after_avx2_validation_boundary(
     assert outputs == [expected + b'~' * 40] * 2
 
 
-def test_into_wrappers_and_argument_errors() -> None:
+def test_into_arguments() -> None:
     encoded = bytearray([0xA5] * 12)
     assert base64.b64encode_into(b'abc', encoded) == 4
     assert encoded[:4] == b'YWJj'
@@ -185,7 +183,7 @@ def test_into_wrappers_and_argument_errors() -> None:
         dynamic_b64decode_into(b'YWJj', memoryview(bytearray(3)))
 
 
-def test_into_snapshots_empty_and_overlapping_inputs() -> None:
+def test_empty_and_overlapping_inputs() -> None:
     empty = bytearray()
     assert base64.b64encode(empty) == b''
     assert base64.b64decode(empty) == b''
@@ -208,7 +206,7 @@ def test_into_snapshots_empty_and_overlapping_inputs() -> None:
 @pytest.mark.parametrize('validate', [False, True])
 @pytest.mark.parametrize('padded', [False, True])
 @pytest.mark.parametrize('view', [False, True])
-def test_decode_into_snapshots_aliases(length: int, validate: bool, padded: bool, view: bool) -> None:
+def test_decode_alias_snapshot(length: int, validate: bool, padded: bool, view: bool) -> None:
     expected = (bytes(range(256)) * (length // 256 + 1))[:length]
     encoded = stdlib_base64.b64encode(expected)
     if not padded:
@@ -222,7 +220,7 @@ def test_decode_into_snapshots_aliases(length: int, validate: bool, padded: bool
     assert output == expected + encoded[length:]
 
 
-def test_lenient_decode_into_uses_final_size_and_preserves_suffix() -> None:
+def test_lenient_output_bounds() -> None:
     # The strict SIMD probe sees 128 structurally aligned bytes, while the
     # lenient decoder discards four invalid bytes and produces only 93 bytes.
     encoded = b'A' * 80 + b'!!!!' + b'A' * 44
@@ -249,7 +247,7 @@ def test_lenient_decode_into_uses_final_size_and_preserves_suffix() -> None:
         b'A' * 28 + b'!!!!',
     ],
 )
-def test_lenient_decode_into_covers_counter_widths(encoded: bytes) -> None:
+def test_lenient_counter_widths(encoded: bytes) -> None:
     expected = stdlib_base64.b64decode(encoded, validate=False)
     output = bytearray(len(expected))
 
@@ -259,6 +257,6 @@ def test_lenient_decode_into_covers_counter_widths(encoded: bytes) -> None:
     assert output == expected
 
 
-def test_lenient_decode_into_exact_eight_symbol_boundary() -> None:
+def test_lenient_eight_symbols() -> None:
     with pytest.raises(ValueError, match='requires 6 bytes'):
         base64.b64decode_into(b'AAAAAAAA', bytearray(5), validate=False)

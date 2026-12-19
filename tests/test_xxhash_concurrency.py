@@ -15,7 +15,7 @@ XXH3_DETACH_THRESHOLD = 256 * 1024
 
 @pytest.mark.skipif(FREE_THREADED, reason='requires a GIL-enabled CPython build')
 @pytest.mark.parametrize('function', [hashcodecs.xxh3_64, hashcodecs.xxh3_128])
-def test_large_xxh3_calls_release_the_gil(
+def test_calls_release_gil(
     function: Callable[..., object],
     assert_releases_gil: GILProgressAssertion,
 ) -> None:
@@ -32,7 +32,7 @@ def test_large_xxh3_calls_release_the_gil(
         (hashcodecs.xxh3_128, hashcodecs.xxh3_128_batch, hashcodecs.xxh3_128_batch_into, 16),
     ],
 )
-def test_large_xxh3_batches_release_the_gil(
+def test_batches_release_gil(
     one_shot: Callable[..., int],
     batch: Callable[..., list[int]],
     batch_into: Callable[..., int],
@@ -56,9 +56,7 @@ def test_large_xxh3_batches_release_the_gil(
 @pytest.mark.skipif(FREE_THREADED, reason='requires a GIL-enabled CPython build')
 @pytest.mark.parametrize('bits', [64, 128])
 @pytest.mark.parametrize('item_size', [0, 1, 64])
-def test_high_cardinality_xxh3_batches_release_the_gil(
-    bits: int, item_size: int, assert_releases_gil: GILProgressAssertion
-) -> None:
+def test_many_items_release_gil(bits: int, item_size: int, assert_releases_gil: GILProgressAssertion) -> None:
     payload = b'x' * item_size
     items = [payload] * 16384
     batch = getattr(hashcodecs, f'xxh3_{bits}_batch')
@@ -72,7 +70,7 @@ def test_high_cardinality_xxh3_batches_release_the_gil(
 
 @pytest.mark.skipif(not FREE_THREADED, reason='requires a free-threaded CPython build')
 @pytest.mark.parametrize('use_memoryview', [False, True], ids=['bytearray', 'memoryview'])
-def test_xxh3_mutable_input_race_is_serialized(use_memoryview: bool) -> None:
+def test_mutable_input_race(use_memoryview: bool) -> None:
     size = 1024 * 1024
     first = b'a' * size
     second = b'b' * size
@@ -100,7 +98,7 @@ def test_xxh3_mutable_input_race_is_serialized(use_memoryview: bool) -> None:
 
 
 @pytest.mark.skipif(not FREE_THREADED, reason='requires a free-threaded CPython build')
-def test_xxh3_batch_mutable_input_race_is_serialized() -> None:
+def test_batch_mutable_input_race() -> None:
     size = 1024 * 1024
     first = b'a' * size
     second = b'b' * size
@@ -129,7 +127,7 @@ def test_xxh3_batch_mutable_input_race_is_serialized() -> None:
 @pytest.mark.skipif(not FREE_THREADED, reason='requires a free-threaded CPython build')
 @pytest.mark.parametrize('bits', [64, 128])
 @pytest.mark.parametrize('count', [8, 16384])
-def test_xxh3_exact_bytes_batches_retain_inputs_during_list_mutation(bits: int, count: int) -> None:
+def test_batch_retains_mutated_list(bits: int, count: int) -> None:
     first = b'a' * 16
     second = b'b' * 16
     items = [bytes(bytearray(first))] * count

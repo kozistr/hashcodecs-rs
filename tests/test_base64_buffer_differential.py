@@ -55,7 +55,7 @@ def test_memoryview_inputs(
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python buffer protocol hooks')
 @pytest.mark.parametrize('direction', ['encode', 'decode'])
-def test_buffer_request_flags_match_cpython(direction: str) -> None:
+def test_buffer_flags(direction: str) -> None:
     events: list[tuple[str, int | None]] = []
     payload = b'abc' if direction == 'encode' else b'YWJj'
 
@@ -79,7 +79,7 @@ def test_buffer_request_flags_match_cpython(direction: str) -> None:
 
 
 @pytest.mark.skipif(sys.version_info < (3, 12), reason='requires Python buffer protocol hooks')
-def test_batch_encode_accepts_simple_buffer() -> None:
+def test_batch_simple_buffer() -> None:
     class SimpleBuffer:
         def __buffer__(self, flags: int) -> memoryview:
             if flags:

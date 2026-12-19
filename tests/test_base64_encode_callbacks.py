@@ -77,7 +77,7 @@ ENCODE_INTO_ACTION_CASES = tuple(
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
 @pytest.mark.parametrize('urlsafe', [False, True])
-def test_python_315_encode_keeps_input_exported_while_converting_padded(urlsafe: bool) -> None:
+def test_padded_callback_retains_input(urlsafe: bool) -> None:
     def run(function: Callable[..., bytes]) -> tuple[type[Exception] | bytes, bytes]:
         source = bytearray(b'abc')
 
@@ -98,7 +98,7 @@ def test_python_315_encode_keeps_input_exported_while_converting_padded(urlsafe:
 
 
 @pytest.mark.skipif(PYTHON_315, reason='CPython 3.15 constructs altchars before acquiring the input')
-def test_legacy_encode_releases_input_export_before_altchars_callbacks() -> None:
+def test_legacy_release_before_altchars() -> None:
     def run(function: Callable[..., bytes]) -> tuple[bytes, bytes]:
         source = bytearray(b'abc')
 
@@ -113,7 +113,7 @@ def test_legacy_encode_releases_input_export_before_altchars_callbacks() -> None
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_python_315_encode_argument_conversion_order_matches_cpython() -> None:
+def test_argument_conversion_order() -> None:
     def run(function: Callable[..., bytes]) -> tuple[bytes, list[str]]:
         events: list[str] = []
 
@@ -184,7 +184,7 @@ def _encode_callback_case(function: Callable[..., bytes]) -> Callable[[], Invoca
 
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
-def test_encode_callback_order() -> None:
+def test_callback_order() -> None:
     expected = observe(_encode_callback_case(stdlib_base64.b64encode))
     actual = observe(_encode_callback_case(base64.b64encode))
     assert actual == expected
@@ -271,7 +271,7 @@ def _encode_action_case(
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
 @pytest.mark.parametrize(('hook', 'action_name'), ENCODE_ACTION_CASES)
-def test_encode_callback_actions(hook: str, action_name: ActionKind) -> None:
+def test_callback_actions(hook: str, action_name: ActionKind) -> None:
     expected = observe(_encode_action_case(stdlib_base64.b64encode, hook, action_name))
     actual = observe(_encode_action_case(base64.b64encode, hook, action_name))
     assert actual == expected
@@ -337,7 +337,7 @@ def _encode_into_action_case(
 
 @pytest.mark.skipif(not PYTHON_315, reason='requires the CPython 3.15 Base64 API')
 @pytest.mark.parametrize(('hook', 'action_name'), ENCODE_INTO_ACTION_CASES)
-def test_encode_destination_actions(
+def test_destination_actions(
     hook: str,
     action_name: ActionKind,
 ) -> None:

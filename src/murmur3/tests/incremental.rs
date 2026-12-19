@@ -73,6 +73,9 @@ fn match_chunked_updates() {
             .collect();
 
         for seed in seeds {
+            let expected32 = murmur3_x86_32(&input, seed);
+            let expected_x86 = murmur3_x86_128(&input, seed);
+            let expected_x64 = murmur3_x64_128(&input, seed);
             for chunk_size in chunk_sizes {
                 let mut x86_32 = Murmur3X86Hasher32::new(seed);
                 let mut x86_128 = Murmur3X86Hasher128::new(seed);
@@ -84,9 +87,21 @@ fn match_chunked_updates() {
                     x64_128.update(chunk);
                 }
 
-                assert_eq!(x86_32.digest(), murmur3_x86_32(&input, seed));
-                assert_eq!(x86_128.digest(), murmur3_x86_128(&input, seed));
-                assert_eq!(x64_128.digest(), murmur3_x64_128(&input, seed));
+                assert_eq!(
+                    x86_32.digest(),
+                    expected32,
+                    "length={length} seed={seed} chunk={chunk_size}"
+                );
+                assert_eq!(
+                    x86_128.digest(),
+                    expected_x86,
+                    "length={length} seed={seed} chunk={chunk_size}"
+                );
+                assert_eq!(
+                    x64_128.digest(),
+                    expected_x64,
+                    "length={length} seed={seed} chunk={chunk_size}"
+                );
             }
         }
     }

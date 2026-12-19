@@ -1,7 +1,7 @@
 //! Base64 decoding API, layout validation, and scalar fallback.
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-use crate::base64::DECODE_STORE_PADDING;
+use crate::base64::alphabet::DECODE_STORE_PADDING;
 use crate::base64::output_buffer::{allocate_uninitialized_output, assume_output_initialized};
 #[cfg(any(feature = "python", test))]
 use crate::base64::runtime_dispatch::decode_standard_validated_with_runtime_backend;

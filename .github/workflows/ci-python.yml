@@ -1,0 +1,111 @@
+name: CI / Python
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      skip_coverage_upload:
+        required: true
+        type: boolean
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  python_quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - &setup_uv
+        name: Set up uv and Python
+        uses: &uv_action astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          cache-dependency-glob: uv.lock
+
+      - name: Install Python development dependencies
+        run: uv sync --no-install-project --frozen
+
+      - name: Check Python lint, formatting, types, and API metadata
+        run: |
+          uv run --frozen --no-sync ruff check .
+          uv run --frozen --no-sync ruff format --check .
+          uv run --frozen --no-sync ty check
+          uv run --frozen --no-sync python tools/generate_api_metadata.py --check
+
+  python_sdist:
+    name: Source Distribution
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+
+      - name: Set up Rust and cache
+        uses: ./.github/actions/setup-rust
+
+      - *setup_uv
+
+      - name: Build and test extracted source distribution
+        run: python tools/verify_sdist.py
+
+  python_test:
+    name: Test / ${{ matrix.os == 'ubuntu-latest' && 'Linux' || 'Windows' }} / Python ${{ matrix.python-version }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "3.14t", "3.15t"]
+        include:
+          - os: windows-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.15t"
+    runs-on: ${{ matrix.os }}
+    env:
+      # Use the target directory cached by rust-cache.
+      CARGO_TARGET_DIR: target
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+    steps:
+      - *checkout
+
+      - name: Set up Rust and cache
+        uses: ./.github/actions/setup-rust
+        with:
+          cache-save-if: ${{ matrix.python-version == '3.12' }}
+
+      - name: Set up uv and Python
+        uses: *uv_action
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache-dependency-glob: uv.lock
+
+      - name: Test Python API and coverage
+        run: >-
+          uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests
+          --cov=hashcodecs --cov-branch --cov-fail-under=100
+          --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage.xml' }}"
+
+      - name: Upload Python coverage to Codecov
+        if: ${{ !inputs.skip_coverage_upload }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
+          flags: python
+          name: python-${{ matrix.os }}-py${{ matrix.python-version }}
+          env_vars: RUNNER_OS,PYTHON_VERSION
+          fail_ci_if_error: true
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}

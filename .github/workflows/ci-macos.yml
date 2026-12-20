@@ -1,0 +1,82 @@
+name: CI / macOS ARM64
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      skip_coverage_upload:
+        required: true
+        type: boolean
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  rust_quality_arm:
+    name: macOS ARM64
+    runs-on: macos-latest
+    env:
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up Rust and cache
+        uses: ./.github/actions/setup-rust
+        with:
+          components: clippy
+
+      - name: Lint and test Rust
+        run: |
+          cargo clippy --workspace --all-targets --features python -- -D warnings
+          cargo test --features python
+
+      - name: Install Rust coverage tool
+        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Check Rust core line coverage
+        run: |
+          # Use one core test binary to avoid conflicting generic coverage maps.
+          if ! cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines; then
+            cargo llvm-cov report --text --show-instantiations --ignore-filename-regex 'avx512\.rs$'
+            exit 1
+          fi
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          cache-dependency-glob: uv.lock
+
+      - name: Test Python API and coverage
+        env:
+          # Share the Cargo cache across the two interpreters.
+          CARGO_TARGET_DIR: target
+        run: |
+          for python_version in 3.12 3.15t; do
+            uv run --python "$python_version" --frozen --no-editable --reinstall-package hashcodecs pytest tests \
+              --cov=hashcodecs --cov-branch --cov-fail-under=100 \
+              --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage-$python_version.xml' }}"
+          done
+
+      - name: Upload Python coverage to Codecov
+        if: ${{ !inputs.skip_coverage_upload }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage-3.12.xml,coverage-3.15t.xml
+          flags: python
+          name: python-macos-latest
+          env_vars: RUNNER_OS
+          fail_ci_if_error: true

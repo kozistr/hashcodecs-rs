@@ -4,7 +4,8 @@ run-name: CI / ${{ github.ref_name }}
 on:
   pull_request:
     branches: [main]
-    paths:
+    paths: &ci_paths
+      - ".github/actions/**"
       - ".github/workflows/**"
       - "**/*.rs"
       - "**/*.py"
@@ -23,23 +24,7 @@ on:
       - justfile
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/**"
-      - "**/*.rs"
-      - "**/*.py"
-      - "**/*.pyi"
-      - "**/Cargo.toml"
-      - "**/Cargo.lock"
-      - pyproject.toml
-      - uv.lock
-      - codecov.yml
-      - hashcodecs/py.typed
-      - "fuzz/corpus/**"
-      - ".cargo/**"
-      - rust-toolchain
-      - rust-toolchain.toml
-      - rustfmt.toml
-      - justfile
+    paths: *ci_paths
   workflow_call:
     inputs:
       ref:
@@ -49,433 +34,41 @@ on:
         required: false
         type: boolean
         default: false
+    secrets:
+      CODECOV_TOKEN:
+        required: false
 
 permissions:
   contents: read
-
-env:
-  PYTHONDONTWRITEBYTECODE: "1"
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  rust_quality:
-    name: Rust / Quality
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.98.1
-          components: clippy, rustfmt
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Check Rust formatting
-        run: |
-          cargo fmt --all --check
-          cargo fmt --manifest-path fuzz/Cargo.toml --check
-
-      - name: Lint Rust library
-        run: cargo clippy -- -D warnings
-
-      - name: Lint all Rust workspace targets
-        run: cargo clippy --workspace --all-targets --features python -- -D warnings
-
-      - name: Lint Rust fuzz targets
-        run: cargo clippy --manifest-path fuzz/Cargo.toml --bins --locked -- -D warnings
-
-      - name: Check library features and workspace targets on MSRV
-        run: |
-          rustup toolchain install 1.94.0 --profile minimal
-          cargo +1.94.0 check --locked --all-targets --all-features
-          cargo +1.94.0 check --locked --workspace --all-targets --features python
-
-      - name: Install Rust coverage tool
-        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
-        with:
-          tool: cargo-llvm-cov
-
-      - name: Check Rust core line coverage
-        run: cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines
-
-      - name: Generate Rust coverage report
-        if: ${{ !inputs.skip_coverage_upload }}
-        run: cargo llvm-cov report --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path coverage.xml
-
-      - name: Upload Rust coverage to Codecov
-        if: ${{ !inputs.skip_coverage_upload }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage.xml
-          flags: rust
-          fail_ci_if_error: true
-
-  rust_binding_coverage:
-    name: Rust / CPython binding coverage / Python ${{ matrix.python-version }}
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.12", "3.15t"]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: Set up uv and Python
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache-dependency-glob: uv.lock
-
-      - name: Install Rust coverage tool
-        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
-        with:
-          tool: cargo-llvm-cov
-
-      - name: Test the instrumented extension
-        run: |
-          cargo llvm-cov clean --workspace
-          eval "$(cargo llvm-cov show-env --export-prefix)"
-          uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests
-          python_libdir="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
-          LD_LIBRARY_PATH="$python_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-            uv run --no-sync cargo test --release --features python --lib
-
-          if [[ '${{ inputs.skip_coverage_upload }}' != 'true' ]]; then
-            cargo llvm-cov report --release --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path rust-bindings-coverage.xml
-          fi
-
-      - name: Upload Rust binding coverage to Codecov
-        if: ${{ !inputs.skip_coverage_upload }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: rust-bindings-coverage.xml
-          flags: rust-bindings
-          name: rust-bindings-py${{ matrix.python-version }}
-          env_vars: PYTHON_VERSION
-          fail_ci_if_error: true
-        env:
-          PYTHON_VERSION: ${{ matrix.python-version }}
-
-  rust_test:
-    name: Rust / Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Test Rust Python feature
-        run: cargo test --features python
-
-  rust_quality_arm:
-    name: Rust and Python / macOS ARM64
-    runs-on: macos-latest
-    env:
-      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-      CARGO_PROFILE_RELEASE_LTO: "off"
-      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.98.1
-          components: clippy
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Lint all Rust workspace targets
-        run: cargo clippy --workspace --all-targets --features python -- -D warnings
-
-      - name: Test Rust Python feature
-        run: cargo test --features python
-
-      - name: Install Rust coverage tool
-        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
-        with:
-          tool: cargo-llvm-cov
-
-      - name: Check Rust core line coverage
-        run: |
-          # Use one core test binary to avoid conflicting generic coverage maps.
-          if ! cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines; then
-            cargo llvm-cov report --text --show-instantiations --ignore-filename-regex 'avx512\.rs$'
-            exit 1
-          fi
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: "3.12"
-          cache-dependency-glob: uv.lock
-
-      - name: Test Python API and coverage
-        env:
-          # Share the Cargo cache across the two interpreters.
-          CARGO_TARGET_DIR: target
-        run: |
-          for python_version in 3.12 3.15t; do
-            uv run --python "$python_version" --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage-$python_version.xml' }}"
-          done
-
-      - name: Upload Python coverage to Codecov
-        if: ${{ !inputs.skip_coverage_upload }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage-3.12.xml,coverage-3.15t.xml
-          flags: python
-          name: python-macos-latest
-          env_vars: RUNNER_OS
-          fail_ci_if_error: true
-
-  rust_release_test:
-    name: Rust / Release Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Test optimized Rust library
-        run: cargo test --release --features python
-
-  rust_sanitizers:
-    name: Rust / Safety / ${{ matrix.name }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - name: AddressSanitizer
-            flags: -Zsanitizer=address
-          - name: MemorySanitizer
-            flags: -Zsanitizer=memory -Zsanitizer-memory-track-origins
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up nightly Rust with source
-        uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
-        with:
-          toolchain: nightly
-          components: rust-src
-
-      - name: Check runtime SIMD paths
-        env:
-          RUSTFLAGS: ${{ matrix.flags }}
-          RUSTDOCFLAGS: ${{ matrix.flags }}
-        run: cargo test -Zbuild-std --target x86_64-unknown-linux-gnu --test sanitizers
-
-  rust_safety_kani:
-    name: Rust / Safety / Kani
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Prove raw-load and buffer bounds
-        uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f # v1.1
-
-  rust_safety_miri:
-    name: Rust / Safety / Miri
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up nightly Rust with Miri
-        uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
-        with:
-          toolchain: nightly
-          components: miri
-
-      - name: Interpret codec and hash boundary paths
-        env:
-          MIRIFLAGS: -Zmiri-strict-provenance
-        run: cargo miri test --lib miri_tests
-
-  rust_safety_fuzz:
-    name: Rust / Safety / Fuzz / ${{ matrix.target }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        target: [base64, murmur3, xxhash]
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up nightly Rust
-        uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
-        with:
-          toolchain: nightly
-
-      - name: Install cargo-fuzz
-        run: cargo install cargo-fuzz --locked
-
-      - name: Differential fuzz ${{ matrix.target }}
-        run: cargo fuzz run ${{ matrix.target }} -- -max_total_time=30 -rss_limit_mb=2048
-
-  python_quality:
-    name: Python / Quality
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: "3.12"
-          cache-dependency-glob: uv.lock
-
-      - name: Install Python development dependencies
-        run: uv sync --no-install-project --frozen
-
-      - name: Lint Python
-        run: uv run --frozen --no-sync ruff check .
-
-      - name: Check Python formatting
-        run: uv run --frozen --no-sync ruff format --check .
-
-      - name: Check Python types
-        run: uv run --frozen --no-sync ty check
-
-      - name: Check generated API metadata
-        run: uv run --frozen --no-sync python tools/generate_api_metadata.py --check
-
-  python_sdist:
-    name: Python / Source Distribution
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Set up uv and Python
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: "3.12"
-          cache-dependency-glob: uv.lock
-
-      - name: Build and test extracted source distribution
-        run: python tools/verify_sdist.py
-
-  python_test:
-    name: Python / Test / ${{ matrix.os == 'ubuntu-latest' && 'Linux' || 'Windows' }} / Python ${{ matrix.python-version }}
-    strategy:
-      fail-fast: true
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15", "3.14t", "3.15t"]
-        include:
-          - os: windows-latest
-            python-version: "3.12"
-          - os: windows-latest
-            python-version: "3.15t"
-    runs-on: ${{ matrix.os }}
-    env:
-      # Use the target directory cached by rust-cache.
-      CARGO_TARGET_DIR: target
-      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-      CARGO_PROFILE_RELEASE_LTO: "off"
-      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          save-if: ${{ matrix.python-version == '3.12' }}
-
-      - name: Set up uv and Python
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache-dependency-glob: uv.lock
-
-      - name: Test Python API and coverage
-        run: uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests --cov=hashcodecs --cov-branch --cov-fail-under=100 --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage.xml' }}"
-
-      - name: Upload Python coverage to Codecov
-        if: ${{ !inputs.skip_coverage_upload }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage.xml
-          flags: python
-          name: python-${{ matrix.os }}-py${{ matrix.python-version }}
-          env_vars: RUNNER_OS,PYTHON_VERSION
-          fail_ci_if_error: true
-        env:
-          PYTHON_VERSION: ${{ matrix.python-version }}
+  rust:
+    name: Rust
+    uses: ./.github/workflows/ci-rust.yml
+    with: &coverage_inputs
+      ref: ${{ inputs.ref || github.sha }}
+      skip_coverage_upload: ${{ inputs.skip_coverage_upload || false }}
+    secrets: &coverage_secrets
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  safety:
+    name: Rust / Safety
+    uses: ./.github/workflows/ci-safety.yml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+
+  python:
+    name: Python
+    uses: ./.github/workflows/ci-python.yml
+    with: *coverage_inputs
+    secrets: *coverage_secrets
+
+  macos:
+    name: Rust and Python
+    uses: ./.github/workflows/ci-macos.yml
+    with: *coverage_inputs
+    secrets: *coverage_secrets

@@ -1,0 +1,131 @@
+name: CI / Rust
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      skip_coverage_upload:
+        required: true
+        type: boolean
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  rust_quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up Rust and cache
+        uses: ./.github/actions/setup-rust
+        with:
+          components: clippy, rustfmt
+          tools: just, cargo-llvm-cov
+
+      - name: Check Rust formatting and lint
+        run: just rust-format-check rust-lint
+
+      - name: Check library features and workspace targets on MSRV
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          cargo +1.94.0 check --locked --all-targets --all-features
+          cargo +1.94.0 check --locked --workspace --all-targets --features python
+
+      - name: Check Rust core line coverage
+        run: just coverage
+
+      - name: Generate Rust coverage report
+        if: ${{ !inputs.skip_coverage_upload }}
+        run: just coverage-report --cobertura --output-path coverage.xml
+
+      - name: Upload Rust coverage to Codecov
+        if: ${{ !inputs.skip_coverage_upload }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
+          flags: rust
+          fail_ci_if_error: true
+
+  rust_test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+
+      - &setup_rust
+        name: Set up Rust and cache
+        uses: ./.github/actions/setup-rust
+
+      - name: Test Rust Python feature
+        run: just test-rust
+
+  rust_release_test:
+    name: Release Test
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+
+      - *setup_rust
+
+      - name: Test optimized Rust library
+        run: just test-release
+
+  rust_binding_coverage:
+    name: CPython binding coverage / Python ${{ matrix.python-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.15t"]
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          cache: "false"
+          tools: just, cargo-llvm-cov
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache-dependency-glob: uv.lock
+
+      - name: Test the instrumented extension
+        run: |
+          cargo llvm-cov clean --workspace
+          eval "$(cargo llvm-cov show-env --export-prefix)"
+          uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests
+          python_libdir="$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')"
+          LD_LIBRARY_PATH="$python_libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            uv run --no-sync cargo test --release --features python --lib
+
+          if [[ '${{ inputs.skip_coverage_upload }}' != 'true' ]]; then
+            just coverage-report --release --cobertura --output-path rust-bindings-coverage.xml
+          fi
+
+      - name: Upload Rust binding coverage to Codecov
+        if: ${{ !inputs.skip_coverage_upload }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: rust-bindings-coverage.xml
+          flags: rust-bindings
+          name: rust-bindings-py${{ matrix.python-version }}
+          env_vars: PYTHON_VERSION
+          fail_ci_if_error: true
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}

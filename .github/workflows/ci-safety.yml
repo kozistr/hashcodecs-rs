@@ -1,0 +1,89 @@
+name: CI / Safety
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  rust_sanitizers:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: AddressSanitizer
+            flags: -Zsanitizer=address
+          - name: MemorySanitizer
+            flags: -Zsanitizer=memory -Zsanitizer-memory-track-origins
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up nightly Rust with source
+        uses: &nightly_action dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
+        with:
+          toolchain: nightly
+          components: rust-src
+
+      - name: Check runtime SIMD paths
+        env:
+          RUSTFLAGS: ${{ matrix.flags }}
+          RUSTDOCFLAGS: ${{ matrix.flags }}
+        run: cargo test -Zbuild-std --target x86_64-unknown-linux-gnu --test sanitizers
+
+  rust_safety_kani:
+    name: Kani
+    runs-on: ubuntu-24.04
+    steps:
+      - *checkout
+
+      - name: Prove raw-load and buffer bounds
+        uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f # v1.1
+
+  rust_safety_miri:
+    name: Miri
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+
+      - name: Set up nightly Rust with Miri
+        uses: *nightly_action
+        with:
+          toolchain: nightly
+          components: miri
+
+      - name: Interpret codec and hash boundary paths
+        env:
+          MIRIFLAGS: -Zmiri-strict-provenance
+        run: cargo miri test --lib miri_tests
+
+  rust_safety_fuzz:
+    name: Fuzz / ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        target: [base64, murmur3, xxhash]
+    steps:
+      - *checkout
+
+      - name: Set up nightly Rust
+        uses: *nightly_action
+        with:
+          toolchain: nightly
+
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      - name: Differential fuzz ${{ matrix.target }}
+        run: cargo fuzz run ${{ matrix.target }} -- -max_total_time=30 -rss_limit_mb=2048

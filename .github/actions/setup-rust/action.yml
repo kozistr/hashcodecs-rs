@@ -1,0 +1,37 @@
+name: Set up Rust
+description: Install the CI Rust toolchain and tools, and optionally cache Cargo builds.
+
+inputs:
+  components:
+    description: Additional Rust components to install.
+    default: ""
+  cache:
+    description: Restore and save the Rust build cache.
+    default: "true"
+  cache-save-if:
+    description: Whether to save the build cache after the job.
+    default: "true"
+  tools:
+    description: Additional CI tools to install.
+    default: just
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      with:
+        toolchain: 1.98.1
+        components: ${{ inputs.components }}
+
+    - name: Cache Rust build
+      if: inputs.cache == 'true'
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      with:
+        save-if: ${{ inputs.cache-save-if }}
+
+    - name: Install CI tools
+      if: inputs.tools != ''
+      uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+      with:
+        tool: ${{ inputs.tools }}

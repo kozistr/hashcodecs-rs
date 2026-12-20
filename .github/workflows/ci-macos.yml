@@ -34,24 +34,20 @@ jobs:
         uses: ./.github/actions/setup-rust
         with:
           components: clippy
+          tools: just, cargo-llvm-cov
 
       - name: Lint and test Rust
         run: |
           cargo clippy --workspace --all-targets --features python -- -D warnings
-          cargo test --features python
-
-      - name: Install Rust coverage tool
-        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
-        with:
-          tool: cargo-llvm-cov
+          just test-rust
 
       - name: Check Rust core line coverage
-        run: |
-          # Use one core test binary to avoid conflicting generic coverage maps.
-          if ! cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines; then
-            cargo llvm-cov report --text --show-instantiations --ignore-filename-regex 'avx512\.rs$'
-            exit 1
-          fi
+        id: coverage
+        run: just coverage
+
+      - name: Show Rust coverage instantiations
+        if: ${{ failure() && steps.coverage.outcome == 'failure' }}
+        run: just coverage-report --text --show-instantiations
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -65,9 +61,7 @@ jobs:
           CARGO_TARGET_DIR: target
         run: |
           for python_version in 3.12 3.15t; do
-            uv run --python "$python_version" --frozen --no-editable --reinstall-package hashcodecs pytest tests \
-              --cov=hashcodecs --cov-branch --cov-fail-under=100 \
-              --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage-$python_version.xml' }}"
+            UV_PYTHON="$python_version" just test-python "${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage-$python_version.xml' }}"
           done
 
       - name: Upload Python coverage to Codecov

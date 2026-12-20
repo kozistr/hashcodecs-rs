@@ -37,12 +37,13 @@ jobs:
       - name: Install Python development dependencies
         run: uv sync --no-install-project --frozen
 
+      - name: Install just
+        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: just
+
       - name: Check Python lint, formatting, types, and API metadata
-        run: |
-          uv run --frozen --no-sync ruff check .
-          uv run --frozen --no-sync ruff format --check .
-          uv run --frozen --no-sync ty check
-          uv run --frozen --no-sync python tools/generate_api_metadata.py --check
+        run: just python-format-check python-lint
 
   python_sdist:
     name: Source Distribution
@@ -52,6 +53,8 @@ jobs:
 
       - name: Set up Rust and cache
         uses: ./.github/actions/setup-rust
+        with:
+          tools: ""
 
       - *setup_uv
 
@@ -92,10 +95,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Test Python API and coverage
-        run: >-
-          uv run --frozen --no-editable --reinstall-package hashcodecs pytest tests
-          --cov=hashcodecs --cov-branch --cov-fail-under=100
-          --cov-report="${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage.xml' }}"
+        run: just test-python "${{ inputs.skip_coverage_upload && 'term' || 'xml:coverage.xml' }}"
 
       - name: Upload Python coverage to Codecov
         if: ${{ !inputs.skip_coverage_upload }}

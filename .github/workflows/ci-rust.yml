@@ -31,17 +31,10 @@ jobs:
         uses: ./.github/actions/setup-rust
         with:
           components: clippy, rustfmt
+          tools: just, cargo-llvm-cov
 
-      - name: Check Rust formatting
-        run: |
-          cargo fmt --all --check
-          cargo fmt --manifest-path fuzz/Cargo.toml --check
-
-      - name: Lint Rust library, workspace, and fuzz targets
-        run: |
-          cargo clippy -- -D warnings
-          cargo clippy --workspace --all-targets --features python -- -D warnings
-          cargo clippy --manifest-path fuzz/Cargo.toml --bins --locked -- -D warnings
+      - name: Check Rust formatting and lint
+        run: just rust-format-check rust-lint
 
       - name: Check library features and workspace targets on MSRV
         run: |
@@ -49,18 +42,12 @@ jobs:
           cargo +1.94.0 check --locked --all-targets --all-features
           cargo +1.94.0 check --locked --workspace --all-targets --features python
 
-      - &coverage_tool
-        name: Install Rust coverage tool
-        uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
-        with:
-          tool: cargo-llvm-cov
-
       - name: Check Rust core line coverage
-        run: cargo llvm-cov --lib --no-default-features --fail-under-lines 100 --ignore-filename-regex 'avx512\.rs$' --show-missing-lines
+        run: just coverage
 
       - name: Generate Rust coverage report
         if: ${{ !inputs.skip_coverage_upload }}
-        run: cargo llvm-cov report --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path coverage.xml
+        run: just coverage-report --cobertura --output-path coverage.xml
 
       - name: Upload Rust coverage to Codecov
         if: ${{ !inputs.skip_coverage_upload }}
@@ -82,7 +69,7 @@ jobs:
         uses: ./.github/actions/setup-rust
 
       - name: Test Rust Python feature
-        run: cargo test --features python
+        run: just test-rust
 
   rust_release_test:
     name: Release Test
@@ -93,7 +80,7 @@ jobs:
       - *setup_rust
 
       - name: Test optimized Rust library
-        run: cargo test --release --features python
+        run: just test-release
 
   rust_binding_coverage:
     name: CPython binding coverage / Python ${{ matrix.python-version }}
@@ -109,14 +96,13 @@ jobs:
         uses: ./.github/actions/setup-rust
         with:
           cache: "false"
+          tools: just, cargo-llvm-cov
 
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           cache-dependency-glob: uv.lock
-
-      - *coverage_tool
 
       - name: Test the instrumented extension
         run: |
@@ -128,7 +114,7 @@ jobs:
             uv run --no-sync cargo test --release --features python --lib
 
           if [[ '${{ inputs.skip_coverage_upload }}' != 'true' ]]; then
-            cargo llvm-cov report --release --ignore-filename-regex 'avx512\.rs$' --cobertura --output-path rust-bindings-coverage.xml
+            just coverage-report --release --cobertura --output-path rust-bindings-coverage.xml
           fi
 
       - name: Upload Rust binding coverage to Codecov

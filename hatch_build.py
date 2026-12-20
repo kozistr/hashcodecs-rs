@@ -38,6 +38,8 @@ class CustomBuildHook(BuildHookInterface):
         if sys.platform == 'linux':
             env['CFLAGS'] = f'{env.get("CFLAGS", "")} -DMI_DEFAULT_ARENA_RESERVE={128 * 1024}'.strip()
 
+        # Strip only the finished extension to preserve the release profile's code layout.
+        strip_args = [] if 'CARGO_PROFILE_RELEASE_STRIP' in env else ['--', '-C', 'strip=symbols']
         result = subprocess.run(
             [
                 'cargo',
@@ -52,6 +54,7 @@ class CustomBuildHook(BuildHookInterface):
                 '--features',
                 'extension-module',
                 '--message-format=json-render-diagnostics',
+                *strip_args,
             ],
             check=False,
             cwd=root,

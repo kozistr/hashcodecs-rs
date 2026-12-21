@@ -147,6 +147,9 @@ Short calls remain attached to the interpreter. Eligible large calls detach afte
 snapshot. On CPython builds with the global interpreter lock (GIL), detachment releases the GIL so other Python
 threads can run. Free-threaded builds use object synchronization to protect mutable storage.
 
+Small free-threaded XXH3 batches of exact `bytes` borrow the inputs under the list lock and stage the digests on
+the stack. The bindings release the lock before creating Python integers or acquiring the packed destination lock.
+
 Detached packed batches stage results, then reacquire synchronization and check destination capacity before
 writing those results. Native batches execute within the caller's thread. SIMD processing does not require worker
 threads.

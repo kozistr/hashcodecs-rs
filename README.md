@@ -146,8 +146,7 @@ Each Rust algorithm exposes a small public module. Base64 groups internals by en
 places ISA kernels such as `encode/avx2.rs` and `decode/ssse3.rs` under their operation. MurmurHash3 groups code by
 canonical variant. XXH3 uses processing-stage modules. Long-input ISA kernels are under `xxhash/long_inputs/`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the module layout, dispatch model, algorithm data flows,
-and CPython boundary.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the system structure, runtime dispatch, and CPython boundary.
 
 ## Benchmarks
 

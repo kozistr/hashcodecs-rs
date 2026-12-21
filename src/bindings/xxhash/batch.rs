@@ -4,9 +4,10 @@ use std::mem::MaybeUninit;
 #[cfg(Py_GIL_DISABLED)]
 use pyo3::PyTypeInfo;
 use pyo3::exceptions::{PyMemoryError, PyValueError};
-#[cfg(any(not(Py_3_14), not(Py_GIL_DISABLED)))]
 use pyo3::ffi;
 use pyo3::prelude::*;
+#[cfg(Py_GIL_DISABLED)]
+use pyo3::sync::critical_section::with_critical_section;
 use pyo3::types::PyBytes;
 use pyo3::types::{PyByteArray, PyInt, PyList};
 
@@ -170,6 +171,44 @@ fn parse_batch<'a, 'py>(items: &'a [Bound<'py, PyAny>]) -> PyResult<Vec<BytesLik
     Ok(inputs)
 }
 
+/// # Safety
+/// `operation` must not call Python or detach while the list's items are borrowed.
+#[cfg(Py_GIL_DISABLED)]
+#[inline(always)]
+unsafe fn with_exact_stack_inputs<T>(
+    items: &Bound<'_, PyList>,
+    operation: impl FnOnce(&[&[u8]]) -> T,
+) -> Option<T> {
+    if items.len() > STACK_BATCH_RESULTS {
+        return None;
+    }
+
+    with_critical_section(items.as_any(), || {
+        let count = unsafe { ffi::PyList_GET_SIZE(items.as_ptr()) } as usize;
+        let mut scratch = [&[][..]; STACK_BATCH_RESULTS];
+        let inputs = scratch.get_mut(..count)?;
+        let mut total = 0_usize;
+
+        for (index, input) in inputs.iter_mut().enumerate() {
+            let item = unsafe { ffi::PyList_GET_ITEM(items.as_ptr(), index as isize) };
+            if unsafe { ffi::PyBytes_CheckExact(item) } == 0 {
+                return None;
+            }
+
+            // The list lock retains these immutable objects for the whole hash.
+            let length = unsafe { bytes_size(item) };
+            *input = unsafe { std::slice::from_raw_parts(bytes_data(item), length) };
+            total = total.saturating_add(length);
+        }
+
+        if should_detach(count, total) {
+            return None;
+        }
+
+        Some(operation(inputs))
+    })
+}
+
 #[cfg(Py_GIL_DISABLED)]
 type ExactInputs<'a> = (Cow<'a, [&'a [u8]]>, usize);
 
@@ -300,6 +339,19 @@ unsafe fn batch_hashes<'a, T: Copy + Send + Sync>(
         return hashes.map(Cow::Owned);
     }
 
+    #[cfg(Py_GIL_DISABLED)]
+    if let Some(count) = unsafe {
+        with_exact_stack_inputs(items, |inputs| {
+            let hashes = &mut scratch[..inputs.len()];
+            let destinations =
+                std::slice::from_raw_parts_mut(hashes.as_mut_ptr().cast(), hashes.len());
+            hash(inputs, seed, destinations);
+            hashes.len()
+        })
+    } {
+        return Ok(Cow::Borrowed(&scratch[..count]));
+    }
+
     #[cfg(not(Py_GIL_DISABLED))]
     let items = list_items(items)?;
     #[cfg(Py_GIL_DISABLED)]
@@ -372,8 +424,8 @@ fn write_packed_128_at(output: *mut u8, index: usize, [low, high]: [u64; 2]) {
 /// # Safety
 /// Implementations must have exactly `SIZE` initialized bytes without padding.
 /// On little-endian hosts their native representation must match packed output.
-/// `for_each` must emit one digest per input in order, and `write_at` must write
-/// exactly `SIZE` bytes for that digest at its index.
+/// `for_each` must emit one digest per input in order without calling Python or
+/// detaching, and `write_at` must write exactly `SIZE` bytes at the digest's index.
 unsafe trait PackedDigest: Copy + Send + Sync {
     const SIZE: usize;
 
@@ -575,6 +627,24 @@ fn packed_batch_into<D: PackedDigest>(
         return D::write_results(output, &hashes?);
     }
 
+    #[cfg(Py_GIL_DISABLED)]
+    {
+        let mut scratch = [MaybeUninit::<D>::uninit(); STACK_BATCH_RESULTS];
+        if let Some(count) = unsafe {
+            with_exact_stack_inputs(items, |inputs| {
+                let mut hashes = scratch[..inputs.len()].iter_mut();
+                D::for_each(inputs, seed, |hash| {
+                    hashes.next().expect("hash count is exact").write(hash);
+                });
+                inputs.len()
+            })
+        } {
+            // Release the list lock before acquiring the output lock.
+            let hashes = unsafe { std::slice::from_raw_parts(scratch.as_ptr().cast::<D>(), count) };
+            return D::write_results(output, hashes);
+        }
+    }
+
     #[cfg(not(Py_GIL_DISABLED))]
     let items = list_items(items)?;
     #[cfg(Py_GIL_DISABLED)]
@@ -641,6 +711,34 @@ pub(super) fn xxh3_128_batch_into(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(Py_GIL_DISABLED)]
+    #[test]
+    fn locked_exact_stack_inputs() {
+        Python::initialize();
+        Python::attach(|py| {
+            let item = PyBytes::new(py, b"xxhash");
+            let items = PyList::new(py, std::iter::repeat_n(&item, STACK_BATCH_RESULTS)).unwrap();
+            let count = unsafe {
+                with_exact_stack_inputs(&items, |inputs| {
+                    assert!(inputs.iter().all(|input| *input == b"xxhash"));
+                    inputs.len()
+                })
+            };
+            assert_eq!(count, Some(STACK_BATCH_RESULTS));
+
+            items.append(&item).unwrap();
+            assert!(unsafe { with_exact_stack_inputs(&items, |_| unreachable!()) }.is_none());
+
+            let mutable = PyByteArray::new(py, b"xxhash");
+            let mixed = PyList::new(py, [item.as_any(), mutable.as_any()]).unwrap();
+            assert!(unsafe { with_exact_stack_inputs(&mixed, |_| unreachable!()) }.is_none());
+
+            let large = PyBytes::new(py, &vec![0; BATCH_DETACH_BYTES]);
+            let large = PyList::new(py, [&large]).unwrap();
+            assert!(unsafe { with_exact_stack_inputs(&large, |_| unreachable!()) }.is_none());
+        });
+    }
 
     #[cfg(Py_GIL_DISABLED)]
     #[test]

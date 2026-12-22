@@ -525,21 +525,57 @@ unsafe impl PackedDigest for [u64; 2] {
     }
 }
 
-fn int_from_u128<'py>(py: Python<'py>, value: &u128) -> PyResult<Bound<'py, PyInt>> {
-    // Older CPython converts from a byte buffer. Pass the staged integer's
-    // storage directly instead of copying it into another 16-byte temporary.
-    // PyO3 uses the faster integer-writer API on CPython 3.14 and newer.
+pub(super) fn int_from_u128<'py>(py: Python<'py>, value: &u128) -> PyResult<Bound<'py, PyInt>> {
     #[cfg(Py_3_14)]
     {
-        Ok(PyInt::new(py, *value))
+        static NATIVE_30_BIT_DIGITS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        let supported = *NATIVE_30_BIT_DIGITS.get_or_init(|| {
+            let layout = unsafe { &*ffi::PyLong_GetNativeLayout() };
+            layout.bits_per_digit == 30
+                && layout.digit_size == 4
+                && layout.digits_order == -1
+                && layout.digit_endianness
+                    == if cfg!(target_endian = "little") {
+                        -1
+                    } else {
+                        1
+                    }
+        });
+
+        if supported {
+            const MASK: u32 = (1 << 30) - 1;
+            let mut digits = std::ptr::null_mut();
+            let writer = unsafe { ffi::PyLongWriter_Create(0, 5, &mut digits) };
+
+            if writer.is_null() {
+                return Err(PyErr::fetch(py));
+            }
+
+            // Every 128-bit digest fits in five 30-bit digits. The writer normalizes leading zeros.
+            let digits = digits.cast::<[u32; 5]>();
+            unsafe {
+                digits.write([
+                    *value as u32 & MASK,
+                    (*value >> 30) as u32 & MASK,
+                    (*value >> 60) as u32 & MASK,
+                    (*value >> 90) as u32 & MASK,
+                    (*value >> 120) as u32,
+                ]);
+                return Ok(
+                    Bound::from_owned_ptr_or_err(py, ffi::PyLongWriter_Finish(writer))?
+                        .cast_into_unchecked(),
+                );
+            }
+        }
     }
-    #[cfg(not(Py_3_14))]
+
+    // Convert directly from the staged integer's native byte representation.
     unsafe {
         #[cfg(Py_3_13)]
-        let result = ffi::PyLong_FromNativeBytes(
+        let result = ffi::PyLong_FromUnsignedNativeBytes(
             std::ptr::from_ref(value).cast(),
             std::mem::size_of::<u128>(),
-            ffi::Py_ASNATIVEBYTES_NATIVE_ENDIAN | ffi::Py_ASNATIVEBYTES_UNSIGNED_BUFFER,
+            ffi::Py_ASNATIVEBYTES_NATIVE_ENDIAN,
         );
         #[cfg(not(Py_3_13))]
         let result = ffi::_PyLong_FromByteArray(
@@ -915,8 +951,16 @@ mod tests {
             for value in [
                 0,
                 1,
+                (1 << 30) - 1,
+                1 << 30,
+                (1 << 60) - 1,
+                1 << 60,
                 u128::from(u64::MAX),
                 1 << 64,
+                (1 << 90) - 1,
+                1 << 90,
+                (1 << 120) - 1,
+                1 << 120,
                 (1 << 127) - 1,
                 1 << 127,
                 u128::MAX,

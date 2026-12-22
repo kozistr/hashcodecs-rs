@@ -395,12 +395,12 @@ Python XXH3 throughput,XXH3-64 small inputs,33 B,xxhash,0.70
 Python XXH3 throughput,XXH3-64 small inputs,65 B,xxhash,1.36
 Python XXH3 throughput,XXH3-64 small inputs,97 B,xxhash,1.96
 Python XXH3 throughput,XXH3-64 small inputs,240 B,xxhash,4.35
-Python XXH3 throughput,XXH3-128 small inputs,16 B,hashcodecs,0.42
-Python XXH3 throughput,XXH3-128 small inputs,17 B,hashcodecs,0.45
-Python XXH3 throughput,XXH3-128 small inputs,33 B,hashcodecs,0.85
-Python XXH3 throughput,XXH3-128 small inputs,65 B,hashcodecs,1.65
-Python XXH3 throughput,XXH3-128 small inputs,97 B,hashcodecs,2.39
-Python XXH3 throughput,XXH3-128 small inputs,240 B,hashcodecs,5.22
+Python XXH3 throughput,XXH3-128 small inputs,16 B,hashcodecs,0.44
+Python XXH3 throughput,XXH3-128 small inputs,17 B,hashcodecs,0.47
+Python XXH3 throughput,XXH3-128 small inputs,33 B,hashcodecs,0.90
+Python XXH3 throughput,XXH3-128 small inputs,65 B,hashcodecs,1.72
+Python XXH3 throughput,XXH3-128 small inputs,97 B,hashcodecs,2.52
+Python XXH3 throughput,XXH3-128 small inputs,240 B,hashcodecs,5.44
 Python XXH3 throughput,XXH3-128 small inputs,16 B,xxhash,0.21
 Python XXH3 throughput,XXH3-128 small inputs,17 B,xxhash,0.22
 Python XXH3 throughput,XXH3-128 small inputs,33 B,xxhash,0.42
@@ -415,10 +415,10 @@ Python XXH3 throughput,XXH3-64 one-shot,1 KiB,xxhash,12.52
 Python XXH3 throughput,XXH3-64 one-shot,4 KiB,xxhash,28.48
 Python XXH3 throughput,XXH3-64 one-shot,1 MiB,xxhash,48.52
 Python XXH3 throughput,XXH3-64 one-shot,8 MiB,xxhash,38.44
-Python XXH3 throughput,XXH3-128 one-shot,1 KiB,hashcodecs,15.95
-Python XXH3 throughput,XXH3-128 one-shot,4 KiB,hashcodecs,41.00
-Python XXH3 throughput,XXH3-128 one-shot,1 MiB,hashcodecs,80.18
-Python XXH3 throughput,XXH3-128 one-shot,8 MiB,hashcodecs,48.80
+Python XXH3 throughput,XXH3-128 one-shot,1 KiB,hashcodecs,16.47
+Python XXH3 throughput,XXH3-128 one-shot,4 KiB,hashcodecs,42.17
+Python XXH3 throughput,XXH3-128 one-shot,1 MiB,hashcodecs,80.82
+Python XXH3 throughput,XXH3-128 one-shot,8 MiB,hashcodecs,48.78
 Python XXH3 throughput,XXH3-128 one-shot,1 KiB,xxhash,9.11
 Python XXH3 throughput,XXH3-128 one-shot,4 KiB,xxhash,23.44
 Python XXH3 throughput,XXH3-128 one-shot,1 MiB,xxhash,48.26
@@ -435,10 +435,10 @@ Python XXH3 throughput,XXH3-64 batch (32 items),64 B,xxhash,2.07
 Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,xxhash,18.48
 Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,xxhash,33.48
 Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,xxhash,11.40
-Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs list,3.51
-Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs list,34.37
-Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs list,61.43
-Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs list,23.60
+Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs list,4.10
+Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs list,39.80
+Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs list,67.27
+Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs list,31.54
 Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs packed,6.93
 Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs packed,52.64
 Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs packed,72.78

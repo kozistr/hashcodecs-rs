@@ -9,7 +9,7 @@ use crate::bindings::runtime::{
 use crate::xxhash::{xxh3_64 as hash_64, xxh3_128 as hash_128};
 
 use super::batch::{
-    xxh3_64_batch as hash_64_batch, xxh3_64_batch_into as hash_64_batch_into,
+    int_from_u128, xxh3_64_batch as hash_64_batch, xxh3_64_batch_into as hash_64_batch_into,
     xxh3_128_batch as hash_128_batch, xxh3_128_batch_into as hash_128_batch_into,
 };
 
@@ -52,15 +52,13 @@ pub(in crate::bindings) unsafe extern "C" fn xxh3_128(
                 hash_128(bytes, seed)
             });
 
-            match result {
-                Ok([low, high]) => {
-                    PyInt::new(py, (u128::from(high) << 64) | u128::from(low)).into_ptr()
-                }
-                Err(error) => {
-                    error.restore(py);
-                    std::ptr::null_mut()
-                }
-            }
+            return_function_result(
+                py,
+                result.and_then(|[low, high]| {
+                    int_from_u128(py, &((u128::from(high) << 64) | u128::from(low)))
+                        .map(Bound::into_ptr)
+                }),
+            )
         })
     }
 }

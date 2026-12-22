@@ -29,10 +29,10 @@ pub(super) fn with_allocator(
             .output()
             .unwrap();
         let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(
             output.status.success() && stdout.contains("running 1 test"),
-            "{stdout}\n{}",
-            String::from_utf8_lossy(&output.stderr)
+            "{stdout}\n{stderr}"
         );
         return;
     }

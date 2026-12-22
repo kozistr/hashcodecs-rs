@@ -192,8 +192,8 @@ Rust XXH3 batch remainder throughput,XXH3-128 batch (3 items),1 KiB,upstream C,2
 Rust XXH3 batch remainder throughput,XXH3-128 batch (3 items),4 KiB,upstream C,36.88
 Rust XXH3 batch remainder throughput,XXH3-128 batch (3 items),1 MiB,upstream C,47.47
 Python Base64 throughput,Standard encode,1 KiB,hashcodecs,18.06
-Python Base64 throughput,Standard encode,4 KiB,hashcodecs,29.32
-Python Base64 throughput,Standard encode,1 MiB,hashcodecs,38.14
+Python Base64 throughput,Standard encode,4 KiB,hashcodecs,29.29
+Python Base64 throughput,Standard encode,1 MiB,hashcodecs,37.60
 Python Base64 throughput,Standard encode,8 MiB,hashcodecs,28.65
 Python Base64 throughput,Standard encode,1 KiB,CPython,3.37
 Python Base64 throughput,Standard encode,4 KiB,CPython,4.10
@@ -204,8 +204,8 @@ Python Base64 throughput,Standard encode,4 KiB,pybase64,22.10
 Python Base64 throughput,Standard encode,1 MiB,pybase64,31.26
 Python Base64 throughput,Standard encode,8 MiB,pybase64,19.42
 Python Base64 throughput,Standard decode,1 KiB,hashcodecs,10.38
-Python Base64 throughput,Standard decode,4 KiB,hashcodecs,19.91
-Python Base64 throughput,Standard decode,1 MiB,hashcodecs,28.15
+Python Base64 throughput,Standard decode,4 KiB,hashcodecs,20.06
+Python Base64 throughput,Standard decode,1 MiB,hashcodecs,27.78
 Python Base64 throughput,Standard decode,8 MiB,hashcodecs,18.77
 Python Base64 throughput,Standard decode,1 KiB,CPython,2.41
 Python Base64 throughput,Standard decode,4 KiB,CPython,3.47
@@ -216,8 +216,8 @@ Python Base64 throughput,Standard decode,4 KiB,pybase64,14.11
 Python Base64 throughput,Standard decode,1 MiB,pybase64,27.59
 Python Base64 throughput,Standard decode,8 MiB,pybase64,19.23
 Python Base64 throughput,URL-safe encode,1 KiB,hashcodecs,18.11
-Python Base64 throughput,URL-safe encode,4 KiB,hashcodecs,29.23
-Python Base64 throughput,URL-safe encode,1 MiB,hashcodecs,37.99
+Python Base64 throughput,URL-safe encode,4 KiB,hashcodecs,29.33
+Python Base64 throughput,URL-safe encode,1 MiB,hashcodecs,36.86
 Python Base64 throughput,URL-safe encode,8 MiB,hashcodecs,28.73
 Python Base64 throughput,URL-safe encode,1 KiB,CPython,3.32
 Python Base64 throughput,URL-safe encode,4 KiB,CPython,4.07
@@ -228,8 +228,8 @@ Python Base64 throughput,URL-safe encode,4 KiB,pybase64,9.77
 Python Base64 throughput,URL-safe encode,1 MiB,pybase64,13.81
 Python Base64 throughput,URL-safe encode,8 MiB,pybase64,11.09
 Python Base64 throughput,URL-safe decode,1 KiB,hashcodecs,9.16
-Python Base64 throughput,URL-safe decode,4 KiB,hashcodecs,19.16
-Python Base64 throughput,URL-safe decode,1 MiB,hashcodecs,28.13
+Python Base64 throughput,URL-safe decode,4 KiB,hashcodecs,19.03
+Python Base64 throughput,URL-safe decode,1 MiB,hashcodecs,27.91
 Python Base64 throughput,URL-safe decode,8 MiB,hashcodecs,18.35
 Python Base64 throughput,URL-safe decode,1 KiB,CPython,1.04
 Python Base64 throughput,URL-safe decode,4 KiB,CPython,1.53
@@ -336,40 +336,40 @@ Lenient Python Base64 throughput,Custom @# ignored bytes,4 KiB,pybase64,3.42
 Lenient Python Base64 throughput,Custom @# ignored bytes,1 MiB,pybase64,3.68
 Lenient Python Base64 throughput,Custom @# ignored bytes,8 MiB,pybase64,2.77
 Python MurmurHash3 throughput,x86 32-bit one-shot,1 KiB,hashcodecs,3.56
-Python MurmurHash3 throughput,x86 32-bit one-shot,4 KiB,hashcodecs,3.86
-Python MurmurHash3 throughput,x86 32-bit one-shot,1 MiB,hashcodecs,4.00
+Python MurmurHash3 throughput,x86 32-bit one-shot,4 KiB,hashcodecs,3.77
+Python MurmurHash3 throughput,x86 32-bit one-shot,1 MiB,hashcodecs,3.89
 Python MurmurHash3 throughput,x86 32-bit one-shot,8 MiB,hashcodecs,3.99
 Python MurmurHash3 throughput,x86 32-bit one-shot,1 KiB,mmh3,3.43
 Python MurmurHash3 throughput,x86 32-bit one-shot,4 KiB,mmh3,3.71
 Python MurmurHash3 throughput,x86 32-bit one-shot,1 MiB,mmh3,3.84
 Python MurmurHash3 throughput,x86 32-bit one-shot,8 MiB,mmh3,3.83
 Python MurmurHash3 throughput,x86 32-bit incremental,1 KiB,hashcodecs,2.80
-Python MurmurHash3 throughput,x86 32-bit incremental,4 KiB,hashcodecs,3.61
-Python MurmurHash3 throughput,x86 32-bit incremental,1 MiB,hashcodecs,4.00
+Python MurmurHash3 throughput,x86 32-bit incremental,4 KiB,hashcodecs,3.51
+Python MurmurHash3 throughput,x86 32-bit incremental,1 MiB,hashcodecs,3.89
 Python MurmurHash3 throughput,x86 32-bit incremental,8 MiB,hashcodecs,3.99
 Python MurmurHash3 throughput,x86 32-bit incremental,1 KiB,mmh3,2.96
 Python MurmurHash3 throughput,x86 32-bit incremental,4 KiB,mmh3,3.57
 Python MurmurHash3 throughput,x86 32-bit incremental,1 MiB,mmh3,3.84
 Python MurmurHash3 throughput,x86 32-bit incremental,8 MiB,mmh3,3.85
 Python MurmurHash3 throughput,x86 128-bit one-shot,1 KiB,hashcodecs,6.70
-Python MurmurHash3 throughput,x86 128-bit one-shot,4 KiB,hashcodecs,8.51
-Python MurmurHash3 throughput,x86 128-bit one-shot,1 MiB,hashcodecs,9.41
+Python MurmurHash3 throughput,x86 128-bit one-shot,4 KiB,hashcodecs,9.78
+Python MurmurHash3 throughput,x86 128-bit one-shot,1 MiB,hashcodecs,10.87
 Python MurmurHash3 throughput,x86 128-bit one-shot,8 MiB,hashcodecs,9.36
 Python MurmurHash3 throughput,x86 128-bit one-shot,1 KiB,mmh3,6.54
 Python MurmurHash3 throughput,x86 128-bit one-shot,4 KiB,mmh3,8.07
 Python MurmurHash3 throughput,x86 128-bit one-shot,1 MiB,mmh3,8.76
 Python MurmurHash3 throughput,x86 128-bit one-shot,8 MiB,mmh3,8.73
 Python MurmurHash3 throughput,x86 128-bit incremental,1 KiB,hashcodecs,4.59
-Python MurmurHash3 throughput,x86 128-bit incremental,4 KiB,hashcodecs,7.34
-Python MurmurHash3 throughput,x86 128-bit incremental,1 MiB,hashcodecs,9.34
+Python MurmurHash3 throughput,x86 128-bit incremental,4 KiB,hashcodecs,8.36
+Python MurmurHash3 throughput,x86 128-bit incremental,1 MiB,hashcodecs,10.82
 Python MurmurHash3 throughput,x86 128-bit incremental,8 MiB,hashcodecs,9.35
 Python MurmurHash3 throughput,x86 128-bit incremental,1 KiB,mmh3,0.80
 Python MurmurHash3 throughput,x86 128-bit incremental,4 KiB,mmh3,0.85
 Python MurmurHash3 throughput,x86 128-bit incremental,1 MiB,mmh3,0.83
 Python MurmurHash3 throughput,x86 128-bit incremental,8 MiB,mmh3,0.83
 Python MurmurHash3 throughput,x64 128-bit one-shot,1 KiB,hashcodecs,7.83
-Python MurmurHash3 throughput,x64 128-bit one-shot,4 KiB,hashcodecs,10.78
-Python MurmurHash3 throughput,x64 128-bit one-shot,1 MiB,hashcodecs,12.44
+Python MurmurHash3 throughput,x64 128-bit one-shot,4 KiB,hashcodecs,10.85
+Python MurmurHash3 throughput,x64 128-bit one-shot,1 MiB,hashcodecs,12.56
 Python MurmurHash3 throughput,x64 128-bit one-shot,8 MiB,hashcodecs,12.43
 Python MurmurHash3 throughput,x64 128-bit one-shot,1 KiB,mmh3,7.63
 Python MurmurHash3 throughput,x64 128-bit one-shot,4 KiB,mmh3,9.30
@@ -377,91 +377,91 @@ Python MurmurHash3 throughput,x64 128-bit one-shot,1 MiB,mmh3,10.03
 Python MurmurHash3 throughput,x64 128-bit one-shot,8 MiB,mmh3,10.00
 Python MurmurHash3 throughput,x64 128-bit incremental,1 KiB,hashcodecs,5.04
 Python MurmurHash3 throughput,x64 128-bit incremental,4 KiB,hashcodecs,9.13
-Python MurmurHash3 throughput,x64 128-bit incremental,1 MiB,hashcodecs,12.44
+Python MurmurHash3 throughput,x64 128-bit incremental,1 MiB,hashcodecs,12.56
 Python MurmurHash3 throughput,x64 128-bit incremental,8 MiB,hashcodecs,12.44
 Python MurmurHash3 throughput,x64 128-bit incremental,1 KiB,mmh3,5.46
 Python MurmurHash3 throughput,x64 128-bit incremental,4 KiB,mmh3,8.25
 Python MurmurHash3 throughput,x64 128-bit incremental,1 MiB,mmh3,9.76
 Python MurmurHash3 throughput,x64 128-bit incremental,8 MiB,mmh3,9.72
-Python XXH3 throughput,XXH3-64 small inputs,16 B,hashcodecs,0.48
-Python XXH3 throughput,XXH3-64 small inputs,17 B,hashcodecs,0.50
-Python XXH3 throughput,XXH3-64 small inputs,33 B,hashcodecs,0.95
-Python XXH3 throughput,XXH3-64 small inputs,65 B,hashcodecs,1.79
-Python XXH3 throughput,XXH3-64 small inputs,97 B,hashcodecs,2.67
-Python XXH3 throughput,XXH3-64 small inputs,240 B,hashcodecs,5.80
+Python XXH3 throughput,XXH3-64 small inputs,16 B,hashcodecs,0.50
+Python XXH3 throughput,XXH3-64 small inputs,17 B,hashcodecs,0.53
+Python XXH3 throughput,XXH3-64 small inputs,33 B,hashcodecs,1.00
+Python XXH3 throughput,XXH3-64 small inputs,65 B,hashcodecs,1.93
+Python XXH3 throughput,XXH3-64 small inputs,97 B,hashcodecs,2.78
+Python XXH3 throughput,XXH3-64 small inputs,240 B,hashcodecs,6.10
 Python XXH3 throughput,XXH3-64 small inputs,16 B,xxhash,0.36
 Python XXH3 throughput,XXH3-64 small inputs,17 B,xxhash,0.37
 Python XXH3 throughput,XXH3-64 small inputs,33 B,xxhash,0.70
 Python XXH3 throughput,XXH3-64 small inputs,65 B,xxhash,1.36
 Python XXH3 throughput,XXH3-64 small inputs,97 B,xxhash,1.96
 Python XXH3 throughput,XXH3-64 small inputs,240 B,xxhash,4.35
-Python XXH3 throughput,XXH3-128 small inputs,16 B,hashcodecs,0.41
-Python XXH3 throughput,XXH3-128 small inputs,17 B,hashcodecs,0.43
-Python XXH3 throughput,XXH3-128 small inputs,33 B,hashcodecs,0.82
-Python XXH3 throughput,XXH3-128 small inputs,65 B,hashcodecs,1.57
-Python XXH3 throughput,XXH3-128 small inputs,97 B,hashcodecs,2.29
-Python XXH3 throughput,XXH3-128 small inputs,240 B,hashcodecs,4.99
+Python XXH3 throughput,XXH3-128 small inputs,16 B,hashcodecs,0.42
+Python XXH3 throughput,XXH3-128 small inputs,17 B,hashcodecs,0.45
+Python XXH3 throughput,XXH3-128 small inputs,33 B,hashcodecs,0.85
+Python XXH3 throughput,XXH3-128 small inputs,65 B,hashcodecs,1.65
+Python XXH3 throughput,XXH3-128 small inputs,97 B,hashcodecs,2.39
+Python XXH3 throughput,XXH3-128 small inputs,240 B,hashcodecs,5.22
 Python XXH3 throughput,XXH3-128 small inputs,16 B,xxhash,0.21
 Python XXH3 throughput,XXH3-128 small inputs,17 B,xxhash,0.22
 Python XXH3 throughput,XXH3-128 small inputs,33 B,xxhash,0.42
 Python XXH3 throughput,XXH3-128 small inputs,65 B,xxhash,0.81
 Python XXH3 throughput,XXH3-128 small inputs,97 B,xxhash,1.21
 Python XXH3 throughput,XXH3-128 small inputs,240 B,xxhash,2.82
-Python XXH3 throughput,XXH3-64 one-shot,1 KiB,hashcodecs,17.80
-Python XXH3 throughput,XXH3-64 one-shot,4 KiB,hashcodecs,44.64
-Python XXH3 throughput,XXH3-64 one-shot,1 MiB,hashcodecs,82.39
-Python XXH3 throughput,XXH3-64 one-shot,8 MiB,hashcodecs,51.87
+Python XXH3 throughput,XXH3-64 one-shot,1 KiB,hashcodecs,17.53
+Python XXH3 throughput,XXH3-64 one-shot,4 KiB,hashcodecs,43.46
+Python XXH3 throughput,XXH3-64 one-shot,1 MiB,hashcodecs,80.02
+Python XXH3 throughput,XXH3-64 one-shot,8 MiB,hashcodecs,48.46
 Python XXH3 throughput,XXH3-64 one-shot,1 KiB,xxhash,12.52
 Python XXH3 throughput,XXH3-64 one-shot,4 KiB,xxhash,28.48
 Python XXH3 throughput,XXH3-64 one-shot,1 MiB,xxhash,48.52
 Python XXH3 throughput,XXH3-64 one-shot,8 MiB,xxhash,38.44
-Python XXH3 throughput,XXH3-128 one-shot,1 KiB,hashcodecs,14.11
-Python XXH3 throughput,XXH3-128 one-shot,4 KiB,hashcodecs,39.40
-Python XXH3 throughput,XXH3-128 one-shot,1 MiB,hashcodecs,81.76
-Python XXH3 throughput,XXH3-128 one-shot,8 MiB,hashcodecs,51.59
+Python XXH3 throughput,XXH3-128 one-shot,1 KiB,hashcodecs,15.95
+Python XXH3 throughput,XXH3-128 one-shot,4 KiB,hashcodecs,41.00
+Python XXH3 throughput,XXH3-128 one-shot,1 MiB,hashcodecs,80.18
+Python XXH3 throughput,XXH3-128 one-shot,8 MiB,hashcodecs,48.80
 Python XXH3 throughput,XXH3-128 one-shot,1 KiB,xxhash,9.11
 Python XXH3 throughput,XXH3-128 one-shot,4 KiB,xxhash,23.44
 Python XXH3 throughput,XXH3-128 one-shot,1 MiB,xxhash,48.26
 Python XXH3 throughput,XXH3-128 one-shot,8 MiB,xxhash,38.45
-Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs list,6.04
-Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs list,45.60
-Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs list,71.14
-Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs list,31.36
-Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs packed,14.36
-Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs packed,64.17
-Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs packed,81.21
-Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs packed,31.19
+Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs list,5.74
+Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs list,42.69
+Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs list,66.80
+Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs list,25.24
+Python XXH3 throughput,XXH3-64 batch (32 items),64 B,hashcodecs packed,13.24
+Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,hashcodecs packed,60.36
+Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,hashcodecs packed,76.44
+Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,hashcodecs packed,24.98
 Python XXH3 throughput,XXH3-64 batch (32 items),64 B,xxhash,2.07
 Python XXH3 throughput,XXH3-64 batch (32 items),1 KiB,xxhash,18.48
 Python XXH3 throughput,XXH3-64 batch (32 items),4 KiB,xxhash,33.48
 Python XXH3 throughput,XXH3-64 batch (32 items),1 MiB,xxhash,11.40
-Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs list,3.70
-Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs list,37.26
-Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs list,65.99
-Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs list,31.21
-Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs packed,7.41
-Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs packed,55.74
-Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs packed,77.83
-Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs packed,31.37
+Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs list,3.51
+Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs list,34.37
+Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs list,61.43
+Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs list,23.60
+Python XXH3 throughput,XXH3-128 batch (32 items),64 B,hashcodecs packed,6.93
+Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,hashcodecs packed,52.64
+Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,hashcodecs packed,72.78
+Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,hashcodecs packed,24.28
 Python XXH3 throughput,XXH3-128 batch (32 items),64 B,xxhash,1.11
 Python XXH3 throughput,XXH3-128 batch (32 items),1 KiB,xxhash,11.38
 Python XXH3 throughput,XXH3-128 batch (32 items),4 KiB,xxhash,25.63
 Python XXH3 throughput,XXH3-128 batch (32 items),1 MiB,xxhash,10.34
 Reusable Python Base64 buffers,Standard encode,1 KiB,hashcodecs,11.34
-Reusable Python Base64 buffers,Standard encode,4 KiB,hashcodecs,24.34
-Reusable Python Base64 buffers,Standard encode,1 MiB,hashcodecs,37.05
+Reusable Python Base64 buffers,Standard encode,4 KiB,hashcodecs,24.31
+Reusable Python Base64 buffers,Standard encode,1 MiB,hashcodecs,36.75
 Reusable Python Base64 buffers,Standard encode,8 MiB,hashcodecs,30.80
 Reusable Python Base64 buffers,Standard decode,1 KiB,hashcodecs,10.24
-Reusable Python Base64 buffers,Standard decode,4 KiB,hashcodecs,19.80
-Reusable Python Base64 buffers,Standard decode,1 MiB,hashcodecs,27.59
+Reusable Python Base64 buffers,Standard decode,4 KiB,hashcodecs,19.91
+Reusable Python Base64 buffers,Standard decode,1 MiB,hashcodecs,27.72
 Reusable Python Base64 buffers,Standard decode,8 MiB,hashcodecs,18.40
 Reusable Python Base64 buffers,URL-safe encode,1 KiB,hashcodecs,10.09
-Reusable Python Base64 buffers,URL-safe encode,4 KiB,hashcodecs,22.95
-Reusable Python Base64 buffers,URL-safe encode,1 MiB,hashcodecs,37.38
+Reusable Python Base64 buffers,URL-safe encode,4 KiB,hashcodecs,22.92
+Reusable Python Base64 buffers,URL-safe encode,1 MiB,hashcodecs,37.03
 Reusable Python Base64 buffers,URL-safe encode,8 MiB,hashcodecs,31.02
 Reusable Python Base64 buffers,URL-safe decode,1 KiB,hashcodecs,8.49
-Reusable Python Base64 buffers,URL-safe decode,4 KiB,hashcodecs,15.64
-Reusable Python Base64 buffers,URL-safe decode,1 MiB,hashcodecs,21.18
+Reusable Python Base64 buffers,URL-safe decode,4 KiB,hashcodecs,15.90
+Reusable Python Base64 buffers,URL-safe decode,1 MiB,hashcodecs,21.01
 Reusable Python Base64 buffers,URL-safe decode,8 MiB,hashcodecs,12.84
 Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,full view,8.03
 Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,full view,20.71
@@ -543,9 +543,9 @@ Python Base64 batch throughput,256 B decode,"1,024",pybase64,1.72
 Python Base64 batch throughput,256 B decode,8,CPython,1.18
 Python Base64 batch throughput,256 B decode,64,CPython,1.19
 Python Base64 batch throughput,256 B decode,"1,024",CPython,1.15
-Python Base64 batch throughput,4 KiB encode,8,hashcodecs,25.08
-Python Base64 batch throughput,4 KiB encode,64,hashcodecs,26.48
-Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs,16.35
+Python Base64 batch throughput,4 KiB encode,8,hashcodecs,25.06
+Python Base64 batch throughput,4 KiB encode,64,hashcodecs,24.87
+Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs,16.04
 Python Base64 batch throughput,4 KiB encode,8,hashcodecs loop,26.88
 Python Base64 batch throughput,4 KiB encode,64,hashcodecs loop,25.70
 Python Base64 batch throughput,4 KiB encode,"1,024",hashcodecs loop,17.02
@@ -555,9 +555,9 @@ Python Base64 batch throughput,4 KiB encode,"1,024",pybase64,14.65
 Python Base64 batch throughput,4 KiB encode,8,CPython,4.06
 Python Base64 batch throughput,4 KiB encode,64,CPython,3.99
 Python Base64 batch throughput,4 KiB encode,"1,024",CPython,3.70
-Python Base64 batch throughput,4 KiB decode,8,hashcodecs,19.62
-Python Base64 batch throughput,4 KiB decode,64,hashcodecs,20.63
-Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs,14.65
+Python Base64 batch throughput,4 KiB decode,8,hashcodecs,18.59
+Python Base64 batch throughput,4 KiB decode,64,hashcodecs,19.59
+Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs,15.23
 Python Base64 batch throughput,4 KiB decode,8,hashcodecs loop,19.30
 Python Base64 batch throughput,4 KiB decode,64,hashcodecs loop,19.90
 Python Base64 batch throughput,4 KiB decode,"1,024",hashcodecs loop,13.99
@@ -579,12 +579,12 @@ Reusable Python Base64 batch buffers,256 B items,"1,024",encode,5.08
 Reusable Python Base64 batch buffers,256 B items,8,decode,4.56
 Reusable Python Base64 batch buffers,256 B items,64,decode,4.80
 Reusable Python Base64 batch buffers,256 B items,"1,024",decode,4.85
-Reusable Python Base64 batch buffers,4 KiB items,8,encode,25.17
-Reusable Python Base64 batch buffers,4 KiB items,64,encode,25.66
-Reusable Python Base64 batch buffers,4 KiB items,"1,024",encode,14.91
-Reusable Python Base64 batch buffers,4 KiB items,8,decode,19.45
-Reusable Python Base64 batch buffers,4 KiB items,64,decode,19.79
-Reusable Python Base64 batch buffers,4 KiB items,"1,024",decode,14.14
+Reusable Python Base64 batch buffers,4 KiB items,8,encode,24.65
+Reusable Python Base64 batch buffers,4 KiB items,64,encode,24.67
+Reusable Python Base64 batch buffers,4 KiB items,"1,024",encode,15.98
+Reusable Python Base64 batch buffers,4 KiB items,8,decode,18.88
+Reusable Python Base64 batch buffers,4 KiB items,64,decode,19.92
+Reusable Python Base64 batch buffers,4 KiB items,"1,024",decode,15.02
 Large Python Base64 batches,1 MiB items,1,returned encode,35.28
 Large Python Base64 batches,1 MiB items,2,returned encode,22.26
 Large Python Base64 batches,1 MiB items,4,returned encode,20.53
@@ -670,42 +670,42 @@ Python Base64 memoryview batch throughput,1 MiB items,8,reusable decode,15.16
 Python Base64 memoryview batch throughput,1 MiB items,16,reusable decode,8.37
 Python Base64 memoryview batch throughput,1 MiB items,32,reusable decode,7.88
 Mutable Python Base64 inputs,Encode,1 KiB,returned bytes,16.96
-Mutable Python Base64 inputs,Encode,4 KiB,returned bytes,29.46
-Mutable Python Base64 inputs,Encode,1 MiB,returned bytes,37.99
+Mutable Python Base64 inputs,Encode,4 KiB,returned bytes,29.83
+Mutable Python Base64 inputs,Encode,1 MiB,returned bytes,37.20
 Mutable Python Base64 inputs,Encode,8 MiB,returned bytes,25.51
 Mutable Python Base64 inputs,Encode,1 KiB,reusable bytearray,10.47
-Mutable Python Base64 inputs,Encode,4 KiB,reusable bytearray,23.32
-Mutable Python Base64 inputs,Encode,1 MiB,reusable bytearray,39.70
+Mutable Python Base64 inputs,Encode,4 KiB,reusable bytearray,23.19
+Mutable Python Base64 inputs,Encode,1 MiB,reusable bytearray,38.01
 Mutable Python Base64 inputs,Encode,8 MiB,reusable bytearray,31.03
 Mutable Python Base64 inputs,Decode,1 KiB,returned bytes,7.74
-Mutable Python Base64 inputs,Decode,4 KiB,returned bytes,17.29
-Mutable Python Base64 inputs,Decode,1 MiB,returned bytes,27.31
+Mutable Python Base64 inputs,Decode,4 KiB,returned bytes,17.16
+Mutable Python Base64 inputs,Decode,1 MiB,returned bytes,28.21
 Mutable Python Base64 inputs,Decode,8 MiB,returned bytes,13.60
 Mutable Python Base64 inputs,Decode,1 KiB,reusable bytearray,6.68
-Mutable Python Base64 inputs,Decode,4 KiB,reusable bytearray,14.46
-Mutable Python Base64 inputs,Decode,1 MiB,reusable bytearray,14.67
+Mutable Python Base64 inputs,Decode,4 KiB,reusable bytearray,14.58
+Mutable Python Base64 inputs,Decode,1 MiB,reusable bytearray,15.07
 Mutable Python Base64 inputs,Decode,8 MiB,reusable bytearray,8.21
 Mutable Python MurmurHash3 inputs,x86 32-bit one-shot,1 KiB,hashcodecs,3.31
-Mutable Python MurmurHash3 inputs,x86 32-bit one-shot,4 KiB,hashcodecs,3.79
-Mutable Python MurmurHash3 inputs,x86 32-bit one-shot,1 MiB,hashcodecs,4.00
+Mutable Python MurmurHash3 inputs,x86 32-bit one-shot,4 KiB,hashcodecs,3.77
+Mutable Python MurmurHash3 inputs,x86 32-bit one-shot,1 MiB,hashcodecs,3.88
 Mutable Python MurmurHash3 inputs,x86 32-bit one-shot,8 MiB,hashcodecs,3.99
 Mutable Python MurmurHash3 inputs,x86 32-bit incremental,1 KiB,hashcodecs,2.75
-Mutable Python MurmurHash3 inputs,x86 32-bit incremental,4 KiB,hashcodecs,3.58
-Mutable Python MurmurHash3 inputs,x86 32-bit incremental,1 MiB,hashcodecs,4.00
+Mutable Python MurmurHash3 inputs,x86 32-bit incremental,4 KiB,hashcodecs,3.48
+Mutable Python MurmurHash3 inputs,x86 32-bit incremental,1 MiB,hashcodecs,3.89
 Mutable Python MurmurHash3 inputs,x86 32-bit incremental,8 MiB,hashcodecs,3.99
 Mutable Python MurmurHash3 inputs,x86 128-bit one-shot,1 KiB,hashcodecs,6.01
-Mutable Python MurmurHash3 inputs,x86 128-bit one-shot,4 KiB,hashcodecs,8.17
-Mutable Python MurmurHash3 inputs,x86 128-bit one-shot,1 MiB,hashcodecs,9.33
+Mutable Python MurmurHash3 inputs,x86 128-bit one-shot,4 KiB,hashcodecs,9.76
+Mutable Python MurmurHash3 inputs,x86 128-bit one-shot,1 MiB,hashcodecs,10.78
 Mutable Python MurmurHash3 inputs,x86 128-bit one-shot,8 MiB,hashcodecs,9.29
 Mutable Python MurmurHash3 inputs,x86 128-bit incremental,1 KiB,hashcodecs,4.44
-Mutable Python MurmurHash3 inputs,x86 128-bit incremental,4 KiB,hashcodecs,7.28
-Mutable Python MurmurHash3 inputs,x86 128-bit incremental,1 MiB,hashcodecs,9.40
+Mutable Python MurmurHash3 inputs,x86 128-bit incremental,4 KiB,hashcodecs,8.25
+Mutable Python MurmurHash3 inputs,x86 128-bit incremental,1 MiB,hashcodecs,10.86
 Mutable Python MurmurHash3 inputs,x86 128-bit incremental,8 MiB,hashcodecs,9.35
 Mutable Python MurmurHash3 inputs,x64 128-bit one-shot,1 KiB,hashcodecs,6.76
-Mutable Python MurmurHash3 inputs,x64 128-bit one-shot,4 KiB,hashcodecs,10.15
-Mutable Python MurmurHash3 inputs,x64 128-bit one-shot,1 MiB,hashcodecs,12.45
+Mutable Python MurmurHash3 inputs,x64 128-bit one-shot,4 KiB,hashcodecs,10.88
+Mutable Python MurmurHash3 inputs,x64 128-bit one-shot,1 MiB,hashcodecs,12.55
 Mutable Python MurmurHash3 inputs,x64 128-bit one-shot,8 MiB,hashcodecs,12.44
 Mutable Python MurmurHash3 inputs,x64 128-bit incremental,1 KiB,hashcodecs,4.89
-Mutable Python MurmurHash3 inputs,x64 128-bit incremental,4 KiB,hashcodecs,9.00
-Mutable Python MurmurHash3 inputs,x64 128-bit incremental,1 MiB,hashcodecs,12.44
+Mutable Python MurmurHash3 inputs,x64 128-bit incremental,4 KiB,hashcodecs,9.04
+Mutable Python MurmurHash3 inputs,x64 128-bit incremental,1 MiB,hashcodecs,12.52
 Mutable Python MurmurHash3 inputs,x64 128-bit incremental,8 MiB,hashcodecs,12.44

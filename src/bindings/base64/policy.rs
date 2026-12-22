@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use super::configured::ConfiguredDecoder;
 use super::lenient::{MIXED_LENIENT_TABLE, STANDARD_LENIENT_TABLE, lenient_decode_table};
 use crate::bindings::buffer::contiguous_bytes_like;
-use crate::bindings::compatibility::{PythonSemantics, python_semantics};
+use crate::bindings::compatibility::{PythonSemantics, python_at_least, python_semantics};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Padding {
@@ -290,7 +290,11 @@ impl PreparedDecoder {
     pub(super) fn try_new(py: Python<'_>, policy: DecodePolicy<'_, '_>) -> PyResult<Self> {
         let semantics = python_semantics(py);
         let (policy, empty_exact_ignorechars) = PreparedPolicy::prepare(policy)?;
-        let route = select_route(&policy, empty_exact_ignorechars, semantics);
+        let route = select_route(
+            &policy,
+            empty_exact_ignorechars,
+            python_at_least(py, (3, 15)),
+        );
         Ok(Self {
             semantics,
             attempt: if policy.strict_mode() {
@@ -353,7 +357,7 @@ impl PreparedDecoder {
 fn select_route(
     policy: &PreparedPolicy,
     empty_exact_ignorechars: bool,
-    semantics: PythonSemantics,
+    urlsafe_exclusive_alphabet: bool,
 ) -> DecodeRoute {
     let standard_strict = policy.altchars.is_none()
         && policy.alphabet.is_none()
@@ -373,7 +377,7 @@ fn select_route(
         return DecodeRoute::Configured(shortcut);
     }
 
-    let urlsafe_315 = semantics.urlsafe_exclusive_alphabet && policy.altchars == Some(*b"-_");
+    let urlsafe_315 = urlsafe_exclusive_alphabet && policy.altchars == Some(*b"-_");
 
     if policy.strict_mode() {
         return DecodeRoute::Strict { urlsafe_315 };

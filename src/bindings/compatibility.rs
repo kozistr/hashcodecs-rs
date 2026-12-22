@@ -8,36 +8,16 @@ use pyo3::types::PyByteArray;
 use pyo3::types::PyBytes;
 use std::sync::OnceLock;
 
-static PYTHON_SEMANTICS: OnceLock<PythonSemantics> = OnceLock::new();
+static PYTHON_VERSION: OnceLock<(u8, u8, u8)> = OnceLock::new();
+const FULL_CPYTHON_API: bool = !cfg!(any(Py_LIMITED_API, PyPy, GraalPy, RustPython));
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct PythonSemantics {
-    version: (u8, u8, u8),
-    binascii_api: BinasciiApi,
-    pub(super) urlsafe_exclusive_alphabet: bool,
-    pub(super) warns_legacy_altchars: bool,
     pub(super) continues_after_padding: bool,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum BinasciiApi {
-    Legacy,
-    StrictMode,
-    Padding,
-}
-
 impl PythonSemantics {
-    pub(super) fn from_version(version: (u8, u8, u8)) -> Self {
-        let minor_version = (version.0, version.1);
-
-        let binascii_api = if minor_version >= (3, 15) {
-            BinasciiApi::Padding
-        } else if minor_version >= (3, 11) {
-            BinasciiApi::StrictMode
-        } else {
-            BinasciiApi::Legacy
-        };
-
+    fn from_version(version: (u8, u8, u8)) -> Self {
         let continues_after_padding = match version {
             (3, 13, patch) => patch >= 13,
             (3, 14, patch) => patch >= 4,
@@ -45,37 +25,48 @@ impl PythonSemantics {
         };
 
         Self {
-            version,
-            binascii_api,
-            urlsafe_exclusive_alphabet: minor_version >= (3, 15),
-            warns_legacy_altchars: minor_version >= (3, 15),
             continues_after_padding,
         }
-    }
-
-    fn at_least(self, version: (u8, u8)) -> bool {
-        (self.version.0, self.version.1) >= version
-    }
-
-    pub(super) fn binascii_accepts_strict_mode(self) -> bool {
-        self.binascii_api != BinasciiApi::Legacy
-    }
-
-    pub(super) fn binascii_accepts_padding(self) -> bool {
-        self.binascii_api == BinasciiApi::Padding
     }
 }
 
 #[inline]
 pub(super) fn python_at_least(py: Python<'_>, version: (u8, u8)) -> bool {
-    python_semantics(py).at_least(version)
+    // Full CPython wheels target a single minor version.
+    if FULL_CPYTHON_API {
+        match version {
+            (3, 11) => return cfg!(Py_3_11),
+            (3, 15) => return cfg!(Py_3_15),
+            _ => {}
+        }
+    }
+
+    let (major, minor, _) = python_version(py);
+    (major, minor) >= version
 }
 
 #[inline]
 pub(super) fn python_semantics(py: Python<'_>) -> PythonSemantics {
-    *PYTHON_SEMANTICS.get_or_init(|| {
+    // Padding continuation depends on the patch version only in 3.13 and 3.14.
+    if FULL_CPYTHON_API && cfg!(Py_3_15) {
+        return PythonSemantics {
+            continues_after_padding: true,
+        };
+    }
+
+    if FULL_CPYTHON_API && !cfg!(Py_3_13) {
+        return PythonSemantics {
+            continues_after_padding: false,
+        };
+    }
+
+    PythonSemantics::from_version(python_version(py))
+}
+
+fn python_version(py: Python<'_>) -> (u8, u8, u8) {
+    *PYTHON_VERSION.get_or_init(|| {
         let version = py.version_info();
-        PythonSemantics::from_version((version.major, version.minor, version.patch))
+        (version.major, version.minor, version.patch)
     })
 }
 
@@ -136,7 +127,25 @@ pub(super) fn parse_altchars(
 
 #[cfg(test)]
 mod tests {
-    use super::PythonSemantics;
+    use super::*;
+
+    #[test]
+    fn match_interpreter_version() {
+        Python::initialize();
+        Python::attach(|py| {
+            let version = py.version_info();
+            let minor = (version.major, version.minor);
+
+            for threshold in [(3, 10), (3, 11), (3, 13), (3, 15), (3, 16)] {
+                assert_eq!(python_at_least(py, threshold), minor >= threshold);
+            }
+
+            assert_eq!(
+                python_semantics(py),
+                PythonSemantics::from_version((version.major, version.minor, version.patch)),
+            );
+        });
+    }
 
     #[test]
     fn select_padding_continuation() {

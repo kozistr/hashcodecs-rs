@@ -17,17 +17,14 @@ fn prepared_policy() -> PreparedPolicy {
 
 #[test]
 fn select_decode_routes() {
-    let old = PythonSemantics::from_version((3, 14, 4));
-    let new = PythonSemantics::from_version((3, 15, 0));
-
-    for (policy, empty_ignorechars, semantics, expected) in [
+    for (policy, empty_ignorechars, urlsafe_exclusive_alphabet, expected) in [
         (
             PreparedPolicy {
                 validation: Validation::Strict,
                 ..prepared_policy()
             },
             false,
-            old,
+            false,
             DecodeRoute::Strict { urlsafe_315: false },
         ),
         (
@@ -39,13 +36,13 @@ fn select_decode_routes() {
                 ..prepared_policy()
             },
             false,
-            new,
+            true,
             DecodeRoute::Strict { urlsafe_315: true },
         ),
         (
             prepared_policy(),
             false,
-            old,
+            false,
             DecodeRoute::LenientDirect { urlsafe_315: false },
         ),
         (
@@ -56,7 +53,7 @@ fn select_decode_routes() {
                 ..prepared_policy()
             },
             false,
-            old,
+            false,
             DecodeRoute::LenientCustom,
         ),
         (
@@ -65,7 +62,7 @@ fn select_decode_routes() {
                 ..prepared_policy()
             },
             false,
-            old,
+            false,
             DecodeRoute::Configured(ConfiguredShortcut::StandardStrict),
         ),
         (
@@ -75,7 +72,7 @@ fn select_decode_routes() {
                 ..prepared_policy()
             },
             false,
-            old,
+            false,
             DecodeRoute::Configured(ConfiguredShortcut::CanonicalUnpadded),
         ),
         (
@@ -87,7 +84,7 @@ fn select_decode_routes() {
                 ..prepared_policy()
             },
             false,
-            old,
+            false,
             DecodeRoute::Configured(ConfiguredShortcut::None),
         ),
         (
@@ -96,7 +93,7 @@ fn select_decode_routes() {
                 ..prepared_policy()
             },
             false,
-            old,
+            false,
             DecodeRoute::Configured(ConfiguredShortcut::None),
         ),
         (
@@ -105,14 +102,14 @@ fn select_decode_routes() {
                 ..prepared_policy()
             },
             true,
-            old,
+            false,
             DecodeRoute::Configured(ConfiguredShortcut::StandardStrict),
         ),
     ] {
         assert_eq!(
-            select_route(&policy, empty_ignorechars, semantics),
+            select_route(&policy, empty_ignorechars, urlsafe_exclusive_alphabet),
             expected,
-            "altchars={:?} validation={:?} padding={:?} ignorechars={} empty_ignorechars={empty_ignorechars} canonical={} semantics={semantics:?}",
+            "altchars={:?} validation={:?} padding={:?} ignorechars={} empty_ignorechars={empty_ignorechars} canonical={} urlsafe_exclusive_alphabet={urlsafe_exclusive_alphabet}",
             policy.altchars,
             policy.validation,
             policy.padding,

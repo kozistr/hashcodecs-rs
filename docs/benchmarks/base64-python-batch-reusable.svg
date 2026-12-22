@@ -89,18 +89,18 @@
 <text x="108.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">8</text>
 <text x="354.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64</text>
 <text x="600.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1,024</text>
-<polyline points="108.0,533.8 354.0,530.4 600.0,605.6" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="533.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>4 KiB items: encode, 8, 25.17 GiB/s</title></circle>
-<text x="129.5" y="523.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25.17</text>
-<circle cx="354.0" cy="530.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>4 KiB items: encode, 64, 25.66 GiB/s</title></circle>
-<text x="354.0" y="520.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25.66</text>
-<circle cx="600.0" cy="605.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>4 KiB items: encode, 1,024, 14.91 GiB/s</title></circle>
-<text x="578.5" y="595.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">14.91</text>
-<polyline points="108.0,573.9 354.0,571.5 600.0,611.0" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="573.9" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>4 KiB items: decode, 8, 19.45 GiB/s</title></circle>
-<text x="129.5" y="590.9" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.45</text>
-<circle cx="354.0" cy="571.5" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>4 KiB items: decode, 64, 19.79 GiB/s</title></circle>
-<text x="354.0" y="588.5" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.79</text>
-<circle cx="600.0" cy="611.0" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>4 KiB items: decode, 1,024, 14.14 GiB/s</title></circle>
-<text x="578.5" y="628.0" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">14.14</text>
+<polyline points="108.0,537.5 354.0,537.3 600.0,598.1" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="537.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>4 KiB items: encode, 8, 24.65 GiB/s</title></circle>
+<text x="129.5" y="527.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24.65</text>
+<circle cx="354.0" cy="537.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>4 KiB items: encode, 64, 24.67 GiB/s</title></circle>
+<text x="354.0" y="527.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24.67</text>
+<circle cx="600.0" cy="598.1" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>4 KiB items: encode, 1,024, 15.98 GiB/s</title></circle>
+<text x="578.5" y="588.1" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15.98</text>
+<polyline points="108.0,577.8 354.0,570.6 600.0,604.9" fill="none" stroke="#356ac3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="577.8" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>4 KiB items: decode, 8, 18.88 GiB/s</title></circle>
+<text x="129.5" y="594.8" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.88</text>
+<circle cx="354.0" cy="570.6" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>4 KiB items: decode, 64, 19.92 GiB/s</title></circle>
+<text x="354.0" y="587.6" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.92</text>
+<circle cx="600.0" cy="604.9" r="4.5" fill="#356ac3" stroke="#ffffff" stroke-width="2"><title>4 KiB items: decode, 1,024, 15.02 GiB/s</title></circle>
+<text x="578.5" y="621.9" text-anchor="middle" fill="#356ac3" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15.02</text>
 </svg>

@@ -11,6 +11,8 @@ mod murmur3;
 mod objects;
 mod runtime;
 mod schema;
+#[cfg(all(test, Py_GIL_DISABLED, not(any(Py_LIMITED_API, PyPy, GraalPy))))]
+mod test_allocator;
 mod xxhash;
 
 #[pymodule(name = "_hashcodecs")]

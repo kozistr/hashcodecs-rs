@@ -528,47 +528,65 @@ unsafe impl PackedDigest for [u64; 2] {
 pub(super) fn int_from_u128<'py>(py: Python<'py>, value: &u128) -> PyResult<Bound<'py, PyInt>> {
     #[cfg(Py_3_14)]
     {
+        #[cfg(target_endian = "little")]
+        const DIGIT_ENDIANNESS: i8 = -1;
+        #[cfg(target_endian = "big")]
+        const DIGIT_ENDIANNESS: i8 = 1;
         static NATIVE_30_BIT_DIGITS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         let supported = *NATIVE_30_BIT_DIGITS.get_or_init(|| {
             let layout = unsafe { &*ffi::PyLong_GetNativeLayout() };
             layout.bits_per_digit == 30
                 && layout.digit_size == 4
                 && layout.digits_order == -1
-                && layout.digit_endianness
-                    == if cfg!(target_endian = "little") {
-                        -1
-                    } else {
-                        1
-                    }
+                && layout.digit_endianness == DIGIT_ENDIANNESS
         });
 
-        if supported {
-            const MASK: u32 = (1 << 30) - 1;
-            let mut digits = std::ptr::null_mut();
-            let writer = unsafe { ffi::PyLongWriter_Create(0, 5, &mut digits) };
+        unsafe { int_from_u128_with_layout(py, value, supported) }
+    }
+    #[cfg(not(Py_3_14))]
+    int_from_u128_bytes(py, value)
+}
 
-            if writer.is_null() {
-                return Err(PyErr::fetch(py));
-            }
-
-            // Every 128-bit digest fits in five 30-bit digits. The writer normalizes leading zeros.
-            let digits = digits.cast::<[u32; 5]>();
-            unsafe {
-                digits.write([
-                    *value as u32 & MASK,
-                    (*value >> 30) as u32 & MASK,
-                    (*value >> 60) as u32 & MASK,
-                    (*value >> 90) as u32 & MASK,
-                    (*value >> 120) as u32,
-                ]);
-                return Ok(
-                    Bound::from_owned_ptr_or_err(py, ffi::PyLongWriter_Finish(writer))?
-                        .cast_into_unchecked(),
-                );
-            }
-        }
+#[cfg(Py_3_14)]
+#[inline(always)]
+/// # Safety
+/// `native_30_bit` may be true only for native-endian, least-significant-first 30-bit digits stored in u32s.
+unsafe fn int_from_u128_with_layout<'py>(
+    py: Python<'py>,
+    value: &u128,
+    native_30_bit: bool,
+) -> PyResult<Bound<'py, PyInt>> {
+    if !native_30_bit {
+        return int_from_u128_bytes(py, value);
     }
 
+    const MASK: u32 = (1 << 30) - 1;
+    let mut digits = std::ptr::null_mut();
+    let writer = unsafe { ffi::PyLongWriter_Create(0, 5, &mut digits) };
+
+    if writer.is_null() {
+        return Err(PyErr::fetch(py));
+    }
+
+    // Every 128-bit digest fits in five 30-bit digits. The writer normalizes leading zeros.
+    let digits = digits.cast::<[u32; 5]>();
+    unsafe {
+        digits.write([
+            *value as u32 & MASK,
+            (*value >> 30) as u32 & MASK,
+            (*value >> 60) as u32 & MASK,
+            (*value >> 90) as u32 & MASK,
+            (*value >> 120) as u32,
+        ]);
+        Ok(
+            Bound::from_owned_ptr_or_err(py, ffi::PyLongWriter_Finish(writer))?
+                .cast_into_unchecked(),
+        )
+    }
+}
+
+#[inline]
+fn int_from_u128_bytes<'py>(py: Python<'py>, value: &u128) -> PyResult<Bound<'py, PyInt>> {
     // Convert directly from the staged integer's native byte representation.
     unsafe {
         #[cfg(Py_3_13)]
@@ -967,7 +985,49 @@ mod tests {
             ] {
                 let result = int_from_u128(py, &value).unwrap();
                 assert_eq!(result.extract::<u128>().unwrap(), value);
+
+                #[cfg(Py_3_14)]
+                {
+                    let result = unsafe { int_from_u128_with_layout(py, &value, false) }.unwrap();
+                    assert_eq!(result.extract::<u128>().unwrap(), value);
+                }
             }
         });
+    }
+
+    #[cfg(all(Py_3_14, Py_GIL_DISABLED, not(any(Py_LIMITED_API, PyPy, GraalPy))))]
+    #[test]
+    fn propagate_integer_allocation_failure() {
+        use std::cell::Cell;
+        use std::ffi::c_void;
+
+        use crate::bindings::test_allocator::{original_malloc, with_allocator};
+
+        thread_local! {
+            static FAIL_NEXT: Cell<bool> = const { Cell::new(false) };
+        }
+
+        extern "C" fn fail_allocation(context: *mut c_void, size: usize) -> *mut c_void {
+            if FAIL_NEXT.take() {
+                return std::ptr::null_mut();
+            }
+
+            original_malloc(context, size)
+        }
+
+        with_allocator(
+            concat!(module_path!(), "::propagate_integer_allocation_failure"),
+            fail_allocation,
+            |py| {
+                FAIL_NEXT.set(true);
+                let error = int_from_u128(py, &u128::MAX).unwrap_err();
+                assert!(error.is_instance_of::<PyMemoryError>(py));
+                assert!(!PyErr::occurred(py));
+                assert!(!FAIL_NEXT.take());
+
+                let result = int_from_u128(py, &u128::MAX).unwrap();
+                assert_eq!(result.extract::<u128>().unwrap(), u128::MAX);
+            },
+        );
     }
 }

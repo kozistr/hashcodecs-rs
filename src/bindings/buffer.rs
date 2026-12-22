@@ -849,7 +849,7 @@ unsafe fn bytearray_bytes<'a>(value: &'a Bound<'_, PyByteArray>) -> &'a [u8] {
     }
 }
 
-fn buffer_bytes_like<'py>(
+pub(super) fn buffer_bytes_like<'py>(
     value: &Bound<'py, PyAny>,
     argument: Option<&str>,
     require_contiguous: bool,

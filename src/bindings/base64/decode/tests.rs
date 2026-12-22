@@ -1,6 +1,5 @@
 use super::*;
 use crate::bindings::buffer::with_bytearray;
-use crate::bindings::compatibility::python_semantics;
 use pyo3::exceptions::PyMemoryError;
 use std::cell::Cell;
 
@@ -98,7 +97,6 @@ fn snapshot_fallback_input() {
         let source = PyByteArray::new(py, b"@#8=");
         let result = decode_with_binascii(
             py,
-            python_semantics(py),
             &BytesLike::ByteArray(&source),
             Some(*b"@#"),
             Validation::Strict,

@@ -33,7 +33,7 @@ use crate::bindings::buffer::{
 };
 #[cfg(Py_GIL_DISABLED)]
 use crate::bindings::compatibility::bytearray_has_unique_reference;
-use crate::bindings::compatibility::{PythonSemantics, parse_altchars, python_at_least};
+use crate::bindings::compatibility::{parse_altchars, python_at_least};
 use crate::bindings::objects::bytearray_size;
 use crate::bindings::runtime::BASE64_DETACH_THRESHOLD;
 use crate::bindings::schema::Argument;
@@ -321,7 +321,7 @@ impl PreparedDecoder {
             // A legacy warning uses the allocating decoder and checks capacity afterward.
             if let Ok(required) = required
                 && required > provided
-                && self.legacy_warning_byte(input).is_none()
+                && self.legacy_warning_byte(output.py(), input).is_none()
             {
                 return Err(PreflightError::Capacity { required, provided });
             }
@@ -336,7 +336,7 @@ impl PreparedDecoder {
                 Fallback::Record(&mut state.fallback),
             )
             .map_err(PreflightError::Replay)?;
-        Ok((length, self.legacy_warning_byte(input)))
+        Ok((length, self.legacy_warning_byte(output.py(), input)))
     }
 
     pub(super) fn warn_batch(
@@ -371,7 +371,7 @@ impl PreparedDecoder {
     ) -> PyResult<Bound<'py, PyBytes>> {
         let warning = match self.policy.warning_scan {
             WarningScan::Pending => WarningScan::Pending,
-            WarningScan::Complete(_) => WarningScan::Complete(self.legacy_warning_byte(input)),
+            WarningScan::Complete(_) => WarningScan::Complete(self.legacy_warning_byte(py, input)),
         };
         self.execute(py, input, &Allocating, warning, Fallback::Call)
     }
@@ -395,7 +395,7 @@ impl PreparedDecoder {
         let fallback = batch
             .and_then(|state| state.fallback.as_ref())
             .map_or(Fallback::Call, Fallback::Replay);
-        let warning = self.legacy_warning_byte(input);
+        let warning = self.legacy_warning_byte(py, input);
 
         if warning.is_some() {
             // Batch validation can report this warning before a later input callback.
@@ -424,7 +424,7 @@ impl PreparedDecoder {
         fallback: Fallback<'_, 'py>,
     ) -> PyResult<O::Value> {
         let scan_warning = || match warning {
-            WarningScan::Pending => self.legacy_warning_byte(input),
+            WarningScan::Pending => self.legacy_warning_byte(py, input),
             WarningScan::Complete(warning) => warning,
         };
         let known_warning = match warning {
@@ -443,7 +443,7 @@ impl PreparedDecoder {
             DecodeRoute::LenientCustom => (false, false, false),
         };
 
-        if urlsafe_315 {
+        if python_at_least(py, (3, 15)) && urlsafe_315 {
             // Successful URL-safe validation also excludes legacy warning bytes.
             if (self.policy.padding.is_padded() || !strict)
                 && let Some(value) = self.try_native(
@@ -526,7 +526,6 @@ impl PreparedDecoder {
             None => output.store_fallback(fallback.decode(py, input, || {
                 decode_with_binascii(
                     py,
-                    self.semantics,
                     input,
                     self.policy.altchars,
                     self.policy.validation,
@@ -634,7 +633,7 @@ impl PreparedDecoder {
             ErrorWrites::ValidatedPrefix,
         )? {
             Ok(value) => Ok(value),
-            Err(Base64Error::InvalidInput) if self.semantics.binascii_accepts_padding() => {
+            Err(Base64Error::InvalidInput) if python_at_least(py, (3, 15)) => {
                 output.store_fallback(self.decode_configured_with_binascii(py, input)?)
             }
             Err(error) => Err(native_error(py, error)),
@@ -692,8 +691,8 @@ impl PreparedDecoder {
             .map_err(Into::into)
     }
 
-    fn legacy_warning_byte(&self, input: &BytesLike<'_, '_>) -> Option<u8> {
-        if self.policy.ignored.is_some() || !self.semantics.warns_legacy_altchars {
+    fn legacy_warning_byte(&self, py: Python<'_>, input: &BytesLike<'_, '_>) -> Option<u8> {
+        if !python_at_least(py, (3, 15)) || self.policy.ignored.is_some() {
             return None;
         }
 
@@ -707,6 +706,10 @@ impl PreparedDecoder {
     }
 
     fn warn(&self, py: Python<'_>, warning: Option<u8>) -> PyResult<()> {
+        if !python_at_least(py, (3, 15)) {
+            return Ok(());
+        }
+
         warn_legacy_altchars(
             py,
             warning,
@@ -1303,7 +1306,6 @@ fn legacy_altchar_badchar(input: &BytesLike<'_, '_>, altchars: [u8; 2]) -> Optio
 
 fn decode_with_binascii<'py>(
     py: Python<'py>,
-    semantics: PythonSemantics,
     input: &BytesLike<'_, 'py>,
     altchars: Option<[u8; 2]>,
     validation: Validation,
@@ -1313,7 +1315,6 @@ fn decode_with_binascii<'py>(
     if let Some(input) = input.snapshot_mutable()? {
         return decode_with_binascii(
             py,
-            semantics,
             &BytesLike::OwnedVec(input),
             altchars,
             validation,
@@ -1341,12 +1342,12 @@ fn decode_with_binascii<'py>(
         .getattr(intern!(py, "a2b_base64"))?;
     let strict_mode = validation.is_strict();
 
-    let output = if semantics.binascii_accepts_padding() {
+    let output = if python_at_least(py, (3, 15)) {
         let kwargs = PyDict::new(py);
         kwargs.set_item("strict_mode", strict_mode)?;
         kwargs.set_item("padded", padding.is_padded())?;
         decode.call((data,), Some(&kwargs))?
-    } else if !semantics.binascii_accepts_strict_mode() {
+    } else if !python_at_least(py, (3, 11)) {
         if strict_mode && !strict_base64_310(input) {
             return Err(decoding_error(py, "Non-base64 digit found"));
         }

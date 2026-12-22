@@ -1,3 +1,4 @@
+use std::any::Any;
 use std::panic::{self, AssertUnwindSafe};
 use std::ptr;
 use std::sync::Once;
@@ -8,7 +9,7 @@ use pyo3::panic::PanicException;
 use pyo3::prelude::*;
 use pyo3::types::PyModule;
 
-use super::buffer::{BytesLike, bytes_like};
+use super::buffer::{BytesLike, buffer_bytes_like};
 use super::objects::{bytes_data, bytes_size};
 
 pub(super) const BASE64_DETACH_THRESHOLD: usize = 256 * 1024;
@@ -39,7 +40,12 @@ pub(super) unsafe fn with_function_bytes<T: Send>(
     }
 
     let object = unsafe { Bound::ref_from_ptr(py, &object) };
-    let input = bytes_like(object, "s")?;
+    if unsafe { ffi::PyByteArray_CheckExact(object.as_ptr()) } != 0 {
+        let input = BytesLike::ByteArray(unsafe { object.cast_unchecked() });
+        return Ok(unsafe { input.with_bytes(operation) });
+    }
+
+    let input = buffer_bytes_like(object, Some("s"), false)?;
     Ok(unsafe { with_hash_input(py, &input, detach_threshold, operation) })
 }
 
@@ -85,18 +91,24 @@ pub(super) fn catch_unwind_callback(
     match panic::catch_unwind(AssertUnwindSafe(callback)) {
         Ok(result) => result,
         Err(payload) => {
-            let message = if let Some(message) = payload.downcast_ref::<String>() {
-                message.clone()
-            } else if let Some(message) = payload.downcast_ref::<&str>() {
-                (*message).to_owned()
-            } else {
-                "panic from Rust code".to_owned()
-            };
-
-            PanicException::new_err(message).restore(py);
+            callback_panic_error(payload.as_ref()).restore(py);
             ptr::null_mut()
         }
     }
+}
+
+#[cold]
+#[inline(never)]
+fn callback_panic_error(payload: &(dyn Any + Send)) -> PyErr {
+    let message = if let Some(message) = payload.downcast_ref::<String>() {
+        message.clone()
+    } else if let Some(message) = payload.downcast_ref::<&str>() {
+        (*message).to_owned()
+    } else {
+        "panic from Rust code".to_owned()
+    };
+
+    PanicException::new_err(message)
 }
 
 /// # Safety

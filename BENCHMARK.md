@@ -32,10 +32,12 @@ The repository's [results.csv](docs/benchmarks/results.csv) supplies the chart v
 affected series and retain the other measurements, so the charts combine results from multiple runs.
 The Linux measurements use logical CPU 2 and cover the Rust Base64 and MurmurHash3 charts, the pybase64 series,
 the Python Base64 encode and ASCII string panels, allocating Python Base64 calls with `bytearray` input, hashcodecs
-lenient decoding with the standard alphabet, Python Base64 memoryview and batch charts, and the Python XXH3 batch panels.
+lenient decoding with the standard alphabet, Python Base64 memoryview and batch charts, the Python XXH3 batch panels,
+and the hashcodecs Python XXH3 one-shot panels.
 The refreshed hashcodecs Rust XXH3 batch series also use Linux. The Rust Base64, MurmurHash3, and refreshed XXH3
-measurements use Rust 1.100.1. Linux measurements also include the hashcodecs Python Base64 strict 4 KiB and 1 MiB
-returned and reusable outputs, custom lenient 4 KiB inputs, and 4 KiB mutable inputs with reusable output.
+measurements use Rust 1.100.1. Linux measurements also include the hashcodecs Python Base64 strict and mutable 4 KiB and
+1 MiB returned and reusable outputs, custom lenient 4 KiB inputs, and hashcodecs Python MurmurHash3 one-shot
+and incremental hashes of immutable and mutable 4 KiB and 1 MiB inputs.
 The other measurements use Windows.
 
 ## Base64 results

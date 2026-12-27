@@ -1,8 +1,7 @@
 # Java and Kotlin
 
 The JVM library exposes the Rust one-shot APIs through `io.github.kozistr.hashcodecs.Hashcodecs`.
-It targets Java 17 bytecode. CI runs Java and Kotlin tests on JDK 21 and 26 on Linux,
-JDK 21 on macOS, and JDK 26 on Windows.
+It targets Java 17 bytecode. CI runs Java and Kotlin tests on Linux with JDK 21 and 26.
 
 ## Build
 

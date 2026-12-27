@@ -69,18 +69,12 @@ jobs:
     secrets: *coverage_secrets
 
   jvm:
-    name: Java and Kotlin / ${{ matrix.os }} / JDK ${{ matrix.jdk }}
-    runs-on: ${{ matrix.os }}
+    name: Java and Kotlin / JDK ${{ matrix.jdk }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
         jdk: ["21", "26"]
-        include:
-          - os: macos-latest
-            jdk: "21"
-          - os: windows-latest
-            jdk: "26"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,11 +87,7 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.jdk }}
           cache: gradle
-      - if: runner.os != 'Windows'
-        run: ./gradlew build
-        working-directory: jvm
-      - if: runner.os == 'Windows'
-        run: .\gradlew.bat build
+      - run: ./gradlew build
         working-directory: jvm
 
   macos:

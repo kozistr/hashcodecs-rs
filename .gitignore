@@ -2,6 +2,9 @@
 # will have compiled files and executables
 debug
 target
+jvm/.gradle/
+jvm/.kotlin/
+jvm/build/
 fuzz/artifacts
 dist/
 dist*/

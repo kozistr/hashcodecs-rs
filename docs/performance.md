@@ -45,6 +45,24 @@ The focused lenient benchmark covers MIME whitespace and ignored non-alphabet by
 
 ![Python XXH3 throughput](benchmarks/xxh3-python.svg)
 
+## JVM
+
+The JDK 21 and 26 comparisons use one-shot byte arrays. The [JVM measurements](benchmarks/jvm.csv) include
+throughput, heap allocation per call, and peak resident memory for each process. The JNI calls copy the input
+into Rust-owned storage, and Base64 also uses a temporary native output.
+
+### Base64
+
+![JVM Base64 throughput](benchmarks/base64-jvm.svg)
+
+### MurmurHash3
+
+![JVM MurmurHash3 throughput](benchmarks/murmur3-jvm.svg)
+
+### XXH3
+
+![JVM XXH3 throughput](benchmarks/xxh3-jvm.svg)
+
 ## Reproduce
 
 Benchmarks pin one logical CPU, validate results before timing, and are not run in CI. Run only the relevant group

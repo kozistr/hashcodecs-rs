@@ -16,7 +16,7 @@
   </a>
 </p>
 
-SIMD-accelerated Base64, MurmurHash3, and XXH3 for Python and Rust.
+SIMD-accelerated Base64, MurmurHash3, and XXH3 for Python, Rust, Java, and Kotlin.
 
 Move byte-heavy work into Rust without changing your Python inputs. `hashcodecs` accepts `bytes`, `bytearray`, and
 `memoryview`, selects the highest-priority supported SIMD backend, and exposes batch and reusable-buffer APIs.
@@ -137,6 +137,18 @@ hashcodecs::xxhash::xxh3_64_batch_for_each(inputs, 0, |hash| {
 assert_eq!(index, inputs.len());
 ```
 
+## Java and Kotlin
+
+Build the JVM library from the repository root with Rust 1.94+ and JDK 21 or 26.
+
+```sh
+./jvm/gradlew -p jvm build
+```
+
+The Gradle build runs Java and Kotlin tests and produces `jvm/build/libs/hashcodecs.jar` and a native library in
+`target/jvm/release`. Add the JAR to your classpath and set `-Djava.library.path` to that directory.
+See the [JVM guide](docs/jvm.md) for Gradle configuration and examples.
+
 ## Architecture
 
 The Rust core owns algorithm behavior and SIMD dispatch. The CPython layer handles argument parsing, buffers,
@@ -146,7 +158,7 @@ Each Rust algorithm exposes a small public module. Base64 groups internals by en
 places ISA kernels such as `encode/avx2.rs` and `decode/ssse3.rs` under their operation. MurmurHash3 groups code by
 canonical variant. XXH3 uses processing-stage modules. Long-input ISA kernels are under `xxhash/long_inputs/`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the system structure, runtime dispatch, and CPython boundary.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the system structure, runtime dispatch, and language bindings.
 
 ## Benchmarks
 
@@ -187,7 +199,13 @@ Pass 32 equal-size inputs to each batch case. Compare one native hashcodecs call
 
 [![Python XXH3 throughput](docs/benchmarks/xxh3-python.svg)](docs/benchmarks/xxh3-python.svg)
 
-Read the focused cases, commands, and values in [BENCHMARK.md](BENCHMARK.md). Read raw chart values in
+### JVM
+
+Compare [Base64](docs/benchmarks/base64-jvm.svg), [MurmurHash3](docs/benchmarks/murmur3-jvm.svg), and
+[XXH3](docs/benchmarks/xxh3-jvm.svg) on JDK 21 and 26. The [JVM results](docs/benchmarks/jvm.csv)
+include operations per second, heap allocation per call, and peak resident memory.
+
+Read the focused cases, commands, and values in [BENCHMARK.md](BENCHMARK.md). Read Rust and Python chart values in
 [docs/benchmarks/results.csv](docs/benchmarks/results.csv).
 
 ### Reproduce

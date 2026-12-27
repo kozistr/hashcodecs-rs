@@ -29,6 +29,11 @@ COLORS = {
     'hashcodecs loop': '#356ac3',
     'pybase64': '#8f4a73',
     'CPython': '#637083',
+    'JDK': '#356ac3',
+    'Commons Codec': '#d55e00',
+    'Guava': '#8f4a73',
+    'hash4j': '#a86f00',
+    'OpenHFT': '#637083',
     'returned bytes': '#356ac3',
     'reusable bytearray': '#007f73',
     'returned encode': '#356ac3',
@@ -73,6 +78,9 @@ CHART_FILES = {
     'Python Base64 memoryview batch throughput': 'base64-python-batch-memoryview.svg',
     'Mutable Python Base64 inputs': 'base64-python-mutable.svg',
     'Mutable Python MurmurHash3 inputs': 'murmur3-python-mutable.svg',
+    'JVM Base64 throughput': 'base64-jvm.svg',
+    'JVM MurmurHash3 throughput': 'murmur3-jvm.svg',
+    'JVM XXH3 throughput': 'xxh3-jvm.svg',
 }
 
 
@@ -90,17 +98,17 @@ class Chart:
     panels: tuple[Panel, ...]
 
 
-def load_charts(path: Path) -> tuple[Chart, ...]:
+def load_charts(path: Path, extra_fields: tuple[str, ...] = ()) -> tuple[Chart, ...]:
     """Load measurements in CSV order; an empty value marks an unavailable result."""
     fields = ('chart', 'panel', 'input', 'implementation', 'gib_per_second')
     data: dict[str, dict[str, dict[str, dict[str, float | None]]]] = {}
     with path.open(newline='', encoding='utf-8') as source:
         reader = csv.DictReader(source)
-        if reader.fieldnames != list(fields):
-            raise ValueError(f'{path}: expected CSV columns {", ".join(fields)}')
+        if reader.fieldnames != list(fields + extra_fields):
+            raise ValueError(f'{path}: expected CSV columns {", ".join(fields + extra_fields)}')
         for line, row in enumerate(reader, 2):
             if None in row or any(value is None for value in row.values()):
-                raise ValueError(f'{path}:{line}: expected {len(fields)} CSV fields')
+                raise ValueError(f'{path}:{line}: expected {len(fields + extra_fields)} CSV fields')
             title, panel, category, name, raw = (row[field].strip() for field in fields)
             if not all((title, panel, category, name)):
                 raise ValueError(f'{path}:{line}: chart, panel, input and implementation must be nonempty')
@@ -470,6 +478,7 @@ def render_performance_at_a_glance(charts: Sequence[Chart]) -> str:
 
 def main() -> None:
     charts = load_charts(OUTPUT / 'results.csv')
+    charts += load_charts(OUTPUT / 'jvm.csv', ('ops_per_second', 'heap_bytes_per_op', 'peak_rss_mib'))
     images = {chart.filename: render(chart) for chart in charts}
     images['performance-at-a-glance.svg'] = render_performance_at_a_glance(charts)
     for filename, svg in images.items():

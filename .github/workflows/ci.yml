@@ -16,6 +16,7 @@ on:
       - uv.lock
       - codecov.yml
       - hashcodecs/py.typed
+      - "jvm/**"
       - "fuzz/corpus/**"
       - ".cargo/**"
       - rust-toolchain
@@ -66,6 +67,38 @@ jobs:
     uses: ./.github/workflows/ci-python.yml
     with: *coverage_inputs
     secrets: *coverage_secrets
+
+  jvm:
+    name: Java and Kotlin / ${{ matrix.os }} / JDK ${{ matrix.jdk }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        jdk: ["21", "26"]
+        include:
+          - os: macos-latest
+            jdk: "21"
+          - os: windows-latest
+            jdk: "26"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: ./.github/actions/setup-rust
+        with:
+          tools: ""
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdk }}
+          cache: gradle
+      - if: runner.os != 'Windows'
+        run: ./gradlew build
+        working-directory: jvm
+      - if: runner.os == 'Windows'
+        run: .\gradlew.bat build
+        working-directory: jvm
 
   macos:
     name: Rust and Python

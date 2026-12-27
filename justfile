@@ -35,6 +35,7 @@ lint: rust-lint python-lint
 
 rust-lint:
     cargo clippy -- -D warnings
+    cargo clippy --features jvm -- -D warnings
     cargo clippy --workspace --all-targets --features python -- -D warnings
     cargo clippy --manifest-path fuzz/Cargo.toml --bins --locked -- -D warnings
 

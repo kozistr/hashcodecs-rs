@@ -67,5 +67,9 @@ assert_eq!(
 );
 ```
 
+## Java and Kotlin
+
+The [JVM guide](jvm.md) shows how to build and use the JNI bindings for Base64, MurmurHash3, and XXH3 with Gradle.
+
 See [Architecture](ARCHITECTURE.md) for the system design and runtime dispatch, and [Performance](performance.md)
 for benchmark methodology and results.

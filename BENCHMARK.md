@@ -16,6 +16,8 @@ behind the results, read [Architecture](docs/ARCHITECTURE.md).
 | Python timing | Median of 15 samples, calibrated to at least 0.2 seconds per sample |
 | Python | Free-threaded CPython 3.15.0 (`3.15t`), GIL disabled |
 | Python baselines | pybase64 1.5.2, mmh3 5.3.0, xxhash 4.0.1 |
+| JVM | Temurin 21.0.13.1 and 26.0.2.1, JMH 1.37, one fork per case, 256 MiB heap |
+| JVM baselines | JDK Base64, Apache Commons Codec 1.23.0, Guava 33.8.0-jre, hash4j 0.31.0, OpenHFT Zero-Allocation-Hashing 2026.1 |
 | Allocation | `mimalloc` for Rust benchmark allocations and Rust allocations in the Python extension |
 | XXH3 C baseline | xxHash 0.8.3 through `xxhash-c-sys`, compiled with AVX2 to match this host's selected backend |
 
@@ -82,6 +84,30 @@ Packed batches write digests in little endian order into one reusable `bytearray
 
 The Python small-input panels cover 16, 17, 33, 65, 97, and 240 bytes. These sizes use scalar formulas; runtime SIMD
 dispatch starts at 241 bytes.
+
+## JVM results
+
+| Operation | Throughput charts |
+| --- | --- |
+| Padded standard and URL-safe Base64 | [JVM Base64](docs/benchmarks/base64-jvm.svg) |
+| MurmurHash3 x86-32 and x64-128 | [JVM MurmurHash3](docs/benchmarks/murmur3-jvm.svg) |
+| XXH3-64 and XXH3-128 | [JVM XXH3](docs/benchmarks/xxh3-jvm.svg) |
+
+The [JVM measurements](docs/benchmarks/jvm.csv) include operations per second, GiB/s, heap bytes per operation,
+and peak resident memory for every case. The runs used Linux on WSL 2, CPU 2, and Rust 1.100.1. Each fork ran
+three 200 ms warmups and five 200 ms measurements. The charts use the median throughput. Base64 counts the
+original binary payload for both directions.
+
+The [JMH benchmarks](jvm/src/benchmarks/java/io/github/kozistr/hashcodecs/HashcodecsBenchmarks.java) prepare
+identical byte arrays of 64 B, 4 KiB, or 1 MiB with `Random(42)` and check results before timing. Hashes use seed
+42. The 128-bit methods return each library's full native result type. The comparisons use matching variants
+and compare the two 64-bit words in setup. JMH consumes the returned values.
+
+The median `gc.alloc.rate.norm` measures Java heap allocation per operation. Small fractional values include
+measurement overhead. The JNI implementation also copies the input into Rust-owned storage on each call.
+Base64 creates a temporary native output before copying it to the JVM. Linux `VmHWM` measures peak resident
+memory for the whole fork, including the JVM, warmup, Java heap, and native allocations. The peak depends on
+how many calls fit into the measurement interval and when the JVM collects garbage.
 
 ## Reproduce a benchmark
 
@@ -206,9 +232,25 @@ separate Base64 and XXH3 comparison scripts and alternate timing order between b
 are available through `python_xxhash.py --thresholds --item-sizes 64 1024 --thresholds-kib 256 512 1024`, with
 optional `--output PATH` for CSV output. Use the same `uv run` prefix for these diagnostics.
 
+### JVM
+
+Use Linux with JDK 21 and 26 installed. Set `JAVA_HOME` to each JDK in turn and run the Gradle benchmark
+task from the repository root. Choose a logical CPU available to the process.
+
+```sh
+JAVA_HOME=/path/to/jdk21 taskset -c 2 ./jvm/gradlew -p jvm --no-daemon benchmark
+JAVA_HOME=/path/to/jdk26 taskset -c 2 ./jvm/gradlew -p jvm --no-daemon benchmark
+uv run --no-project python benchmarks/jvm.py
+uv run --no-project python benchmarks/render_charts.py
+```
+
+The Gradle task uses a separate benchmark source set with JMH and comparison libraries. Each JDK writes
+`results.json`, `jmh.log`, and `forks.log` under `jvm/build/benchmarks/jdk21` or `jvm/build/benchmarks/jdk26`.
+The conversion script checks the cases and updates `docs/benchmarks/jvm.csv` from both runs.
+
 ## Update the charts
 
-1. Copy the measured GiB/s values into [results.csv](docs/benchmarks/results.csv). Update the series you measured.
+1. Copy the measured Rust or Python GiB/s values into [results.csv](docs/benchmarks/results.csv). Update the series you measured.
    Retain unmeasured values and leave `gib_per_second` empty for unavailable results.
 2. Keep matching input categories across implementations in each panel. Each row identifies a chart, panel,
    input category, and implementation. Row order controls chart, panel, category, and legend order.

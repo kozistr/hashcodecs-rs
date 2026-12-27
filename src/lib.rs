@@ -31,3 +31,5 @@ pub mod xxhash;
 
 #[cfg(feature = "python")]
 mod bindings;
+#[cfg(feature = "jvm")]
+mod jvm;

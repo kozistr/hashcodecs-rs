@@ -1,34 +1,38 @@
 # Architecture
 
-`hashcodecs` is a native Rust library for Base64 encoding and decoding, MurmurHash3, and XXH3. Its Python extension
-and Rust API share one algorithm core, designed for portable performance, predictable results, and efficient use
-of caller-owned buffers.
+`hashcodecs` is a native Rust library for Base64 encoding and decoding, MurmurHash3, and XXH3. Rust, Python,
+Java, and Kotlin share one algorithm core.
 
 ## System structure
 
 ```mermaid
 flowchart TB
     accTitle: hashcodecs system architecture
-    accDescr: Rust and Python applications access a shared Rust core through their respective interfaces.
+    accDescr: Rust, Python, and JVM applications access a shared Rust core through their respective interfaces.
     RustApp([Rust app])
     PythonApp([Python app])
+    JvmApp([Java or Kotlin app])
 
     subgraph Library[hashcodecs]
         RustAPI[Rust API]
         PythonAPI["Python API<br/>CPython bindings"]
+        JvmAPI["JVM API<br/>JNI bindings"]
         Core["Shared Rust core<br/>Base64 · MurmurHash3 · XXH3"]
 
         RustAPI --> Core
         PythonAPI --> Core
+        JvmAPI --> Core
     end
 
     RustApp --> RustAPI
     PythonApp --> PythonAPI
+    JvmApp --> JvmAPI
 ```
 
 The Rust core defines algorithm behavior and owns native execution. The Python interface adapts Python objects,
-buffers, errors, and interpreter semantics to that core. Rust applications can use the library independently
-of CPython.
+buffers, errors, and interpreter semantics to that core. The [JVM bindings](jvm.md) copy Java byte arrays into
+Rust-owned storage for each call and return JVM arrays or primitive hash values. The `jvm` Cargo feature enables
+these JNI entry points.
 
 ## CPU dispatch and portability
 

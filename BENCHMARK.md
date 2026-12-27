@@ -104,10 +104,11 @@ identical byte arrays of 64 B, 4 KiB, or 1 MiB with `Random(42)` and check resul
 and compare the two 64-bit words in setup. JMH consumes the returned values.
 
 The median `gc.alloc.rate.norm` measures Java heap allocation per operation. Small fractional values include
-measurement overhead. The JNI implementation also copies the input into Rust-owned storage on each call.
-Base64 creates a temporary native output before copying it to the JVM. Linux `VmHWM` measures peak resident
-memory for the whole fork, including the JVM, warmup, Java heap, and native allocations. The peak depends on
-how many calls fit into the measurement interval and when the JVM collects garbage.
+measurement overhead. The [Java hash paths](docs/jvm.md) read the input array directly. JNI calls copy the
+input into Rust-owned storage. Base64 creates a temporary native output before copying it to the JVM.
+Linux `VmHWM` measures peak resident memory for the whole fork, including the JVM, warmup, Java heap,
+and native allocations. The peak depends on how many calls fit into the measurement interval and when
+the JVM collects garbage.
 
 ## Reproduce a benchmark
 

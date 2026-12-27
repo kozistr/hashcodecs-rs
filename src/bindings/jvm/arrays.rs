@@ -42,11 +42,14 @@ pub(super) struct Arrays<'local>(EnvUnowned<'local>);
 pub(super) fn with_input<'local, T: Default>(
     env: EnvUnowned<'local>,
     input: JByteArray<'local>,
+    len: jsize,
     max_len: usize,
     operation: impl FnOnce(&Arrays<'local>, &[u8]) -> Result<T, Error>,
 ) -> T {
     let mut arrays = Arrays(env);
-    match catch_unwind(AssertUnwindSafe(|| arrays.read(input, max_len, operation))) {
+    match catch_unwind(AssertUnwindSafe(|| {
+        arrays.read(input, len, max_len, operation)
+    })) {
         Ok(Ok(value)) => value,
         Ok(Err(error)) => arrays.throw(error),
         Err(_) => arrays.throw(Error::Panic),
@@ -57,6 +60,7 @@ impl<'local> Arrays<'local> {
     fn read<T>(
         &self,
         input: JByteArray<'local>,
+        len: jsize,
         max_len: usize,
         operation: impl FnOnce(&Self, &[u8]) -> Result<T, Error>,
     ) -> Result<T, Error> {
@@ -64,9 +68,9 @@ impl<'local> Arrays<'local> {
             return Err(Error::NullInput);
         }
 
+        // GetByteArrayRegion checks the length supplied by the Java wrapper.
         let env = self.0.as_raw();
-        // SAFETY: input is a non-null byte array in this frame. Its length is immutable.
-        let len = unsafe { ((**env).v1_1.GetArrayLength)(env, input.as_raw()) } as usize;
+        let len = len as usize;
         if len > max_len {
             return Err(Error::OutOfMemory);
         }
@@ -95,57 +99,62 @@ impl<'local> Arrays<'local> {
 
     /// # Safety
     /// The writer must initialize all len bytes on success and never write past the buffer.
+    /// A null destination requests a new Java array after successful validation.
     pub(super) unsafe fn write_bytes(
         &self,
+        array: JByteArray<'local>,
         len: usize,
         write: impl FnOnce(*mut u8) -> Result<(), Error>,
     ) -> Result<JByteArray<'local>, Error> {
         scratch(len, |output| {
             write(output.as_mut_ptr().cast())?;
-            // SAFETY: the writer initialized the complete result.
-            let bytes = unsafe { std::slice::from_raw_parts(output.as_ptr().cast(), len) };
-            self.bytes(bytes)
+            let env = self.0.as_raw();
+            let len = jsize::try_from(len).map_err(|_| Error::OutOfMemory)?;
+            // SAFETY: the writer initialized len bytes. JNI checks the destination bounds.
+            unsafe {
+                let array = if array.is_null() {
+                    let array = ((**env).v1_1.NewByteArray)(env, len);
+                    if array.is_null() {
+                        return Err(Error::OutOfMemory);
+                    }
+                    JByteArray::kind_from_raw(array)
+                } else {
+                    array
+                };
+                ((**env).v1_1.SetByteArrayRegion)(
+                    env,
+                    array.as_raw(),
+                    0,
+                    len,
+                    output.as_ptr().cast(),
+                );
+                Ok(array)
+            }
         })
     }
 
-    fn bytes(&self, bytes: &[u8]) -> Result<JByteArray<'local>, Error> {
-        let env = self.0.as_raw();
-        let len = jsize::try_from(bytes.len()).map_err(|_| Error::OutOfMemory)?;
-        // SAFETY: the new array belongs to this frame and has exactly len elements.
-        unsafe {
-            let array = ((**env).v1_1.NewByteArray)(env, len);
-            if array.is_null() {
-                return Err(Error::OutOfMemory);
-            }
-            ((**env).v1_1.SetByteArrayRegion)(env, array, 0, len, bytes.as_ptr().cast());
-            Ok(JByteArray::kind_from_raw(array))
+    pub(super) fn ints(&self, array: JIntArray<'local>, words: [u32; 4]) -> Result<(), Error> {
+        if array.is_null() {
+            return Err(Error::NullInput);
         }
+        let env = self.0.as_raw();
+        // SAFETY: the words have the same layout as the signed JNI types. JNI checks the array length.
+        unsafe {
+            ((**env).v1_1.SetIntArrayRegion)(env, array.as_raw(), 0, 4, words.as_ptr().cast());
+        }
+        Ok(())
     }
 
-    pub(super) fn ints(&self, words: [u32; 4]) -> Result<JIntArray<'local>, Error> {
-        let env = self.0.as_raw();
-        // SAFETY: the new array belongs to this frame. The word layouts differ only in signedness.
-        unsafe {
-            let array = ((**env).v1_1.NewIntArray)(env, 4);
-            if array.is_null() {
-                return Err(Error::OutOfMemory);
-            }
-            ((**env).v1_1.SetIntArrayRegion)(env, array, 0, 4, words.as_ptr().cast());
-            Ok(JIntArray::kind_from_raw(array))
+    pub(super) fn longs(&self, array: JLongArray<'local>, words: [u64; 2]) -> Result<(), Error> {
+        if array.is_null() {
+            return Err(Error::NullInput);
         }
-    }
-
-    pub(super) fn longs(&self, words: [u64; 2]) -> Result<JLongArray<'local>, Error> {
         let env = self.0.as_raw();
-        // SAFETY: the new array belongs to this frame. The word layouts differ only in signedness.
+        // SAFETY: the words have the same layout as the signed JNI types. JNI checks the array length.
         unsafe {
-            let array = ((**env).v1_1.NewLongArray)(env, 2);
-            if array.is_null() {
-                return Err(Error::OutOfMemory);
-            }
-            ((**env).v1_1.SetLongArrayRegion)(env, array, 0, 2, words.as_ptr().cast());
-            Ok(JLongArray::kind_from_raw(array))
+            ((**env).v1_1.SetLongArrayRegion)(env, array.as_raw(), 0, 2, words.as_ptr().cast());
         }
+        Ok(())
     }
 
     #[cold]

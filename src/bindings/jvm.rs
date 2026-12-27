@@ -17,50 +17,49 @@ const MAX_ENCODE_INPUT: usize = MAX_ARRAY_LEN / 4 * 3;
 // The raw entry points share panic and exception handling in with_input.
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    static raw extern fn encode(input: jbyte[], url_safe: jboolean) -> jbyte[],
+    name = "encodeNative",
+    static raw extern fn encode(input: jbyte[], len: jint, output: jbyte[], url_safe: jboolean) -> jbyte[],
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    static raw extern fn decode(input: jbyte[], url_safe: jboolean) -> jbyte[],
+    name = "decodeNative",
+    static raw extern fn decode(input: jbyte[], len: jint, output: jbyte[], size: jint, url_safe: jboolean) -> jbyte[],
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "murmur3X86_32",
-    static raw extern fn murmur3_x86_32(input: jbyte[], seed: jint) -> jint,
+    name = "murmur3X86_128Into",
+    static raw extern fn murmur3_x86_128(input: jbyte[], len: jint, seed: jint, output: jint[]),
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "murmur3X86_128",
-    static raw extern fn murmur3_x86_128(input: jbyte[], seed: jint) -> jint[],
+    name = "murmur3X64_128Into",
+    static raw extern fn murmur3_x64_128(input: jbyte[], len: jint, seed: jint, output: jlong[]),
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "murmur3X64_128",
-    static raw extern fn murmur3_x64_128(input: jbyte[], seed: jint) -> jlong[],
+    name = "xxh3_64Native",
+    static raw extern fn xxh3_64(input: jbyte[], len: jint, seed: jlong) -> jlong,
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "xxh3_64",
-    static raw extern fn xxh3_64(input: jbyte[], seed: jlong) -> jlong,
-};
-const _: jni::NativeMethod = native_method! {
-    java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "xxh3_128",
-    static raw extern fn xxh3_128(input: jbyte[], seed: jlong) -> jlong[],
+    name = "xxh3_128Into",
+    static raw extern fn xxh3_128(input: jbyte[], len: jint, seed: jlong, output: jlong[]),
 };
 
 fn encode<'local>(
     env: EnvUnowned<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
+    len: jint,
+    output: JByteArray<'local>,
     url_safe: jboolean,
 ) -> JByteArray<'local> {
-    with_input(env, input, MAX_ENCODE_INPUT, |arrays, input| {
+    with_input(env, input, len, MAX_ENCODE_INPUT, |arrays, input| {
         let len = base64::b64encoded_len(input.len()).ok_or(Error::OutOfMemory)?;
         // SAFETY: len is the exact encoded length. Use cached stores for the immediate JNI copy.
         unsafe {
-            arrays.write_bytes(len, |output| {
-                base64::encode_to_ptr::<true>(input, output, url_safe);
+            arrays.write_bytes(output, len, |buffer| {
+                base64::encode_to_ptr::<true>(input, buffer, url_safe);
                 Ok(())
             })
         }
@@ -71,9 +70,12 @@ fn decode<'local>(
     env: EnvUnowned<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
+    len: jint,
+    output: JByteArray<'local>,
+    size: jint,
     url_safe: jboolean,
 ) -> JByteArray<'local> {
-    with_input(env, input, MAX_ARRAY_LEN, |arrays, input| {
+    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
         let layout = base64::decode_layout(input).map_err(|_| Error::InvalidBase64)?;
         let alphabet = if url_safe {
             base64::DecodeAlphabet::UrlSafe
@@ -81,24 +83,18 @@ fn decode<'local>(
             base64::DecodeAlphabet::Standard
         };
 
+        // Java may have inspected the padding before another thread changed the input.
+        if !output.is_null() && size as usize != layout.output_len() {
+            return Err(Error::InvalidBase64);
+        }
+
         // SAFETY: layout describes this input. The destination has no store slack.
         unsafe {
-            arrays.write_bytes(layout.output_len(), |output| {
-                base64::decode_to_ptr_with_layout(input, output, layout, alphabet, false)
+            arrays.write_bytes(output, layout.output_len(), |buffer| {
+                base64::decode_to_ptr_with_layout(input, buffer, layout, alphabet, false)
                     .map_err(|_| Error::InvalidBase64)
             })
         }
-    })
-}
-
-fn murmur3_x86_32<'local>(
-    env: EnvUnowned<'local>,
-    _class: JClass<'local>,
-    input: JByteArray<'local>,
-    seed: jint,
-) -> jint {
-    with_input(env, input, MAX_ARRAY_LEN, |_, input| {
-        Ok(murmur3::murmur3_x86_32(input, seed as u32) as jint)
     })
 }
 
@@ -106,10 +102,12 @@ fn murmur3_x86_128<'local>(
     env: EnvUnowned<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
+    len: jint,
     seed: jint,
-) -> JIntArray<'local> {
-    with_input(env, input, MAX_ARRAY_LEN, |arrays, input| {
-        arrays.ints(murmur3::murmur3_x86_128(input, seed as u32))
+    output: JIntArray<'local>,
+) {
+    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
+        arrays.ints(output, murmur3::murmur3_x86_128(input, seed as u32))
     })
 }
 
@@ -117,10 +115,12 @@ fn murmur3_x64_128<'local>(
     env: EnvUnowned<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
+    len: jint,
     seed: jint,
-) -> JLongArray<'local> {
-    with_input(env, input, MAX_ARRAY_LEN, |arrays, input| {
-        arrays.longs(murmur3::murmur3_x64_128(input, seed as u32))
+    output: JLongArray<'local>,
+) {
+    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
+        arrays.longs(output, murmur3::murmur3_x64_128(input, seed as u32))
     })
 }
 
@@ -128,9 +128,10 @@ fn xxh3_64<'local>(
     env: EnvUnowned<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
+    len: jint,
     seed: jlong,
 ) -> jlong {
-    with_input(env, input, MAX_ARRAY_LEN, |_, input| {
+    with_input(env, input, len, MAX_ARRAY_LEN, |_, input| {
         Ok(xxhash::xxh3_64(input, seed as u64) as jlong)
     })
 }
@@ -139,9 +140,11 @@ fn xxh3_128<'local>(
     env: EnvUnowned<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
+    len: jint,
     seed: jlong,
-) -> JLongArray<'local> {
-    with_input(env, input, MAX_ARRAY_LEN, |arrays, input| {
-        arrays.longs(xxhash::xxh3_128(input, seed as u64))
+    output: JLongArray<'local>,
+) {
+    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
+        arrays.longs(output, xxhash::xxh3_128(input, seed as u64))
     })
 }

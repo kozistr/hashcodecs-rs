@@ -1,6 +1,6 @@
 # Java and Kotlin
 
-The JVM library exposes the Rust one-shot APIs through `io.github.kozistr.hashcodecs.Hashcodecs`.
+The JVM library exposes one-shot Base64 and hash operations through `io.github.kozistr.hashcodecs.Hashcodecs`.
 It targets Java 17 bytecode. CI runs Java and Kotlin tests on Linux with JDK 21 and 26.
 
 ## Build
@@ -80,6 +80,10 @@ corresponding unsigned Rust integers. The 128-bit results contain numeric words 
 | `xxh3_64` | `long` | `long` |
 | `xxh3_128` | `long` | `long[2]` |
 
-Each call copies the input into Rust-owned storage. Inputs and temporary Base64 outputs of up to 128 bytes
-each fit on the native stack. Larger buffers use the native heap. Passing a null input throws
-`NullPointerException`.
+Java computes MurmurHash3 x86-32 directly from the input array. It also handles MurmurHash3 x64-128
+through 128 bytes and both XXH3 variants from 17 through 128 bytes. These paths use little-endian
+loads from the Java array.
+
+The other calls use JNI and copy the input into Rust-owned storage. Inputs and temporary Base64 outputs
+of up to 128 bytes each fit on the native stack. Larger buffers use the native heap. Passing a null input
+throws `NullPointerException`.

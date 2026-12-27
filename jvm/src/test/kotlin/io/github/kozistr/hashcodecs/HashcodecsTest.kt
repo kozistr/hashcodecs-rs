@@ -47,6 +47,44 @@ class HashcodecsTest {
     }
 
     @Test
+    fun hashBlockBoundariesMatchRust() {
+        data class Vector(
+            val length: Int,
+            val murmur32: Int,
+            val murmurLow: Long,
+            val murmurHigh: Long,
+            val xxh64: Long,
+            val xxhLow: Long,
+            val xxhHigh: Long,
+        )
+
+        val vectors = listOf(
+            Vector(17, 1039063979, -1673862910570725033L, -3491299803896207070L,
+                -8258924987538623694L, 5472563696074661663L, -6492833952749325161L),
+            Vector(33, -63225546, 3053409342646887586L, -1362579259321039966L,
+                4247894933558138242L, -2969006694177511725L, -5655019321154420382L),
+            Vector(64, 284624465, -178992962210326852L, -1053983969666191883L,
+                -3374215874803188927L, 2731960055653789011L, -4144844871812115835L),
+            Vector(65, -1612311848, 7550021560396327944L, 7922577151242032987L,
+                1516063429493088564L, -7894840499195797758L, 3864965446301029785L),
+            Vector(97, -2099124947, 5535491093665858303L, 7625040760445236379L,
+                4718208255477663095L, -6816403022884653614L, 1743639749993785313L),
+            Vector(128, 277018628, 748064866456906890L, -8977538642809411093L,
+                1213214453316312232L, -3827284812190040250L, 6585247353568297816L),
+            Vector(129, 566518036, 7822643195786444612L, 1865307785696319789L,
+                2579344593206209923L, 5148224788868466677L, 8294439539765398381L),
+        )
+        for (v in vectors) {
+            val input = ByteArray(v.length) { (it * 197 + 251).toByte() }
+            val message = "length ${v.length}"
+            assertEquals(v.murmur32, Hashcodecs.murmur3X86_32(input, -1), message)
+            assertContentEquals(longArrayOf(v.murmurLow, v.murmurHigh), Hashcodecs.murmur3X64_128(input, -1), message)
+            assertEquals(v.xxh64, Hashcodecs.xxh3_64(input, -1), message)
+            assertContentEquals(longArrayOf(v.xxhLow, v.xxhHigh), Hashcodecs.xxh3_128(input, -1), message)
+        }
+    }
+
+    @Test
     fun hashesPreserveSeedBitsAndWordOrder() {
         val input = "hello".encodeToByteArray()
         assertEquals(0x237b85cb, Hashcodecs.murmur3X86_32(input, -1))

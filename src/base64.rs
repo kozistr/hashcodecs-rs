@@ -26,21 +26,25 @@ use alphabet::{INVALID_VALUE, MIXED_DECODE, STANDARD_DECODE, URLSAFE_ALPHABET, U
 
 #[cfg(all(feature = "python", any(target_arch = "x86", target_arch = "x86_64")))]
 pub(crate) use decode::{STANDARD_HIGH_CLASSES, STANDARD_LOW_CLASSES_COMPLEMENT};
+#[cfg(any(feature = "python", feature = "jvm", test))]
+pub(crate) use decode::{decode_layout, decode_to_ptr_with_layout};
 #[cfg(any(feature = "python", test))]
 pub(crate) use decode::{
-    decode_layout, decode_standard_validated_to_ptr, decode_to_ptr_with_layout,
-    decode_to_ptr_with_unpadded_layout, decode_to_slice_with_layout_and_alphabet,
+    decode_standard_validated_to_ptr, decode_to_ptr_with_unpadded_layout,
+    decode_to_slice_with_layout_and_alphabet,
     decode_to_slice_with_layout_and_alphabet_validated_blocks,
     decode_to_slice_with_unpadded_layout_and_alphabet,
     decode_to_slice_with_unpadded_layout_and_alphabet_validated_blocks, decode_unpadded_layout,
     validate_alphabet,
 };
+#[cfg(any(feature = "python", feature = "jvm"))]
+pub(crate) use encode::encode_to_ptr;
 #[cfg(any(feature = "python", all(test, target_arch = "aarch64"), kani))]
 pub(crate) use encode::encoded_len;
 #[cfg(feature = "python")]
 pub(crate) use encode::{
-    CustomEncodeAlphabet, encode_to_ptr, encode_to_ptr_with_custom_alphabet,
-    encode_wrapped_to_ptr_cached, encode_wrapped_to_ptr_custom,
+    CustomEncodeAlphabet, encode_to_ptr_with_custom_alphabet, encode_wrapped_to_ptr_cached,
+    encode_wrapped_to_ptr_custom,
 };
 #[cfg(any(feature = "python", test))]
 pub(crate) use runtime_dispatch::decode_valid_prefix_with_runtime_backend as decode_valid_prefix;

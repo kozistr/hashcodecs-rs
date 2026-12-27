@@ -21,7 +21,7 @@ pub(super) mod x86_contracts;
 
 mod api;
 
-#[cfg(any(feature = "python", test, kani))]
+#[cfg(any(feature = "python", feature = "jvm", test, kani))]
 pub(crate) use api::*;
 pub use api::{
     b64decode, b64decode_into, b64decode_urlsafe, b64decode_urlsafe_into, b64decoded_len,

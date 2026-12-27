@@ -635,7 +635,7 @@ pub(crate) struct DecodeLayout {
 
 impl DecodeLayout {
     #[inline(always)]
-    #[cfg(any(feature = "python", test))]
+    #[cfg(any(feature = "python", feature = "jvm", test))]
     pub(crate) fn output_len(self) -> usize {
         self.output_len
     }

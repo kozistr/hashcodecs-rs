@@ -15,37 +15,37 @@
 <line x1="108" y1="380.0" x2="600" y2="380.0" stroke="#e1e6ed"/>
 <text x="98" y="384.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">0</text>
 <line x1="108" y1="327.5" x2="600" y2="327.5" stroke="#e1e6ed"/>
-<text x="98" y="331.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">7.5</text>
+<text x="98" y="331.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">10</text>
 <line x1="108" y1="275.0" x2="600" y2="275.0" stroke="#e1e6ed"/>
-<text x="98" y="279.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">15</text>
+<text x="98" y="279.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">20</text>
 <line x1="108" y1="222.5" x2="600" y2="222.5" stroke="#e1e6ed"/>
-<text x="98" y="226.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">22.5</text>
+<text x="98" y="226.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
 <line x1="108" y1="170.0" x2="600" y2="170.0" stroke="#e1e6ed"/>
-<text x="98" y="174.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
+<text x="98" y="174.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">40</text>
 <text x="108.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64 B</text>
 <text x="354.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="600.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
-<polyline points="108.0,374.4 354.0,235.3 600.0,210.5" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="374.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hashcodecs, 64 B, 0.80 GiB/s</title></circle>
-<text x="126.2" y="364.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.80</text>
-<circle cx="354.0" cy="235.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hashcodecs, 4 KiB, 20.67 GiB/s</title></circle>
-<text x="354.0" y="225.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.67</text>
-<circle cx="600.0" cy="210.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hashcodecs, 1 MiB, 24.21 GiB/s</title></circle>
-<text x="578.5" y="200.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24.21</text>
-<polyline points="108.0,258.0 354.0,245.1 600.0,233.1" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="258.0" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hash4j, 64 B, 17.43 GiB/s</title></circle>
-<text x="129.5" y="275.0" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.43</text>
-<circle cx="354.0" cy="245.1" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hash4j, 4 KiB, 19.27 GiB/s</title></circle>
-<text x="354.0" y="262.1" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.27</text>
-<circle cx="600.0" cy="233.1" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hash4j, 1 MiB, 20.99 GiB/s</title></circle>
-<text x="578.5" y="250.1" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.99</text>
-<polyline points="108.0,296.5 354.0,233.0 600.0,252.9" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="296.5" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: OpenHFT, 64 B, 11.93 GiB/s</title></circle>
-<text x="129.5" y="313.5" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.93</text>
-<circle cx="354.0" cy="233.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: OpenHFT, 4 KiB, 21.00 GiB/s</title></circle>
-<text x="354.0" y="207.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.00</text>
-<circle cx="600.0" cy="252.9" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: OpenHFT, 1 MiB, 18.15 GiB/s</title></circle>
-<text x="578.5" y="269.9" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.15</text>
+<polyline points="108.0,370.9 354.0,225.4 600.0,181.0" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="370.9" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hashcodecs, 64 B, 1.74 GiB/s</title></circle>
+<text x="126.2" y="360.9" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.74</text>
+<circle cx="354.0" cy="225.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hashcodecs, 4 KiB, 29.45 GiB/s</title></circle>
+<text x="354.0" y="215.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">29.45</text>
+<circle cx="600.0" cy="181.0" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hashcodecs, 1 MiB, 37.91 GiB/s</title></circle>
+<text x="578.5" y="198.0" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">37.91</text>
+<polyline points="108.0,288.5 354.0,278.9 600.0,269.8" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="288.5" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hash4j, 64 B, 17.43 GiB/s</title></circle>
+<text x="129.5" y="305.5" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.43</text>
+<circle cx="354.0" cy="278.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hash4j, 4 KiB, 19.27 GiB/s</title></circle>
+<text x="354.0" y="295.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.27</text>
+<circle cx="600.0" cy="269.8" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: hash4j, 1 MiB, 20.99 GiB/s</title></circle>
+<text x="578.5" y="286.8" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.99</text>
+<polyline points="108.0,317.4 354.0,269.8 600.0,284.7" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="317.4" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: OpenHFT, 64 B, 11.93 GiB/s</title></circle>
+<text x="129.5" y="334.4" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.93</text>
+<circle cx="354.0" cy="269.8" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: OpenHFT, 4 KiB, 21.00 GiB/s</title></circle>
+<text x="354.0" y="259.8" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.00</text>
+<circle cx="600.0" cy="284.7" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 21: OpenHFT, 1 MiB, 18.15 GiB/s</title></circle>
+<text x="578.5" y="301.7" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.15</text>
 <text x="660" y="124" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">64-bit · JDK 26</text>
 <line x1="718" y1="380" x2="1210" y2="380" stroke="#9aa5b4"/>
 <line x1="660" y1="148" x2="680" y2="148" stroke="#007f73" stroke-width="3"/>
@@ -57,37 +57,37 @@
 <line x1="718" y1="380.0" x2="1210" y2="380.0" stroke="#e1e6ed"/>
 <text x="708" y="384.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">0</text>
 <line x1="718" y1="327.5" x2="1210" y2="327.5" stroke="#e1e6ed"/>
-<text x="708" y="331.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">7.5</text>
+<text x="708" y="331.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">10</text>
 <line x1="718" y1="275.0" x2="1210" y2="275.0" stroke="#e1e6ed"/>
-<text x="708" y="279.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">15</text>
+<text x="708" y="279.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">20</text>
 <line x1="718" y1="222.5" x2="1210" y2="222.5" stroke="#e1e6ed"/>
-<text x="708" y="226.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">22.5</text>
+<text x="708" y="226.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
 <line x1="718" y1="170.0" x2="1210" y2="170.0" stroke="#e1e6ed"/>
-<text x="708" y="174.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
+<text x="708" y="174.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">40</text>
 <text x="718.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64 B</text>
 <text x="964.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="1210.0" y="404" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
-<polyline points="718.0,374.6 964.0,240.4 1210.0,202.5" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="374.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hashcodecs, 64 B, 0.77 GiB/s</title></circle>
-<text x="736.2" y="364.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.77</text>
-<circle cx="964.0" cy="240.4" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hashcodecs, 4 KiB, 19.95 GiB/s</title></circle>
-<text x="964.0" y="230.4" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.95</text>
-<circle cx="1210.0" cy="202.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hashcodecs, 1 MiB, 25.36 GiB/s</title></circle>
-<text x="1188.5" y="192.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25.36</text>
-<polyline points="718.0,256.3 964.0,262.7 1210.0,249.8" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="256.3" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hash4j, 64 B, 17.68 GiB/s</title></circle>
-<text x="739.5" y="273.3" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.68</text>
-<circle cx="964.0" cy="262.7" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hash4j, 4 KiB, 16.76 GiB/s</title></circle>
-<text x="964.0" y="279.7" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">16.76</text>
-<circle cx="1210.0" cy="249.8" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hash4j, 1 MiB, 18.60 GiB/s</title></circle>
-<text x="1188.5" y="266.8" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.60</text>
-<polyline points="718.0,296.1 964.0,240.7 1210.0,236.0" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="296.1" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: OpenHFT, 64 B, 11.99 GiB/s</title></circle>
-<text x="739.5" y="313.1" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.99</text>
-<circle cx="964.0" cy="240.7" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: OpenHFT, 4 KiB, 19.90 GiB/s</title></circle>
-<text x="964.0" y="257.7" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.90</text>
-<circle cx="1210.0" cy="236.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: OpenHFT, 1 MiB, 20.57 GiB/s</title></circle>
-<text x="1188.5" y="226.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.57</text>
+<polyline points="718.0,370.6 964.0,217.6 1210.0,175.8" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="370.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hashcodecs, 64 B, 1.79 GiB/s</title></circle>
+<text x="736.2" y="360.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.79</text>
+<circle cx="964.0" cy="217.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hashcodecs, 4 KiB, 30.93 GiB/s</title></circle>
+<text x="964.0" y="207.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">30.93</text>
+<circle cx="1210.0" cy="175.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hashcodecs, 1 MiB, 38.89 GiB/s</title></circle>
+<text x="1188.5" y="192.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">38.89</text>
+<polyline points="718.0,287.2 964.0,292.0 1210.0,282.3" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="287.2" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hash4j, 64 B, 17.68 GiB/s</title></circle>
+<text x="739.5" y="304.2" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.68</text>
+<circle cx="964.0" cy="292.0" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hash4j, 4 KiB, 16.76 GiB/s</title></circle>
+<text x="964.0" y="309.0" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">16.76</text>
+<circle cx="1210.0" cy="282.3" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: hash4j, 1 MiB, 18.60 GiB/s</title></circle>
+<text x="1188.5" y="299.3" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">18.60</text>
+<polyline points="718.0,317.0 964.0,275.5 1210.0,272.0" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="317.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: OpenHFT, 64 B, 11.99 GiB/s</title></circle>
+<text x="739.5" y="334.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">11.99</text>
+<circle cx="964.0" cy="275.5" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: OpenHFT, 4 KiB, 19.90 GiB/s</title></circle>
+<text x="964.0" y="265.5" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.90</text>
+<circle cx="1210.0" cy="272.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>64-bit · JDK 26: OpenHFT, 1 MiB, 20.57 GiB/s</title></circle>
+<text x="1188.5" y="262.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.57</text>
 <text x="50" y="454" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">128-bit · JDK 21</text>
 <line x1="108" y1="710" x2="600" y2="710" stroke="#9aa5b4"/>
 <line x1="50" y1="478" x2="70" y2="478" stroke="#007f73" stroke-width="3"/>
@@ -99,37 +99,37 @@
 <line x1="108" y1="710.0" x2="600" y2="710.0" stroke="#e1e6ed"/>
 <text x="98" y="714.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">0</text>
 <line x1="108" y1="657.5" x2="600" y2="657.5" stroke="#e1e6ed"/>
-<text x="98" y="661.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">7.5</text>
+<text x="98" y="661.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">10</text>
 <line x1="108" y1="605.0" x2="600" y2="605.0" stroke="#e1e6ed"/>
-<text x="98" y="609.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">15</text>
+<text x="98" y="609.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">20</text>
 <line x1="108" y1="552.5" x2="600" y2="552.5" stroke="#e1e6ed"/>
-<text x="98" y="556.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">22.5</text>
+<text x="98" y="556.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
 <line x1="108" y1="500.0" x2="600" y2="500.0" stroke="#e1e6ed"/>
-<text x="98" y="504.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
+<text x="98" y="504.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">40</text>
 <text x="108.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64 B</text>
 <text x="354.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="600.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
-<polyline points="108.0,706.8 354.0,601.3 600.0,543.1" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="706.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hashcodecs, 64 B, 0.46 GiB/s</title></circle>
-<text x="126.2" y="696.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.46</text>
-<circle cx="354.0" cy="601.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hashcodecs, 4 KiB, 15.52 GiB/s</title></circle>
-<text x="354.0" y="591.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15.52</text>
-<circle cx="600.0" cy="543.1" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hashcodecs, 1 MiB, 23.84 GiB/s</title></circle>
-<text x="578.5" y="533.1" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">23.84</text>
-<polyline points="108.0,652.1 354.0,576.5 600.0,557.9" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="652.1" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hash4j, 64 B, 8.27 GiB/s</title></circle>
-<text x="126.2" y="669.1" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.27</text>
-<circle cx="354.0" cy="576.5" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hash4j, 4 KiB, 19.07 GiB/s</title></circle>
-<text x="354.0" y="566.5" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.07</text>
-<circle cx="600.0" cy="557.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hash4j, 1 MiB, 21.72 GiB/s</title></circle>
-<text x="578.5" y="574.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.72</text>
-<polyline points="108.0,648.7 354.0,571.9 600.0,559.0" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="108.0" cy="648.7" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: OpenHFT, 64 B, 8.76 GiB/s</title></circle>
-<text x="126.2" y="638.7" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.76</text>
-<circle cx="354.0" cy="571.9" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: OpenHFT, 4 KiB, 19.73 GiB/s</title></circle>
-<text x="354.0" y="545.9" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.73</text>
-<circle cx="600.0" cy="559.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: OpenHFT, 1 MiB, 21.57 GiB/s</title></circle>
-<text x="578.5" y="549.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.57</text>
+<polyline points="108.0,704.8 354.0,583.3 600.0,504.7" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="704.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hashcodecs, 64 B, 1.00 GiB/s</title></circle>
+<text x="126.2" y="694.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.00</text>
+<circle cx="354.0" cy="583.3" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hashcodecs, 4 KiB, 24.13 GiB/s</title></circle>
+<text x="354.0" y="573.3" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24.13</text>
+<circle cx="600.0" cy="504.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hashcodecs, 1 MiB, 39.11 GiB/s</title></circle>
+<text x="578.5" y="521.7" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">39.11</text>
+<polyline points="108.0,666.6 354.0,609.9 600.0,596.0" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="666.6" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hash4j, 64 B, 8.27 GiB/s</title></circle>
+<text x="126.2" y="656.6" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.27</text>
+<circle cx="354.0" cy="609.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hash4j, 4 KiB, 19.07 GiB/s</title></circle>
+<text x="354.0" y="626.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.07</text>
+<circle cx="600.0" cy="596.0" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: hash4j, 1 MiB, 21.72 GiB/s</title></circle>
+<text x="578.5" y="613.0" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.72</text>
+<polyline points="108.0,664.0 354.0,606.4 600.0,596.7" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="108.0" cy="664.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: OpenHFT, 64 B, 8.76 GiB/s</title></circle>
+<text x="126.2" y="638.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.76</text>
+<circle cx="354.0" cy="606.4" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: OpenHFT, 4 KiB, 19.73 GiB/s</title></circle>
+<text x="354.0" y="596.4" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.73</text>
+<circle cx="600.0" cy="596.7" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 21: OpenHFT, 1 MiB, 21.57 GiB/s</title></circle>
+<text x="578.5" y="586.7" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.57</text>
 <text x="660" y="454" fill="#172033" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="600">128-bit · JDK 26</text>
 <line x1="718" y1="710" x2="1210" y2="710" stroke="#9aa5b4"/>
 <line x1="660" y1="478" x2="680" y2="478" stroke="#007f73" stroke-width="3"/>
@@ -141,35 +141,35 @@
 <line x1="718" y1="710.0" x2="1210" y2="710.0" stroke="#e1e6ed"/>
 <text x="708" y="714.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">0</text>
 <line x1="718" y1="657.5" x2="1210" y2="657.5" stroke="#e1e6ed"/>
-<text x="708" y="661.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">7.5</text>
+<text x="708" y="661.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">10</text>
 <line x1="718" y1="605.0" x2="1210" y2="605.0" stroke="#e1e6ed"/>
-<text x="708" y="609.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">15</text>
+<text x="708" y="609.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">20</text>
 <line x1="718" y1="552.5" x2="1210" y2="552.5" stroke="#e1e6ed"/>
-<text x="708" y="556.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">22.5</text>
+<text x="708" y="556.5" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
 <line x1="718" y1="500.0" x2="1210" y2="500.0" stroke="#e1e6ed"/>
-<text x="708" y="504.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">30</text>
+<text x="708" y="504.0" text-anchor="end" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11">40</text>
 <text x="718.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">64 B</text>
 <text x="964.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">4 KiB</text>
 <text x="1210.0" y="734" text-anchor="middle" fill="#465263" font-family="Segoe UI,Arial,sans-serif" font-size="12">1 MiB</text>
-<polyline points="718.0,706.7 964.0,601.5 1210.0,539.6" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="706.7" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hashcodecs, 64 B, 0.47 GiB/s</title></circle>
-<text x="736.2" y="696.7" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.47</text>
-<circle cx="964.0" cy="601.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hashcodecs, 4 KiB, 15.50 GiB/s</title></circle>
-<text x="964.0" y="591.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15.50</text>
-<circle cx="1210.0" cy="539.6" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hashcodecs, 1 MiB, 24.35 GiB/s</title></circle>
-<text x="1188.5" y="529.6" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">24.35</text>
-<polyline points="718.0,647.1 964.0,587.4 1210.0,567.2" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="647.1" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hash4j, 64 B, 8.99 GiB/s</title></circle>
-<text x="736.2" y="664.1" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.99</text>
-<circle cx="964.0" cy="587.4" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hash4j, 4 KiB, 17.52 GiB/s</title></circle>
-<text x="964.0" y="577.4" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.52</text>
-<circle cx="1210.0" cy="567.2" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hash4j, 1 MiB, 20.39 GiB/s</title></circle>
-<text x="1188.5" y="584.2" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.39</text>
-<polyline points="718.0,649.0 964.0,576.0 1210.0,556.9" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="718.0" cy="649.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: OpenHFT, 64 B, 8.72 GiB/s</title></circle>
-<text x="736.2" y="639.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.72</text>
-<circle cx="964.0" cy="576.0" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: OpenHFT, 4 KiB, 19.14 GiB/s</title></circle>
-<text x="964.0" y="550.0" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.14</text>
-<circle cx="1210.0" cy="556.9" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: OpenHFT, 1 MiB, 21.87 GiB/s</title></circle>
-<text x="1188.5" y="546.9" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.87</text>
+<polyline points="718.0,704.5 964.0,576.8 1210.0,504.1" fill="none" stroke="#007f73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="704.5" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hashcodecs, 64 B, 1.04 GiB/s</title></circle>
+<text x="736.2" y="694.5" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.04</text>
+<circle cx="964.0" cy="576.8" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hashcodecs, 4 KiB, 25.38 GiB/s</title></circle>
+<text x="964.0" y="566.8" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">25.38</text>
+<circle cx="1210.0" cy="504.1" r="4.5" fill="#007f73" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hashcodecs, 1 MiB, 39.22 GiB/s</title></circle>
+<text x="1188.5" y="521.1" text-anchor="middle" fill="#007f73" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">39.22</text>
+<polyline points="718.0,662.8 964.0,618.0 1210.0,602.9" fill="none" stroke="#a86f00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="662.8" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hash4j, 64 B, 8.99 GiB/s</title></circle>
+<text x="736.2" y="679.8" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.99</text>
+<circle cx="964.0" cy="618.0" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hash4j, 4 KiB, 17.52 GiB/s</title></circle>
+<text x="964.0" y="635.0" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">17.52</text>
+<circle cx="1210.0" cy="602.9" r="4.5" fill="#a86f00" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: hash4j, 1 MiB, 20.39 GiB/s</title></circle>
+<text x="1188.5" y="619.9" text-anchor="middle" fill="#a86f00" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">20.39</text>
+<polyline points="718.0,664.2 964.0,609.5 1210.0,595.2" fill="none" stroke="#637083" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="718.0" cy="664.2" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: OpenHFT, 64 B, 8.72 GiB/s</title></circle>
+<text x="736.2" y="654.2" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">8.72</text>
+<circle cx="964.0" cy="609.5" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: OpenHFT, 4 KiB, 19.14 GiB/s</title></circle>
+<text x="964.0" y="599.5" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">19.14</text>
+<circle cx="1210.0" cy="595.2" r="4.5" fill="#637083" stroke="#ffffff" stroke-width="2"><title>128-bit · JDK 26: OpenHFT, 1 MiB, 21.87 GiB/s</title></circle>
+<text x="1188.5" y="585.2" text-anchor="middle" fill="#637083" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">21.87</text>
 </svg>

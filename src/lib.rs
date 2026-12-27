@@ -29,7 +29,5 @@ pub mod base64;
 pub mod murmur3;
 pub mod xxhash;
 
-#[cfg(feature = "python")]
+#[cfg(any(feature = "python", feature = "jvm"))]
 mod bindings;
-#[cfg(feature = "jvm")]
-mod jvm;

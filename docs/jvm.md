@@ -80,4 +80,6 @@ corresponding unsigned Rust integers. The 128-bit results contain numeric words 
 | `xxh3_64` | `long` | `long` |
 | `xxh3_128` | `long` | `long[2]` |
 
-Each call copies its input into Rust-owned memory. Passing a null input throws `NullPointerException`.
+Each call copies the input into Rust-owned storage. Inputs and temporary Base64 outputs of up to 128 bytes
+each fit on the native stack. Larger buffers use the native heap. Passing a null input throws
+`NullPointerException`.

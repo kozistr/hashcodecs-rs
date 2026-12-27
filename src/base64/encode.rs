@@ -21,7 +21,7 @@ mod x86_translation;
 
 mod api;
 
-#[cfg(any(feature = "python", test, kani))]
+#[cfg(any(feature = "python", feature = "jvm", test, kani))]
 pub(crate) use api::*;
 pub use api::{
     b64encode, b64encode_into, b64encode_urlsafe, b64encode_urlsafe_into, b64encoded_len,

@@ -38,7 +38,7 @@ tasks.withType<Test>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 ```
 
 The optional `--add-modules=jdk.incubator.vector` flag enables the JVM Vector API for Base64 inputs
-of up to 128 bytes. For decoding, the limit applies to the encoded input. Without the flag, Base64
+of up to 1,024 bytes. For decoding, the limit applies to the encoded input. Without the flag, Base64
 uses JNI. The Gradle build tests both paths.
 
 Run the application with `./gradlew run` if it uses Gradle's `application` plugin. For deployment, ship the JAR
@@ -85,8 +85,9 @@ corresponding unsigned Rust integers. The 128-bit results contain numeric words 
 | `xxh3_64` | `long` | `long` |
 | `xxh3_128` | `long` | `long[2]` |
 
-Java computes MurmurHash3 x86-32 and x64-128 directly from the input array. It also handles both
-XXH3 variants from 17 through 128 bytes. These paths use little-endian loads from the Java array.
+Java computes MurmurHash3 x86-32 and x64-128 directly from the input array. Both XXH3 variants
+use Java for inputs up to one 1,024-byte block and Rust for longer inputs. The Java implementations
+read little-endian words directly from the input array.
 
 The other calls use JNI and copy the input into Rust-owned storage. Inputs and temporary Base64 outputs
 of up to 128 bytes each fit on the native stack. Larger buffers use the native heap. Passing a null input

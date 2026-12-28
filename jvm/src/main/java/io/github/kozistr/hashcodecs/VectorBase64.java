@@ -13,7 +13,7 @@ import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.ShortVector;
 import jdk.incubator.vector.VectorShuffle;
 
-/** Short, padded Base64 on the JVM. The caller checks the length before allocating the result. */
+/** Short, padded Base64 on the JVM. The caller provides the exact output size. */
 final class VectorBase64 {
     private static final byte[] STANDARD =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".getBytes(StandardCharsets.US_ASCII);
@@ -63,9 +63,8 @@ final class VectorBase64 {
         return table;
     }
 
-    static byte[] encode(byte[] input, boolean urlSafe) {
+    static void encode(byte[] input, byte[] output, boolean urlSafe) {
         int length = input.length;
-        byte[] output = new byte[(length + 2) / 3 * 4];
         ByteVector offsets = urlSafe ? URL_SAFE_OFFSETS : STANDARD_OFFSETS;
         int source = 0;
         int destination = 0;
@@ -97,22 +96,10 @@ final class VectorBase64 {
             source += 3;
             destination += 4;
         }
-        return output;
     }
 
-    static byte[] decode(byte[] input, boolean urlSafe) {
+    static void decode(byte[] input, byte[] output, int end, boolean urlSafe) {
         int length = input.length;
-        if (length == 0) {
-            return new byte[0];
-        }
-        int end = length;
-        if (input[length - 1] == '=') {
-            end--;
-            if (input[length - 2] == '=') {
-                end--;
-            }
-        }
-        byte[] output = new byte[length / 4 * 3 - (length - end)];
         ByteVector highClasses = urlSafe ? URL_SAFE_HIGH : STANDARD_HIGH;
         ByteVector lowClasses = urlSafe ? URL_SAFE_LOW : STANDARD_LOW;
         ByteVector errors = ByteVector.zero(ByteVector.SPECIES_128);
@@ -160,6 +147,5 @@ final class VectorBase64 {
         if (source + 3 < end) {
             output[destination] = (byte) ((c << 6) | d);
         }
-        return output;
     }
 }

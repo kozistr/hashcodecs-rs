@@ -1,6 +1,8 @@
 package io.github.kozistr.hashcodecs
 
+import com.dynatrace.hash4j.hashing.Hashing
 import java.util.Base64
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -11,7 +13,7 @@ class HashcodecsTest {
     fun base64MatchesJdkAtBlockBoundaries() {
         val lengths = listOf(
             0, 1, 2, 3, 4, 15, 16, 17, 23, 24, 25, 31, 32, 33, 47, 48, 49, 63, 64, 65,
-            95, 96, 97, 127, 128, 129, 4096, 1048576,
+            95, 96, 97, 127, 128, 129, 767, 768, 769, 1023, 1024, 1025, 4096, 1048576,
         )
         for (length in lengths) {
             val input = ByteArray(length) { (it * 197 + 251).toByte() }
@@ -38,7 +40,7 @@ class HashcodecsTest {
 
     @Test
     fun malformedTailAfterValidBlocksThrows() {
-        for (length in listOf(128, 132, 172, 176, 4096)) {
+        for (length in listOf(128, 132, 172, 176, 1024, 1028, 4096)) {
             val input = ByteArray(length) { 'A'.code.toByte() }
             input[length - 1] = '!'.code.toByte()
             assertFailsWith<IllegalArgumentException>("length $length") { Hashcodecs.decode(input) }
@@ -68,40 +70,32 @@ class HashcodecsTest {
     }
 
     @Test
-    fun hashBlockBoundariesMatchRust() {
-        data class Vector(
-            val length: Int,
-            val murmur32: Int,
-            val murmurLow: Long,
-            val murmurHigh: Long,
-            val xxh64: Long,
-            val xxhLow: Long,
-            val xxhHigh: Long,
-        )
+    fun hashesMatchHash4jAcrossBlockBoundaries() {
+        val random = Random(42)
+        for (seed in listOf(0L, -1L, Long.MIN_VALUE, 0x123456789abcdef0L)) {
+            val murmur32 = Hashing.murmur3_32(seed.toInt())
+            val murmur128 = Hashing.murmur3_128(seed.toInt())
+            val xxh64 = Hashing.xxh3_64(seed)
+            val xxh128 = Hashing.xxh3_128(seed)
 
-        val vectors = listOf(
-            Vector(17, 1039063979, -1673862910570725033L, -3491299803896207070L,
-                -8258924987538623694L, 5472563696074661663L, -6492833952749325161L),
-            Vector(33, -63225546, 3053409342646887586L, -1362579259321039966L,
-                4247894933558138242L, -2969006694177511725L, -5655019321154420382L),
-            Vector(64, 284624465, -178992962210326852L, -1053983969666191883L,
-                -3374215874803188927L, 2731960055653789011L, -4144844871812115835L),
-            Vector(65, -1612311848, 7550021560396327944L, 7922577151242032987L,
-                1516063429493088564L, -7894840499195797758L, 3864965446301029785L),
-            Vector(97, -2099124947, 5535491093665858303L, 7625040760445236379L,
-                4718208255477663095L, -6816403022884653614L, 1743639749993785313L),
-            Vector(128, 277018628, 748064866456906890L, -8977538642809411093L,
-                1213214453316312232L, -3827284812190040250L, 6585247353568297816L),
-            Vector(129, 566518036, 7822643195786444612L, 1865307785696319789L,
-                2579344593206209923L, 5148224788868466677L, 8294439539765398381L),
-        )
-        for (v in vectors) {
-            val input = ByteArray(v.length) { (it * 197 + 251).toByte() }
-            val message = "length ${v.length}"
-            assertEquals(v.murmur32, Hashcodecs.murmur3X86_32(input, -1), message)
-            assertContentEquals(longArrayOf(v.murmurLow, v.murmurHigh), Hashcodecs.murmur3X64_128(input, -1), message)
-            assertEquals(v.xxh64, Hashcodecs.xxh3_64(input, -1), message)
-            assertContentEquals(longArrayOf(v.xxhLow, v.xxhHigh), Hashcodecs.xxh3_128(input, -1), message)
+            for (length in 0..1025) {
+                val input = random.nextBytes(length)
+                val message = "length $length, seed $seed"
+                assertEquals(murmur32.hashBytesToInt(input), Hashcodecs.murmur3X86_32(input, seed.toInt()), message)
+                val murmur = murmur128.hashBytesTo128Bits(input)
+                assertContentEquals(
+                    longArrayOf(murmur.leastSignificantBits, murmur.mostSignificantBits),
+                    Hashcodecs.murmur3X64_128(input, seed.toInt()),
+                    message,
+                )
+                assertEquals(xxh64.hashBytesToLong(input), Hashcodecs.xxh3_64(input, seed), message)
+                val xxh = xxh128.hashBytesTo128Bits(input)
+                assertContentEquals(
+                    longArrayOf(xxh.leastSignificantBits, xxh.mostSignificantBits),
+                    Hashcodecs.xxh3_128(input, seed),
+                    message,
+                )
+            }
         }
     }
 

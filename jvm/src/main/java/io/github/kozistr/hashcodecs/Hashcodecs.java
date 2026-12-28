@@ -12,7 +12,8 @@ public final class Hashcodecs {
 
     private Hashcodecs() {}
 
-    private static final int INLINE_BYTES = 128;
+    // Keep short Base64 results in the JVM and use native bulk kernels for larger arrays.
+    private static final int INLINE_BASE64_BYTES = 1024;
     private static final boolean VECTOR_AVAILABLE = ModuleLayer.boot().findModule("jdk.incubator.vector").isPresent();
 
     /**
@@ -32,11 +33,14 @@ public final class Hashcodecs {
      */
     public static byte[] encode(byte[] input, boolean urlSafe) {
         int length = input.length;
-        if (VECTOR_AVAILABLE && length <= INLINE_BYTES) {
-            return VectorBase64.encode(input, urlSafe);
+        if (length > INLINE_BASE64_BYTES) {
+            return encodeNative(input, length, null, urlSafe);
         }
-        // For short inputs the JVM can allocate the result in its thread-local buffer.
-        byte[] output = length <= INLINE_BYTES ? new byte[(length + 2) / 3 * 4] : null;
+        byte[] output = new byte[(length + 2) / 3 * 4];
+        if (VECTOR_AVAILABLE) {
+            VectorBase64.encode(input, output, urlSafe);
+            return output;
+        }
         return encodeNative(input, length, output, urlSafe);
     }
 
@@ -64,21 +68,26 @@ public final class Hashcodecs {
         if ((length & 3) != 0) {
             throw new IllegalArgumentException("invalid Base64 input");
         }
-        if (length > INLINE_BYTES) {
+        if (length > INLINE_BASE64_BYTES) {
             return decodeNative(input, length, null, 0, urlSafe);
         }
-        if (VECTOR_AVAILABLE) {
-            return VectorBase64.decode(input, urlSafe);
+        if (length == 0) {
+            return new byte[0];
         }
 
-        int size = length / 4 * 3;
-        if (length != 0 && input[length - 1] == '=') {
-            size--;
+        int end = length;
+        if (input[length - 1] == '=') {
+            end--;
             if (input[length - 2] == '=') {
-                size--;
+                end--;
             }
         }
-        return decodeNative(input, length, new byte[size], size, urlSafe);
+        byte[] output = new byte[length / 4 * 3 - (length - end)];
+        if (VECTOR_AVAILABLE) {
+            VectorBase64.decode(input, output, end, urlSafe);
+            return output;
+        }
+        return decodeNative(input, length, output, output.length, urlSafe);
     }
 
     private static native byte[] decodeNative(byte[] input, int length, byte[] output, int size, boolean urlSafe);
@@ -126,7 +135,7 @@ public final class Hashcodecs {
      */
     public static long xxh3_64(byte[] input, long seed) {
         int length = input.length;
-        if (length > 16 && length <= INLINE_BYTES) {
+        if (length <= Xxh3.BLOCK_BYTES) {
             return Xxh3.hash64(input, seed);
         }
         return xxh3_64Native(input, length, seed);
@@ -142,7 +151,7 @@ public final class Hashcodecs {
      */
     public static long[] xxh3_128(byte[] input, long seed) {
         int length = input.length;
-        if (length > 16 && length <= INLINE_BYTES) {
+        if (length <= Xxh3.BLOCK_BYTES) {
             return Xxh3.hash128(input, seed);
         }
         long[] output = new long[2];

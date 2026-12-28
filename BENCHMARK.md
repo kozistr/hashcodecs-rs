@@ -97,7 +97,7 @@ The [JVM measurements](docs/benchmarks/jvm.csv) include operations per second, G
 and peak resident memory for every case. The runs used Linux on WSL 2, CPU 2, and Rust 1.100.1. Each fork ran
 three 200 ms warmups and five 200 ms measurements. The charts use the median throughput. Base64 counts the
 original binary payload for both directions. The Base64 benchmarks enable `jdk.incubator.vector`
-for every library. Hashcodecs uses that module for inputs up to 128 bytes.
+for every library. Hashcodecs uses that module for inputs up to 1,024 bytes.
 
 The [JMH benchmarks](jvm/src/benchmarks/java/io/github/kozistr/hashcodecs/HashcodecsBenchmarks.java) prepare
 identical byte arrays of 64 B, 4 KiB, or 1 MiB with `Random(42)` and check results before timing. Hashes use seed

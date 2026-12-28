@@ -16,8 +16,8 @@ fn scratch<T>(
     len: usize,
     operation: impl FnOnce(&mut [MaybeUninit<u8>]) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let mut inline = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
-    if len <= inline.len() {
+    if len <= INLINE_BYTES {
+        let mut inline = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
         return operation(&mut inline[..len]);
     }
 

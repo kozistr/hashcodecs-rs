@@ -37,9 +37,10 @@ tasks.withType<JavaExec>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 tasks.withType<Test>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 ```
 
-The optional `--add-modules=jdk.incubator.vector` flag enables the JVM Vector API for Base64 inputs
-of up to 1,024 bytes. For decoding, the limit applies to the encoded input. Without the flag, Base64
-uses JNI. The Gradle build tests both paths.
+Java handles Base64 inputs up to 128 bytes. The optional `--add-modules=jdk.incubator.vector` flag
+extends this range to 1,024 bytes. For decoding, these limits apply to the encoded input. Smaller
+messages and partial blocks use scalar Java code. Longer inputs use JNI. The Gradle build tests both
+configurations.
 
 Run the application with `./gradlew run` if it uses Gradle's `application` plugin. For deployment, ship the JAR
 and the native library built for the destination OS and CPU. Set `java.library.path` to the directory containing

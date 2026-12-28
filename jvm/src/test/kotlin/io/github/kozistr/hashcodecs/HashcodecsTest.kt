@@ -11,11 +11,7 @@ import kotlin.test.assertFailsWith
 class HashcodecsTest {
     @Test
     fun base64MatchesJdkAtBlockBoundaries() {
-        val lengths = listOf(
-            0, 1, 2, 3, 4, 15, 16, 17, 23, 24, 25, 31, 32, 33, 47, 48, 49, 63, 64, 65,
-            95, 96, 97, 127, 128, 129, 767, 768, 769, 1023, 1024, 1025, 4096, 1048576,
-        )
-        for (length in lengths) {
+        for (length in (0..1025) + listOf(4096, 1048576)) {
             val input = ByteArray(length) { (it * 197 + 251).toByte() }
             val standard = Base64.getEncoder().encode(input)
             val urlSafe = Base64.getUrlEncoder().encode(input)

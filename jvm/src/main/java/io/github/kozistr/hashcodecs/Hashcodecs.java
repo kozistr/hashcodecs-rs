@@ -14,6 +14,8 @@ public final class Hashcodecs {
 
     // Keep short Base64 results in the JVM and use native bulk kernels for larger arrays.
     private static final int INLINE_BASE64_BYTES = 1024;
+    // Keep scalar work within the JNI stack buffer size when the vector module is absent.
+    private static final int SCALAR_BYTES = 128;
     private static final boolean VECTOR_AVAILABLE = ModuleLayer.boot().findModule("jdk.incubator.vector").isPresent();
 
     /**
@@ -39,9 +41,12 @@ public final class Hashcodecs {
         byte[] output = new byte[(length + 2) / 3 * 4];
         if (VECTOR_AVAILABLE) {
             VectorBase64.encode(input, output, urlSafe);
-            return output;
+        } else if (length <= SCALAR_BYTES) {
+            ScalarBase64.encode(input, output, urlSafe, 0, 0);
+        } else {
+            return encodeNative(input, length, output, urlSafe);
         }
-        return encodeNative(input, length, output, urlSafe);
+        return output;
     }
 
     private static native byte[] encodeNative(byte[] input, int length, byte[] output, boolean urlSafe);
@@ -75,19 +80,22 @@ public final class Hashcodecs {
             return new byte[0];
         }
 
-        int end = length;
+        int size = length / 4 * 3;
         if (input[length - 1] == '=') {
-            end--;
+            size--;
             if (input[length - 2] == '=') {
-                end--;
+                size--;
             }
         }
-        byte[] output = new byte[length / 4 * 3 - (length - end)];
+        byte[] output = new byte[size];
         if (VECTOR_AVAILABLE) {
-            VectorBase64.decode(input, output, end, urlSafe);
-            return output;
+            VectorBase64.decode(input, output, urlSafe);
+        } else if (length <= SCALAR_BYTES) {
+            ScalarBase64.decode(input, output, urlSafe, 0, 0);
+        } else {
+            return decodeNative(input, length, output, size, urlSafe);
         }
-        return decodeNative(input, length, output, output.length, urlSafe);
+        return output;
     }
 
     private static native byte[] decodeNative(byte[] input, int length, byte[] output, int size, boolean urlSafe);

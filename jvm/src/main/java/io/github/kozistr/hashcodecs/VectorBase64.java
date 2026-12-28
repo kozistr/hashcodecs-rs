@@ -6,8 +6,6 @@ import static jdk.incubator.vector.VectorOperators.LSHL;
 import static jdk.incubator.vector.VectorOperators.LSHR;
 import static jdk.incubator.vector.VectorOperators.NE;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import jdk.incubator.vector.ByteVector;
 import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.ShortVector;
@@ -15,13 +13,6 @@ import jdk.incubator.vector.VectorShuffle;
 
 /** Short, padded Base64 on the JVM. The caller provides the exact output size. */
 final class VectorBase64 {
-    private static final byte[] STANDARD =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] URL_SAFE =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".getBytes(StandardCharsets.US_ASCII);
-    private static final int[] STANDARD_VALUES = values(STANDARD);
-    private static final int[] URL_SAFE_VALUES = values(URL_SAFE);
-
     // Four triples become four groups of four ASCII bytes. Each triple abc is shuffled to bacb.
     private static final VectorShuffle<Byte> EXPAND = VectorShuffle.fromValues(
         ByteVector.SPECIES_128, 1, 0, 2, 1, 4, 3, 5, 4, 7, 6, 8, 7, 10, 9, 11, 10
@@ -54,15 +45,6 @@ final class VectorBase64 {
         return ByteVector.fromArray(ByteVector.SPECIES_128, table, 0);
     }
 
-    private static int[] values(byte[] alphabet) {
-        int[] table = new int[256];
-        Arrays.fill(table, -1);
-        for (int i = 0; i < alphabet.length; i++) {
-            table[alphabet[i]] = i;
-        }
-        return table;
-    }
-
     static void encode(byte[] input, byte[] output, boolean urlSafe) {
         int length = input.length;
         ByteVector offsets = urlSafe ? URL_SAFE_OFFSETS : STANDARD_OFFSETS;
@@ -80,26 +62,10 @@ final class VectorBase64 {
             destination += 16;
         }
 
-        byte[] alphabet = urlSafe ? URL_SAFE : STANDARD;
-        while (source < length) {
-            int bits = (input[source] & 0xff) << 16;
-            if (source + 1 < length) {
-                bits |= (input[source + 1] & 0xff) << 8;
-            }
-            if (source + 2 < length) {
-                bits |= input[source + 2] & 0xff;
-            }
-            output[destination] = alphabet[bits >>> 18];
-            output[destination + 1] = alphabet[(bits >>> 12) & 63];
-            output[destination + 2] = source + 1 < length ? alphabet[(bits >>> 6) & 63] : (byte) '=';
-            output[destination + 3] = source + 2 < length ? alphabet[bits & 63] : (byte) '=';
-            source += 3;
-            destination += 4;
-        }
+        ScalarBase64.encode(input, output, urlSafe, source, destination);
     }
 
-    static void decode(byte[] input, byte[] output, int end, boolean urlSafe) {
-        int length = input.length;
+    static void decode(byte[] input, byte[] output, boolean urlSafe) {
         ByteVector highClasses = urlSafe ? URL_SAFE_HIGH : STANDARD_HIGH;
         ByteVector lowClasses = urlSafe ? URL_SAFE_LOW : STANDARD_LOW;
         ByteVector errors = ByteVector.zero(ByteVector.SPECIES_128);
@@ -120,32 +86,9 @@ final class VectorBase64 {
             destination += 12;
         }
 
-        int[] table = urlSafe ? URL_SAFE_VALUES : STANDARD_VALUES;
-        int invalid = 0;
-        while (source < length - 4) {
-            int a = table[input[source] & 0xff];
-            int b = table[input[source + 1] & 0xff];
-            int c = table[input[source + 2] & 0xff];
-            int d = table[input[source + 3] & 0xff];
-            invalid |= a | b | c | d;
-            output[destination++] = (byte) ((a << 2) | (b >>> 4));
-            output[destination++] = (byte) ((b << 4) | (c >>> 2));
-            output[destination++] = (byte) ((c << 6) | d);
-            source += 4;
-        }
-        int a = table[input[source] & 0xff];
-        int b = table[input[source + 1] & 0xff];
-        int c = source + 2 < end ? table[input[source + 2] & 0xff] : 0;
-        int d = source + 3 < end ? table[input[source + 3] & 0xff] : 0;
-        if ((invalid | a | b | c | d) < 0 || errors.compare(NE, (byte) 0).anyTrue()) {
+        if (errors.compare(NE, (byte) 0).anyTrue()) {
             throw new IllegalArgumentException("invalid Base64 input");
         }
-        output[destination++] = (byte) ((a << 2) | (b >>> 4));
-        if (source + 2 < end) {
-            output[destination++] = (byte) ((b << 4) | (c >>> 2));
-        }
-        if (source + 3 < end) {
-            output[destination] = (byte) ((c << 6) | d);
-        }
+        ScalarBase64.decode(input, output, urlSafe, source, destination);
     }
 }

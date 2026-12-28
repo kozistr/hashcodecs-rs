@@ -30,9 +30,9 @@ flowchart TB
 ```
 
 The Rust core defines algorithm behavior and owns native execution. The Python interface adapts Python objects,
-buffers, errors, and interpreter semantics to that core. The [JVM bindings](jvm.md) compute some hashes directly
-in Java and use JNI for the other calls. The `jvm` Cargo feature enables the JNI entry points, which copy the
-input into Rust-owned storage and return JVM arrays or primitive hash values.
+buffers, errors, and interpreter semantics to that core. The [JVM bindings](jvm.md) handle short Base64 inputs
+and some hashes directly in Java. The `jvm` Cargo feature enables the JNI entry points for the remaining calls.
+They copy the input into Rust-owned storage and return JVM arrays or primitive hash values.
 
 ## CPU dispatch and portability
 

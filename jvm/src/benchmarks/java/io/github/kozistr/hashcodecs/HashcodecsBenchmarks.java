@@ -35,7 +35,9 @@ import org.openjdk.jmh.annotations.Warmup;
 @State(Scope.Thread)
 @BenchmarkMode(Mode.Throughput)
 @Threads(1)
-@Fork(value = 1, jvmArgsAppend = {"-Xms256m", "-Xmx256m", "-XX:ActiveProcessorCount=1"})
+@Fork(value = 1, jvmArgsAppend = {
+    "--add-modules=jdk.incubator.vector", "-Xms256m", "-Xmx256m", "-XX:ActiveProcessorCount=1",
+})
 @Warmup(iterations = 3, time = 200, timeUnit = TimeUnit.MILLISECONDS)
 @Measurement(iterations = 5, time = 200, timeUnit = TimeUnit.MILLISECONDS)
 public class HashcodecsBenchmarks {

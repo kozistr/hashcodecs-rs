@@ -19,6 +19,7 @@ kotlin {
 }
 
 val vectorModule = "--add-modules=jdk.incubator.vector"
+val nativeAccess = "--enable-native-access=ALL-UNNAMED"
 
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(17)
@@ -28,8 +29,11 @@ tasks.compileJava {
     options.compilerArgs.add(vectorModule)
 }
 
+val hash4j = "com.dynatrace.hash4j:hash4j:0.31.0"
+
 dependencies {
     testImplementation(kotlin("test"))
+    testImplementation(hash4j)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -49,9 +53,9 @@ tasks.withType<Test>().configureEach {
     inputs.file(nativeLibrary)
     useJUnitPlatform()
     systemProperty("java.library.path", nativeLibrary.asFile.parent)
-    jvmArgs("-Xcheck:jni")
+    jvmArgs("-Xcheck:jni", nativeAccess)
     if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_24)) {
-        jvmArgs("--enable-native-access=ALL-UNNAMED", "--illegal-native-access=deny")
+        jvmArgs("--illegal-native-access=deny")
     }
 }
 
@@ -75,7 +79,7 @@ dependencies {
     add(benchmarks.annotationProcessorConfigurationName, "org.openjdk.jmh:jmh-generator-annprocess:1.37")
     add(benchmarks.implementationConfigurationName, "commons-codec:commons-codec:1.23.0")
     add(benchmarks.implementationConfigurationName, "com.google.guava:guava:33.8.0-jre")
-    add(benchmarks.implementationConfigurationName, "com.dynatrace.hash4j:hash4j:0.31.0")
+    add(benchmarks.implementationConfigurationName, hash4j)
     add(benchmarks.implementationConfigurationName, "net.openhft:zero-allocation-hashing:2026.1")
 }
 
@@ -91,5 +95,6 @@ tasks.register<JavaExec>("benchmark") {
     doLast { standardOutput.close() }
     args("-foe", "true", "-prof", "gc", "-rf", "json", "-rff", results.resolve("results.json"))
     args("-o", results.resolve("jmh.log"))
-    jvmArgs("-Djava.library.path=${nativeLibrary.asFile.parent}", "--enable-native-access=ALL-UNNAMED", vectorModule)
+    systemProperty("java.library.path", nativeLibrary.asFile.parent)
+    jvmArgs(nativeAccess)
 }

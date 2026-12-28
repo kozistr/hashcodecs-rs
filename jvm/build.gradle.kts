@@ -18,8 +18,14 @@ kotlin {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
 
+val vectorModule = "--add-modules=jdk.incubator.vector"
+
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(17)
+}
+
+tasks.compileJava {
+    options.compilerArgs.add(vectorModule)
 }
 
 dependencies {
@@ -38,7 +44,7 @@ tasks.assemble {
     dependsOn(buildNative)
 }
 
-tasks.test {
+tasks.withType<Test>().configureEach {
     dependsOn(buildNative)
     inputs.file(nativeLibrary)
     useJUnitPlatform()
@@ -47,6 +53,16 @@ tasks.test {
     if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_24)) {
         jvmArgs("--enable-native-access=ALL-UNNAMED", "--illegal-native-access=deny")
     }
+}
+
+val testVector = tasks.register<Test>("testVector") {
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    jvmArgs(vectorModule)
+}
+
+tasks.check {
+    dependsOn(testVector)
 }
 
 val benchmarks = sourceSets.create("benchmarks") {
@@ -75,5 +91,5 @@ tasks.register<JavaExec>("benchmark") {
     doLast { standardOutput.close() }
     args("-foe", "true", "-prof", "gc", "-rf", "json", "-rff", results.resolve("results.json"))
     args("-o", results.resolve("jmh.log"))
-    jvmArgs("-Djava.library.path=${nativeLibrary.asFile.parent}", "--enable-native-access=ALL-UNNAMED")
+    jvmArgs("-Djava.library.path=${nativeLibrary.asFile.parent}", "--enable-native-access=ALL-UNNAMED", vectorModule)
 }

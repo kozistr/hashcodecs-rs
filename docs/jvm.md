@@ -5,7 +5,7 @@ It targets Java 17 bytecode. CI runs Java and Kotlin tests on Linux with JDK 21 
 
 ## Build
 
-Install Rust 1.94 or newer and a JDK. From the repository root, run the Gradle wrapper.
+Install Rust 1.94 or newer and JDK 21 or 26. From the repository root, run the Gradle wrapper.
 
 ```sh
 ./jvm/gradlew -p jvm build
@@ -30,11 +30,16 @@ dependencies {
 val hashcodecsJvmArgs = listOf(
     "-Djava.library.path=${hashcodecsDir.resolve("target/jvm/release")}",
     "--enable-native-access=ALL-UNNAMED",
+    "--add-modules=jdk.incubator.vector",
 )
 
 tasks.withType<JavaExec>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 tasks.withType<Test>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 ```
+
+The optional `--add-modules=jdk.incubator.vector` flag enables the JVM Vector API for Base64 inputs
+of up to 128 bytes. For decoding, the limit applies to the encoded input. Without the flag, Base64
+uses JNI. The Gradle build tests both paths.
 
 Run the application with `./gradlew run` if it uses Gradle's `application` plugin. For deployment, ship the JAR
 and the native library built for the destination OS and CPU. Set `java.library.path` to the directory containing
@@ -80,9 +85,8 @@ corresponding unsigned Rust integers. The 128-bit results contain numeric words 
 | `xxh3_64` | `long` | `long` |
 | `xxh3_128` | `long` | `long[2]` |
 
-Java computes MurmurHash3 x86-32 directly from the input array. It also handles MurmurHash3 x64-128
-through 128 bytes and both XXH3 variants from 17 through 128 bytes. These paths use little-endian
-loads from the Java array.
+Java computes MurmurHash3 x86-32 and x64-128 directly from the input array. It also handles both
+XXH3 variants from 17 through 128 bytes. These paths use little-endian loads from the Java array.
 
 The other calls use JNI and copy the input into Rust-owned storage. Inputs and temporary Base64 outputs
 of up to 128 bytes each fit on the native stack. Larger buffers use the native heap. Passing a null input

@@ -96,7 +96,8 @@ dispatch starts at 241 bytes.
 The [JVM measurements](docs/benchmarks/jvm.csv) include operations per second, GiB/s, heap bytes per operation,
 and peak resident memory for every case. The runs used Linux on WSL 2, CPU 2, and Rust 1.100.1. Each fork ran
 three 200 ms warmups and five 200 ms measurements. The charts use the median throughput. Base64 counts the
-original binary payload for both directions.
+original binary payload for both directions. The Base64 benchmarks enable `jdk.incubator.vector`
+for every library. Hashcodecs uses that module for inputs up to 128 bytes.
 
 The [JMH benchmarks](jvm/src/benchmarks/java/io/github/kozistr/hashcodecs/HashcodecsBenchmarks.java) prepare
 identical byte arrays of 64 B, 4 KiB, or 1 MiB with `Random(42)` and check results before timing. Hashes use seed
@@ -104,8 +105,8 @@ identical byte arrays of 64 B, 4 KiB, or 1 MiB with `Random(42)` and check resul
 and compare the two 64-bit words in setup. JMH consumes the returned values.
 
 The median `gc.alloc.rate.norm` measures Java heap allocation per operation. Small fractional values include
-measurement overhead. The [Java hash paths](docs/jvm.md) read the input array directly. JNI calls copy the
-input into Rust-owned storage. Base64 creates a temporary native output before copying it to the JVM.
+measurement overhead. The [Java implementations](docs/jvm.md) read the input array directly. JNI calls copy the
+input into Rust-owned storage. JNI Base64 creates a temporary native output before copying it to the JVM.
 Linux `VmHWM` measures peak resident memory for the whole fork, including the JVM, warmup, Java heap,
 and native allocations. The peak depends on how many calls fit into the measurement interval and when
 the JVM collects garbage.

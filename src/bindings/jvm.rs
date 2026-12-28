@@ -32,11 +32,6 @@ const _: jni::NativeMethod = native_method! {
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "murmur3X64_128Into",
-    static raw extern fn murmur3_x64_128(input: jbyte[], len: jint, seed: jint, output: jlong[]),
-};
-const _: jni::NativeMethod = native_method! {
-    java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
     name = "xxh3_64Native",
     static raw extern fn xxh3_64(input: jbyte[], len: jint, seed: jlong) -> jlong,
 };
@@ -108,19 +103,6 @@ fn murmur3_x86_128<'local>(
 ) {
     with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
         arrays.ints(output, murmur3::murmur3_x86_128(input, seed as u32))
-    })
-}
-
-fn murmur3_x64_128<'local>(
-    env: EnvUnowned<'local>,
-    _class: JClass<'local>,
-    input: JByteArray<'local>,
-    len: jint,
-    seed: jint,
-    output: JLongArray<'local>,
-) {
-    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
-        arrays.longs(output, murmur3::murmur3_x64_128(input, seed as u32))
     })
 }
 

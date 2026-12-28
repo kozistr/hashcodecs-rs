@@ -47,6 +47,27 @@ class HashcodecsTest {
     }
 
     @Test
+    fun base64ValidatesEveryByteInVectorAndTail() {
+        val input = ByteArray(88) { 'A'.code.toByte() }
+        for (urlSafe in listOf(false, true)) {
+            val decoder = if (urlSafe) Base64.getUrlDecoder() else Base64.getDecoder()
+            for (offset in listOf(0, 15, 16, 79, 80, 85)) {
+                for (value in 0..255) {
+                    input[offset] = value.toByte()
+                    val message = "urlSafe=$urlSafe offset=$offset byte=$value"
+                    val expected = runCatching { decoder.decode(input) }.getOrNull()
+                    if (expected == null) {
+                        assertFailsWith<IllegalArgumentException>(message) { Hashcodecs.decode(input, urlSafe) }
+                    } else {
+                        assertContentEquals(expected, Hashcodecs.decode(input, urlSafe), message)
+                    }
+                }
+                input[offset] = 'A'.code.toByte()
+            }
+        }
+    }
+
+    @Test
     fun hashBlockBoundariesMatchRust() {
         data class Vector(
             val length: Int,

@@ -13,6 +13,7 @@ public final class Hashcodecs {
     private Hashcodecs() {}
 
     private static final int INLINE_BYTES = 128;
+    private static final boolean VECTOR_AVAILABLE = ModuleLayer.boot().findModule("jdk.incubator.vector").isPresent();
 
     /**
      * Encodes bytes as padded standard Base64.
@@ -31,6 +32,9 @@ public final class Hashcodecs {
      */
     public static byte[] encode(byte[] input, boolean urlSafe) {
         int length = input.length;
+        if (VECTOR_AVAILABLE && length <= INLINE_BYTES) {
+            return VectorBase64.encode(input, urlSafe);
+        }
         // For short inputs the JVM can allocate the result in its thread-local buffer.
         byte[] output = length <= INLINE_BYTES ? new byte[(length + 2) / 3 * 4] : null;
         return encodeNative(input, length, output, urlSafe);
@@ -62,6 +66,9 @@ public final class Hashcodecs {
         }
         if (length > INLINE_BYTES) {
             return decodeNative(input, length, null, 0, urlSafe);
+        }
+        if (VECTOR_AVAILABLE) {
+            return VectorBase64.decode(input, urlSafe);
         }
 
         int size = length / 4 * 3;
@@ -108,16 +115,8 @@ public final class Hashcodecs {
      * @return two 64-bit words in low-to-high order
      */
     public static long[] murmur3X64_128(byte[] input, int seed) {
-        int length = input.length;
-        if (length <= INLINE_BYTES) {
-            return Murmur3.hash128(input, seed);
-        }
-        long[] output = new long[2];
-        murmur3X64_128Into(input, length, seed, output);
-        return output;
+        return Murmur3.hash128(input, seed);
     }
-
-    private static native void murmur3X64_128Into(byte[] input, int length, int seed, long[] output);
 
     /**
      * Computes XXH3-64.

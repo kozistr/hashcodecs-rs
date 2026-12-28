@@ -1,9 +1,8 @@
 package io.github.kozistr.hashcodecs;
 
 /**
- * One-shot Base64 and hash operations. Calls into Rust copy the input into native memory.
- * Seeds and hash words preserve all bits of the JVM integer. A null input throws
- * {@link NullPointerException}.
+ * One-shot Base64 and hash operations. Calls into Rust copy the input into native memory. Seeds and hash words preserve
+ * all bits of the JVM integer. A null input throws {@link NullPointerException}.
  */
 public final class Hashcodecs {
     static {
@@ -20,6 +19,7 @@ public final class Hashcodecs {
 
     /**
      * Encodes bytes as padded standard Base64.
+     *
      * @param input binary data
      * @return Base64 ASCII bytes
      */
@@ -29,6 +29,7 @@ public final class Hashcodecs {
 
     /**
      * Encodes bytes as padded Base64.
+     *
      * @param input binary data
      * @param urlSafe whether to use the URL-safe alphabet
      * @return Base64 ASCII bytes
@@ -38,6 +39,7 @@ public final class Hashcodecs {
         if (length > INLINE_BASE64_BYTES) {
             return encodeNative(input, length, null, urlSafe);
         }
+
         byte[] output = new byte[(length + 2) / 3 * 4];
         if (VECTOR_AVAILABLE) {
             VectorBase64.encode(input, output, urlSafe);
@@ -46,6 +48,7 @@ public final class Hashcodecs {
         } else {
             return encodeNative(input, length, output, urlSafe);
         }
+
         return output;
     }
 
@@ -53,6 +56,7 @@ public final class Hashcodecs {
 
     /**
      * Decodes padded standard Base64.
+     *
      * @param input Base64 ASCII bytes
      * @return decoded binary data
      * @throws IllegalArgumentException for invalid characters, padding, or length
@@ -63,6 +67,7 @@ public final class Hashcodecs {
 
     /**
      * Decodes padded Base64.
+     *
      * @param input Base64 ASCII bytes
      * @param urlSafe whether to use the URL-safe alphabet
      * @return decoded binary data
@@ -73,9 +78,11 @@ public final class Hashcodecs {
         if ((length & 3) != 0) {
             throw new IllegalArgumentException("invalid Base64 input");
         }
+
         if (length > INLINE_BASE64_BYTES) {
             return decodeNative(input, length, null, 0, urlSafe);
         }
+
         if (length == 0) {
             return new byte[0];
         }
@@ -87,6 +94,7 @@ public final class Hashcodecs {
                 size--;
             }
         }
+
         byte[] output = new byte[size];
         if (VECTOR_AVAILABLE) {
             VectorBase64.decode(input, output, urlSafe);
@@ -95,6 +103,7 @@ public final class Hashcodecs {
         } else {
             return decodeNative(input, length, output, size, urlSafe);
         }
+
         return output;
     }
 
@@ -102,6 +111,7 @@ public final class Hashcodecs {
 
     /**
      * Computes MurmurHash3 x86-32.
+     *
      * @param input data to hash
      * @param seed 32-bit seed
      * @return the 32-bit hash
@@ -112,6 +122,7 @@ public final class Hashcodecs {
 
     /**
      * Computes MurmurHash3 x86-128.
+     *
      * @param input data to hash
      * @param seed 32-bit seed
      * @return four 32-bit words in low-to-high order
@@ -127,6 +138,7 @@ public final class Hashcodecs {
 
     /**
      * Computes MurmurHash3 x64-128.
+     *
      * @param input data to hash
      * @param seed 32-bit seed
      * @return two 64-bit words in low-to-high order
@@ -137,6 +149,7 @@ public final class Hashcodecs {
 
     /**
      * Computes XXH3-64.
+     *
      * @param input data to hash
      * @param seed 64-bit seed
      * @return the 64-bit hash
@@ -146,6 +159,7 @@ public final class Hashcodecs {
         if (length <= Xxh3.BLOCK_BYTES) {
             return Xxh3.hash64(input, seed);
         }
+
         return xxh3_64Native(input, length, seed);
     }
 
@@ -153,6 +167,7 @@ public final class Hashcodecs {
 
     /**
      * Computes XXH3-128.
+     *
      * @param input data to hash
      * @param seed 64-bit seed
      * @return two 64-bit words in low-to-high order
@@ -162,6 +177,7 @@ public final class Hashcodecs {
         if (length <= Xxh3.BLOCK_BYTES) {
             return Xxh3.hash128(input, seed);
         }
+
         long[] output = new long[2];
         xxh3_128Into(input, length, seed, output);
         return output;

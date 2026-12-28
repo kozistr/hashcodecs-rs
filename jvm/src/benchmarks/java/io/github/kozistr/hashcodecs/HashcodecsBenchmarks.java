@@ -1,9 +1,9 @@
 package io.github.kozistr.hashcodecs;
 
 import com.dynatrace.hash4j.hashing.HashValue128;
+import com.dynatrace.hash4j.hashing.Hasher128;
 import com.dynatrace.hash4j.hashing.Hasher32;
 import com.dynatrace.hash4j.hashing.Hasher64;
-import com.dynatrace.hash4j.hashing.Hasher128;
 import com.dynatrace.hash4j.hashing.Hashing;
 import com.google.common.hash.HashCode;
 import com.google.common.hash.HashFunction;
@@ -35,9 +35,14 @@ import org.openjdk.jmh.annotations.Warmup;
 @State(Scope.Thread)
 @BenchmarkMode(Mode.Throughput)
 @Threads(1)
-@Fork(value = 1, jvmArgsAppend = {
-    "--add-modules=jdk.incubator.vector", "-Xms256m", "-Xmx256m", "-XX:ActiveProcessorCount=1",
-})
+@Fork(
+        value = 1,
+        jvmArgsAppend = {
+            "--add-modules=jdk.incubator.vector",
+            "-Xms256m",
+            "-Xmx256m",
+            "-XX:ActiveProcessorCount=1",
+        })
 @Warmup(iterations = 3, time = 200, timeUnit = TimeUnit.MILLISECONDS)
 @Measurement(iterations = 5, time = 200, timeUnit = TimeUnit.MILLISECONDS)
 public class HashcodecsBenchmarks {
@@ -46,8 +51,10 @@ public class HashcodecsBenchmarks {
     private static final Hasher128 HASH4J_MURMUR128 = Hashing.murmur3_128(SEED);
     private static final Hasher64 HASH4J_XXH64 = Hashing.xxh3_64(SEED);
     private static final Hasher128 HASH4J_XXH128 = Hashing.xxh3_128(SEED);
+
     private static final HashFunction GUAVA_MURMUR32 = com.google.common.hash.Hashing.murmur3_32_fixed(SEED);
     private static final HashFunction GUAVA_MURMUR128 = com.google.common.hash.Hashing.murmur3_128(SEED);
+
     private static final LongHashFunction OPENHFT_XXH64 = LongHashFunction.xx3(SEED);
     private static final LongTupleHashFunction OPENHFT_XXH128 = LongTupleHashFunction.xx128(SEED);
     private static final LongTupleHashFunction OPENHFT_MURMUR128 = LongTupleHashFunction.murmur_3(SEED);
@@ -84,6 +91,7 @@ public class HashcodecsBenchmarks {
         check(Arrays.equals(murmur128, murmur128_hashcodecs()), "hashcodecs Murmur3 x64-128");
         check(Arrays.equals(murmur128, murmur128_openhft()), "OpenHFT Murmur3 x64-128");
         check(Arrays.equals(murmur128, words(murmur128_hash4j())), "hash4j Murmur3 x64-128");
+
         ByteBuffer guava = ByteBuffer.wrap(murmur128_guava().asBytes()).order(ByteOrder.LITTLE_ENDIAN);
         check(murmur128[0] == guava.getLong() && murmur128[1] == guava.getLong(), "Guava Murmur3 x64-128");
 

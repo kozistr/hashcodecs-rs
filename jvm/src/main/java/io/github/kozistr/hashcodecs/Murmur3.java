@@ -16,6 +16,7 @@ final class Murmur3 {
     static int hash32(byte[] input, int seed) {
         int hash = seed;
         int end = input.length & ~3;
+
         for (int offset = 0; offset < end; offset += 4) {
             int word = (int) INT.get(input, offset);
             hash ^= mix32(word);
@@ -24,6 +25,7 @@ final class Murmur3 {
 
         hash ^= mix32((int) tail(input, end));
         hash ^= input.length;
+
         hash = (hash ^ (hash >>> 16)) * 0x85ebca6b;
         hash = (hash ^ (hash >>> 13)) * 0xc2b2ae35;
         return hash ^ (hash >>> 16);
@@ -37,9 +39,11 @@ final class Murmur3 {
         long low = Integer.toUnsignedLong(seed);
         long high = low;
         int end = input.length & ~15;
+
         for (int offset = 0; offset < end; offset += 16) {
             long first = (long) LONG.get(input, offset);
             long second = (long) LONG.get(input, offset + 8);
+
             low ^= mixLow(first);
             low = (Long.rotateLeft(low, 27) + high) * 5 + 0x52dce729;
             high ^= mixHigh(second);
@@ -57,6 +61,7 @@ final class Murmur3 {
         high ^= input.length;
         low += high;
         high += low;
+
         low = fmix64(low);
         high = fmix64(high);
         low += high;
@@ -68,6 +73,7 @@ final class Murmur3 {
         for (int i = offset; i < input.length; i++) {
             word |= (input[i] & 0xffL) << (8 * (i - offset));
         }
+
         return word;
     }
 

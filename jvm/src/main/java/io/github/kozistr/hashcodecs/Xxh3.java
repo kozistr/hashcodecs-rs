@@ -39,9 +39,30 @@ final class Xxh3 {
     private static final long K16 = 0xc3ebd33483acc5eaL;
 
     private static final long[] SECRET = {
-        K0, K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12, K13, K14, K15,
-        K16, 0xeb6313faffa081c5L, 0x49daf0b751dd0d17L, 0x9e68d429265516d3L,
-        0xfca1477d58be162bL, 0xce31d07ad1b8f88fL, 0x280416958f3acb45L, 0x7e404bbbcafbd7afL,
+        K0,
+        K1,
+        K2,
+        K3,
+        K4,
+        K5,
+        K6,
+        K7,
+        K8,
+        K9,
+        K10,
+        K11,
+        K12,
+        K13,
+        K14,
+        K15,
+        K16,
+        0xeb6313faffa081c5L,
+        0x49daf0b751dd0d17L,
+        0x9e68d429265516d3L,
+        0xfca1477d58be162bL,
+        0xce31d07ad1b8f88fL,
+        0x280416958f3acb45L,
+        0x7e404bbbcafbd7afL,
     };
     private static final long[] TAIL_KEYS = tailKeys();
     private static final long KEY32_0 = (K0 ^ (K0 >>> 32)) & 0xffffffffL;
@@ -58,9 +79,11 @@ final class Xxh3 {
     private static long[] tailKeys() {
         // The second pass starts at secret byte 3 and consumes at most seven 16-byte blocks.
         long[] keys = new long[(MAX_SHORT_BYTES - 128) / Long.BYTES];
+
         for (int i = 0; i < keys.length; i++) {
             keys[i] = (SECRET[i] >>> 24) | (SECRET[i + 1] << 40);
         }
+
         return keys;
     }
 
@@ -72,8 +95,8 @@ final class Xxh3 {
 
     private static int combine(byte[] input) {
         int length = input.length;
-        return ((input[0] & 255) << 16) | (input[length >>> 1] << 24)
-            | (input[length - 1] & 255) | (length << 8);
+
+        return ((input[0] & 255) << 16) | (input[length >>> 1] << 24) | (input[length - 1] & 255) | (length << 8);
     }
 
     private static long mixedSeed(long seed) {
@@ -87,12 +110,15 @@ final class Xxh3 {
     // Inputs below 17 bytes use distinct mixing rules for each word size.
     private static long tiny64(byte[] input, long seed) {
         int length = input.length;
+
         if (length == 0) {
             return avalanche64(seed ^ K7 ^ K8);
         }
+
         if (length <= 3) {
             return avalanche64(Integer.toUnsignedLong(combine(input)) ^ (KEY32_0 + seed));
         }
+
         if (length <= 8) {
             seed = mixedSeed(seed);
             long value = (word32(input, 0) << 32) | word32(input, length - 4);
@@ -111,9 +137,11 @@ final class Xxh3 {
 
     private static long[] tiny128(byte[] input, long seed) {
         int length = input.length;
+
         if (length == 0) {
             return new long[] {avalanche64(seed ^ K8 ^ K9), avalanche64(seed ^ K10 ^ K11)};
         }
+
         if (length <= 3) {
             int value = combine(input);
             int reversed = Integer.rotateLeft(Integer.reverseBytes(value), 13);
@@ -122,6 +150,7 @@ final class Xxh3 {
                 avalanche64(Integer.toUnsignedLong(reversed) ^ (KEY32_1 - seed)),
             };
         }
+
         if (length <= 8) {
             seed = mixedSeed(seed);
             long value = word32(input, 0) | (word32(input, length - 4) << 32);
@@ -129,6 +158,7 @@ final class Xxh3 {
             long factor = PRIME1 + (length << 2);
             long low = mixed * factor;
             long high = highProduct(mixed, factor) + (low << 1);
+
             low ^= high >>> 3;
             low ^= low >>> 35;
             low *= MX2;
@@ -140,44 +170,53 @@ final class Xxh3 {
         long mixed = first ^ last ^ ((K4 ^ K5) - seed);
         long low = mixed * PRIME1 + ((long) (length - 1) << 54);
         long high = highProduct(mixed, PRIME1);
+
         last ^= (K6 ^ K7) + seed;
         high += last + (last & 0xffffffffL) * 0x85ebca76L;
         low ^= Long.reverseBytes(high);
+
         return new long[] {
-            avalanche(low * PRIME2),
-            avalanche(highProduct(low, PRIME2) + high * PRIME2),
+            avalanche(low * PRIME2), avalanche(highProduct(low, PRIME2) + high * PRIME2),
         };
     }
 
     static long hash64(byte[] input, long seed) {
         int length = input.length;
+
         if (length <= 16) {
             return tiny64(input, seed);
         }
+
         if (length <= 128) {
             return short64(input, seed);
         }
+
         if (length <= MAX_SHORT_BYTES) {
             return middle64(input, seed);
         }
+
         return block(input, seed, null);
     }
 
     private static long short64(byte[] input, long seed) {
         int length = input.length;
         long acc = length * PRIME1;
+
         if (length > 32) {
             if (length > 64) {
                 if (length > 96) {
                     acc += mix16(input, 48, K12, K13, seed);
                     acc += mix16(input, length - 64, K14, K15, seed);
                 }
+
                 acc += mix16(input, 32, K8, K9, seed);
                 acc += mix16(input, length - 48, K10, K11, seed);
             }
+
             acc += mix16(input, 16, K4, K5, seed);
             acc += mix16(input, length - 32, K6, K7, seed);
         }
+
         acc += mix16(input, 0, K0, K1, seed);
         acc += mix16(input, length - 16, K2, K3, seed);
         return avalanche(acc);
@@ -186,6 +225,7 @@ final class Xxh3 {
     private static long middle64(byte[] input, long seed) {
         int length = input.length;
         long acc = length * PRIME1;
+
         // Independent products let the JIT schedule the first eight mixes in parallel.
         acc += mix16(input, 0, K0, K1, seed) + mix16(input, 16, K2, K3, seed);
         acc += mix16(input, 32, K4, K5, seed) + mix16(input, 48, K6, K7, seed);
@@ -193,40 +233,50 @@ final class Xxh3 {
         acc += mix16(input, 96, K12, K13, seed) + mix16(input, 112, K14, K15, seed);
 
         long tail = mix16(input, input.length - 16, LAST_2, LAST_3, seed);
+
         for (int offset = 128; offset <= input.length - 16; offset += 16) {
             int key = (offset - 128) / Long.BYTES;
             tail += mix16(input, offset, TAIL_KEYS[key], TAIL_KEYS[key + 1], seed);
         }
+
         return avalanche(avalanche(acc) + tail);
     }
 
     static long[] hash128(byte[] input, long seed) {
         int length = input.length;
+
         if (length > MAX_SHORT_BYTES) {
             long[] output = new long[2];
             block(input, seed, output);
             return output;
         }
+
         if (length <= 16) {
             return tiny128(input, seed);
         }
+
         if (length > 128) {
             return middle128(input, seed);
         }
+
         long low = length * PRIME1;
         long high = 0;
+
         if (length > 32) {
             if (length > 64) {
                 if (length > 96) {
                     low = mix32(input, 48, length - 64, K12, K13, seed, low);
                     high = mix32(input, length - 64, 48, K14, K15, seed, high);
                 }
+
                 low = mix32(input, 32, length - 48, K8, K9, seed, low);
                 high = mix32(input, length - 48, 32, K10, K11, seed, high);
             }
+
             low = mix32(input, 16, length - 32, K4, K5, seed, low);
             high = mix32(input, length - 32, 16, K6, K7, seed, high);
         }
+
         low = mix32(input, 0, length - 16, K0, K1, seed, low);
         high = mix32(input, length - 16, 0, K2, K3, seed, high);
 
@@ -237,6 +287,7 @@ final class Xxh3 {
         int length = input.length;
         long low = length * PRIME1;
         long high = 0;
+
         low = mix32(input, 0, 16, K0, K1, seed, low);
         high = mix32(input, 16, 0, K2, K3, seed, high);
         low = mix32(input, 32, 48, K4, K5, seed, low);
@@ -248,13 +299,16 @@ final class Xxh3 {
 
         low = avalanche(low);
         high = avalanche(high);
+
         for (int offset = 128; offset <= length - 32; offset += 32) {
             int key = (offset - 128) / Long.BYTES;
             low = mix32(input, offset, offset + 16, TAIL_KEYS[key], TAIL_KEYS[key + 1], seed, low);
             high = mix32(input, offset + 16, offset, TAIL_KEYS[key + 2], TAIL_KEYS[key + 3], seed, high);
         }
+
         low = mix32(input, length - 16, length - 32, LAST_0, LAST_1, -seed, low);
         high = mix32(input, length - 32, length - 16, LAST_2, LAST_3, -seed, high);
+
         return finish128(low, high, length, seed);
     }
 
@@ -327,19 +381,24 @@ final class Xxh3 {
             a7 += x6 + multiplyHalves(x7 ^ (SECRET[key + 7] - delta));
         }
 
-        long low = avalanche(input.length * PRIME1
-            + merge(a0, a1, 11, -seed)
-            + merge(a2, a3, 27, -seed)
-            + merge(a4, a5, 43, -seed)
-            + merge(a6, a7, 59, -seed));
+        long low =
+                avalanche(
+                        input.length * PRIME1
+                                + merge(a0, a1, 11, -seed)
+                                + merge(a2, a3, 27, -seed)
+                                + merge(a4, a5, 43, -seed)
+                                + merge(a6, a7, 59, -seed));
         if (output != null) {
             output[0] = low;
-            output[1] = avalanche(~(input.length * PRIME2)
-                + merge(a0, a1, 117, seed)
-                + merge(a2, a3, 133, seed)
-                + merge(a4, a5, 149, seed)
-                + merge(a6, a7, 165, seed));
+            output[1] =
+                    avalanche(
+                            ~(input.length * PRIME2)
+                                    + merge(a0, a1, 117, seed)
+                                    + merge(a2, a3, 133, seed)
+                                    + merge(a4, a5, 149, seed)
+                                    + merge(a6, a7, 165, seed));
         }
+
         return low;
     }
 
@@ -363,9 +422,11 @@ final class Xxh3 {
     // Resolve the JDK intrinsic once while keeping the JAR compatible with Java 17.
     private static MethodHandle unsignedMultiplyHigh() {
         try {
-            return MethodHandles.publicLookup().findStatic(
-                Math.class, "unsignedMultiplyHigh", MethodType.methodType(long.class, long.class, long.class)
-            );
+            return MethodHandles.publicLookup()
+                    .findStatic(
+                            Math.class,
+                            "unsignedMultiplyHigh",
+                            MethodType.methodType(long.class, long.class, long.class));
         } catch (NoSuchMethodException | IllegalAccessException unavailable) {
             return null;
         }
@@ -375,6 +436,7 @@ final class Xxh3 {
         if (UNSIGNED_HIGH == null) {
             return Math.multiplyHigh(x, y) + ((x >> 63) & y) + ((y >> 63) & x);
         }
+
         try {
             return (long) UNSIGNED_HIGH.invokeExact(x, y);
         } catch (Throwable failure) {

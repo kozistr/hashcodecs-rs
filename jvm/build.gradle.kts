@@ -2,11 +2,20 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     `java-library`
+    checkstyle
+    id("com.diffplug.spotless") version "8.12.0"
     kotlin("jvm") version "2.4.21"
 }
 
 repositories {
     mavenCentral()
+}
+
+spotless {
+    java {
+        target("src/*/java/**/*.java")
+        googleJavaFormat("2.0.0").aosp().maxLineLength(120).cleanup(false)
+    }
 }
 
 java {

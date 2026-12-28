@@ -14,6 +14,16 @@ Install Rust 1.94 or newer and JDK 21 or 26. From the repository root, run the G
 On Windows, run `jvm\gradlew.bat -p jvm build`. Gradle builds the JAR and invokes Cargo with the
 `jvm` feature to build the native library for the host OS and CPU.
 
+## Format and lint Java
+
+The Gradle build checks Java formatting with Spotless and runs Checkstyle on the library, tests,
+and benchmarks. To apply the formatter and run the Java checks from the repository root, use
+
+```sh
+./jvm/gradlew -p jvm spotlessJavaApply
+./jvm/gradlew -p jvm spotlessJavaCheck checkstyleMain checkstyleTest checkstyleBenchmarks
+```
+
 ## Use in a Gradle application
 
 Set `hashcodecsDir` to the repository path in your application's `build.gradle.kts`. Configure both the

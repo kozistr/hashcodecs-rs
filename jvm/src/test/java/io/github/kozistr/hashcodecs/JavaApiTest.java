@@ -11,6 +11,7 @@ class JavaApiTest {
     @Test
     void oneShotCalls() {
         byte[] input = "hello".getBytes(US_ASCII);
+
         assertArrayEquals("aGVsbG8=".getBytes(US_ASCII), Hashcodecs.encode(input));
         assertEquals(0x248bfa47, Hashcodecs.murmur3X86_32(input, 0));
         assertArrayEquals(new long[] {0x6001c324468d497fL, 0x99aa06d3014798d8L}, Hashcodecs.xxh3_128(new byte[0], 0));

@@ -202,7 +202,7 @@ Pass 32 equal-size inputs to each batch case. Compare one native hashcodecs call
 ### JVM
 
 Compare [Base64](docs/benchmarks/base64-jvm.svg), [MurmurHash3](docs/benchmarks/murmur3-jvm.svg), and
-[XXH3](docs/benchmarks/xxh3-jvm.svg) on JDK 21 and 26. The [JVM results](docs/benchmarks/jvm.csv)
+[XXH3](docs/benchmarks/xxh3-jvm.svg) on JDK 26. The [JVM results](docs/benchmarks/jvm.csv)
 include operations per second, heap allocation per call, and peak resident memory.
 
 Read the focused cases, commands, and values in [BENCHMARK.md](BENCHMARK.md). Read Rust and Python chart values in

@@ -16,7 +16,7 @@ behind the results, read [Architecture](docs/ARCHITECTURE.md).
 | Python timing | Median of 15 samples, calibrated to at least 0.2 seconds per sample |
 | Python | Free-threaded CPython 3.15.0 (`3.15t`), GIL disabled |
 | Python baselines | pybase64 1.5.2, mmh3 5.3.0, xxhash 4.0.1 |
-| JVM | Temurin 21.0.13.1 and 26.0.2.1, JMH 1.37, one fork per case, 256 MiB heap |
+| JVM | Temurin 26.0.2.1, JMH 1.37, one fork per case, 256 MiB heap |
 | JVM baselines | JDK Base64, Apache Commons Codec 1.23.0, Guava 33.8.0-jre, hash4j 0.31.0, OpenHFT Zero-Allocation-Hashing 2026.1 |
 | Allocation | `mimalloc` for Rust benchmark allocations and Rust allocations in the Python extension |
 | XXH3 C baseline | xxHash 0.8.3 through `xxhash-c-sys`, compiled with AVX2 to match this host's selected backend |
@@ -236,19 +236,18 @@ optional `--output PATH` for CSV output. Use the same `uv run` prefix for these 
 
 ### JVM
 
-Use Linux with JDK 21 and 26 installed. Set `JAVA_HOME` to each JDK in turn and run the Gradle benchmark
-task from the repository root. Choose a logical CPU available to the process.
+Use Linux with JDK 26 installed. Set `JAVA_HOME` to that JDK and run the Gradle benchmark task from the
+repository root. Choose a logical CPU available to the process.
 
 ```sh
-JAVA_HOME=/path/to/jdk21 taskset -c 2 ./jvm/gradlew -p jvm --no-daemon benchmark
 JAVA_HOME=/path/to/jdk26 taskset -c 2 ./jvm/gradlew -p jvm --no-daemon benchmark
 uv run --no-project python benchmarks/jvm.py
 uv run --no-project python benchmarks/render_charts.py
 ```
 
-The Gradle task uses a separate benchmark source set with JMH and comparison libraries. Each JDK writes
-`results.json`, `jmh.log`, and `forks.log` under `jvm/build/benchmarks/jdk21` or `jvm/build/benchmarks/jdk26`.
-The conversion script checks the cases and updates `docs/benchmarks/jvm.csv` from both runs.
+The Gradle task uses a separate benchmark source set with JMH and comparison libraries. It writes
+`results.json`, `jmh.log`, and `forks.log` under `jvm/build/benchmarks/jdk26`. The conversion script
+checks the cases and updates `docs/benchmarks/jvm.csv`.
 
 ## Update the charts
 

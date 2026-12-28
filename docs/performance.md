@@ -47,7 +47,7 @@ The focused lenient benchmark covers MIME whitespace and ignored non-alphabet by
 
 ## JVM
 
-The JDK 21 and 26 comparisons use one-shot byte arrays. The [JVM measurements](benchmarks/jvm.csv) include
+The JDK 26 comparisons use one-shot byte arrays. The [JVM measurements](benchmarks/jvm.csv) include
 throughput, heap allocation per call, and peak resident memory for each process. The JNI calls copy the input
 into Rust-owned storage, and Base64 also uses a temporary native output.
 

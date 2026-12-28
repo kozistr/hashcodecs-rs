@@ -9,7 +9,8 @@ from pathlib import Path
 from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORTS = ROOT / 'jvm' / 'build' / 'benchmarks'
+JDK = 26
+REPORTS = ROOT / 'jvm' / 'build' / 'benchmarks' / f'jdk{JDK}'
 OUTPUT = ROOT / 'docs' / 'benchmarks' / 'jvm.csv'
 
 OPERATIONS = {
@@ -43,17 +44,16 @@ FIELDS = (
 )
 
 
-def measurements(jdk: int) -> dict[tuple[str, int], tuple[float, float, float]]:
+def measurements() -> dict[tuple[str, int], tuple[float, float, float]]:
     """The single-threaded JMH run reports one peak RSS per fork, in benchmark order."""
-    directory = REPORTS / f'jdk{jdk}'
-    results = json.loads((directory / 'results.json').read_text(encoding='utf-8'))
-    peaks = re.findall(r'VmHWM:\s*(\d+) kB', (directory / 'forks.log').read_text(encoding='utf-8'))
+    results = json.loads((REPORTS / 'results.json').read_text(encoding='utf-8'))
+    peaks = re.findall(r'VmHWM:\s*(\d+) kB', (REPORTS / 'forks.log').read_text(encoding='utf-8'))
     values = {}
     for result, rss in zip(results, peaks, strict=True):
         name = result['benchmark'].rsplit('.', 1)[-1]
         size = int(result['params']['size'])
-        if result['jdkVersion'].split('.')[0] != str(jdk) or result['threads'] != 1 or result['forks'] != 1:
-            raise ValueError(f'{name}: expected a single-threaded JDK {jdk} run with one fork')
+        if result['jdkVersion'].split('.')[0] != str(JDK) or result['threads'] != 1 or result['forks'] != 1:
+            raise ValueError(f'{name}: expected a single-threaded JDK {JDK} run with one fork')
         if (name, size) in values:
             raise ValueError(f'duplicate result for {name} at {size} bytes')
 
@@ -66,26 +66,25 @@ def measurements(jdk: int) -> dict[tuple[str, int], tuple[float, float, float]]:
 
 
 def main() -> None:
-    runs = {jdk: measurements(jdk) for jdk in (21, 26)}
+    results = measurements()
     rows = []
     for operation, (algorithm, panel, libraries) in OPERATIONS.items():
-        for jdk, results in runs.items():
-            for library in libraries:
-                for size, label in SIZES.items():
-                    rate, heap, rss = results.pop((f'{operation}_{library}', size))
-                    rows.append(
-                        (
-                            f'JVM {algorithm} throughput',
-                            f'{panel} · JDK {jdk}',
-                            label,
-                            LIBRARIES[library],
-                            f'{rate * size / 2**30:.4f}',
-                            f'{rate:.2f}',
-                            f'{heap:.2f}',
-                            f'{rss:.2f}',
-                        )
+        for library in libraries:
+            for size, label in SIZES.items():
+                rate, heap, rss = results.pop((f'{operation}_{library}', size))
+                rows.append(
+                    (
+                        f'JVM {algorithm} throughput',
+                        f'{panel} · JDK {JDK}',
+                        label,
+                        LIBRARIES[library],
+                        f'{rate * size / 2**30:.4f}',
+                        f'{rate:.2f}',
+                        f'{heap:.2f}',
+                        f'{rss:.2f}',
                     )
-    if any(runs.values()):
+                )
+    if results:
         raise ValueError('unexpected JMH benchmark results')
     with OUTPUT.open('w', encoding='utf-8', newline='') as output:
         writer = csv.writer(output, lineterminator='\n')

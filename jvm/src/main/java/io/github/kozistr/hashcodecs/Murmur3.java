@@ -23,7 +23,14 @@ final class Murmur3 {
             hash = Integer.rotateLeft(hash, 13) * 5 + 0xe6546b64;
         }
 
-        hash ^= mix32((int) tail(input, end));
+        int remaining = input.length - end;
+        if (remaining != 0) {
+            // Discard the bytes already mixed by the last full block.
+            int last =
+                    end == 0 ? (int) tail(input, 0) : (int) INT.get(input, input.length - 4) >>> (32 - remaining * 8);
+            hash ^= mix32(last);
+        }
+
         hash ^= input.length;
 
         hash = (hash ^ (hash >>> 16)) * 0x85ebca6b;

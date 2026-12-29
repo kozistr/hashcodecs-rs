@@ -118,6 +118,8 @@ impl<'local> Arrays<'local> {
         Ok(unsafe { JByteArray::kind_from_raw(array) })
     }
 
+    /// A null output requests allocation after the final block determines the result size.
+    ///
     /// # Safety
     /// The complete result must fit in a Java array. The writer must initialize the
     /// returned byte count, at most OUTPUT bytes, and stay within INLINE_BYTES.
@@ -125,19 +127,23 @@ impl<'local> Arrays<'local> {
         &self,
         input: JByteArray<'local>,
         len: usize,
+        mut array: JByteArray<'local>,
         write: impl Fn(&[u8], *mut u8) -> Result<usize, Error>,
     ) -> Result<JByteArray<'local>, Error> {
         if len == 0 {
-            return self.new_array(0);
+            return if array.is_null() {
+                self.new_array(0)
+            } else {
+                Ok(array)
+            };
         }
 
         let env = self.0.as_raw();
         let mut source = [MaybeUninit::<u8>::uninit(); INPUT];
         let mut target = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
         let last = (len - 1) / INPUT;
-        let mut array = JByteArray::null();
 
-        // Process the final block first to size the result from its actual padding.
+        // The last block may contain padding that shortens the decoded result.
         for block in (0..=last).rev() {
             let offset = block * INPUT;
             let count = (len - offset).min(INPUT);
@@ -145,9 +151,9 @@ impl<'local> Arrays<'local> {
             let bytes = self.read(&input, offset, &mut source[..count])?;
             let size = write(bytes, target.as_mut_ptr().cast())?;
 
-            if block == last {
+            if array.is_null() {
                 array = self.new_array((start + size) as jsize)?;
-            } else if size != OUTPUT {
+            } else if block != last && size != OUTPUT {
                 // Padding is only valid in the final block.
                 return Err(Error::InvalidBase64);
             }

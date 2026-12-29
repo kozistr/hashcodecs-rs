@@ -21,8 +21,13 @@ const MAX_ENCODE_INPUT: usize = MAX_ARRAY_LEN / 4 * 3;
 // The raw entry points share panic and exception handling in with_array.
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "encodeNative",
-    static raw extern fn encode(input: jbyte[], len: jint, url_safe: jboolean) -> jbyte[],
+    name = "encodedLength",
+    static raw extern fn encoded_length(input: jbyte[], len: jint) -> jint,
+};
+const _: jni::NativeMethod = native_method! {
+    java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
+    name = "encodeInto",
+    static raw extern fn encode(input: jbyte[], len: jint, url_safe: jboolean, output: jbyte[]),
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
@@ -55,21 +60,39 @@ const _: jni::NativeMethod = native_method! {
     static raw extern fn xxh3_128(input: jbyte[], len: jint, seed: jlong, output: jlong[]),
 };
 
+fn encoded_length<'local>(
+    env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    input: JByteArray<'local>,
+    len: jint,
+) -> jint {
+    with_array(env, input, len, MAX_ENCODE_INPUT, |_, _, len| {
+        Ok(base64::b64encoded_len(len).ok_or(Error::OutOfMemory)? as jint)
+    })
+}
+
 fn encode<'local>(
     env: EnvUnowned<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
     len: jint,
     url_safe: jboolean,
-) -> JByteArray<'local> {
+    output: JByteArray<'local>,
+) {
     with_array(env, input, len, MAX_ENCODE_INPUT, |arrays, input, len| {
+        if output.is_null() {
+            return Err(Error::NullInput);
+        }
+
         // SAFETY: MAX_ENCODE_INPUT bounds the result and each raw block fits ENCODED_BYTES.
         unsafe {
-            arrays.transform::<RAW_BYTES, ENCODED_BYTES>(input, len, |bytes, buffer| {
-                let size = base64::b64encoded_len(bytes.len()).ok_or(Error::OutOfMemory)?;
-                base64::encode_to_ptr::<true>(bytes, buffer, url_safe);
-                Ok(size)
-            })
+            arrays
+                .transform::<RAW_BYTES, ENCODED_BYTES>(input, len, output, |bytes, buffer| {
+                    let size = base64::b64encoded_len(bytes.len()).ok_or(Error::OutOfMemory)?;
+                    base64::encode_to_ptr::<true>(bytes, buffer, url_safe);
+                    Ok(size)
+                })
+                .map(drop)
         }
     })
 }
@@ -90,12 +113,17 @@ fn decode<'local>(
         // SAFETY: the output buffer holds ENCODED_BYTES. A decoded block uses at most
         // RAW_BYTES, leaving room for the four-byte overlap of the final SIMD store.
         unsafe {
-            arrays.transform::<ENCODED_BYTES, RAW_BYTES>(input, len, |bytes, buffer| {
-                let layout = base64::decode_layout(bytes).map_err(|_| Error::InvalidBase64)?;
-                base64::decode_to_ptr_with_layout(bytes, buffer, layout, alphabet, true)
-                    .map_err(|_| Error::InvalidBase64)?;
-                Ok(layout.output_len())
-            })
+            arrays.transform::<ENCODED_BYTES, RAW_BYTES>(
+                input,
+                len,
+                JByteArray::null(),
+                |bytes, buffer| {
+                    let layout = base64::decode_layout(bytes).map_err(|_| Error::InvalidBase64)?;
+                    base64::decode_to_ptr_with_layout(bytes, buffer, layout, alphabet, true)
+                        .map_err(|_| Error::InvalidBase64)?;
+                    Ok(layout.output_len())
+                },
+            )
         }
     })
 }

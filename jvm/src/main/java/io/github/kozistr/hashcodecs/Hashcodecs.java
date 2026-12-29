@@ -29,10 +29,14 @@ public final class Hashcodecs {
      * @return Base64 ASCII bytes
      */
     public static byte[] encode(byte[] input, boolean urlSafe) {
-        return encodeNative(input, input.length, urlSafe);
+        byte[] output = new byte[encodedLength(input, input.length)];
+        encodeInto(input, input.length, urlSafe, output);
+        return output;
     }
 
-    private static native byte[] encodeNative(byte[] input, int length, boolean urlSafe);
+    private static native int encodedLength(byte[] input, int length);
+
+    private static native void encodeInto(byte[] input, int length, boolean urlSafe, byte[] output);
 
     /**
      * Decodes padded standard Base64.

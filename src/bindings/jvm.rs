@@ -11,7 +11,8 @@ mod arrays;
 use arrays::{Error, INLINE_BYTES, with_array, with_input};
 
 // Each block contains whole three-byte groups or their four-character encodings.
-const RAW_BYTES: usize = INLINE_BYTES / 4 * 3;
+const ENCODED_BYTES: usize = INLINE_BYTES;
+const RAW_BYTES: usize = ENCODED_BYTES / 4 * 3;
 
 const MAX_ARRAY_LEN: usize = jint::MAX as usize;
 // A padded result occupies four bytes for each group of up to three input bytes.
@@ -62,9 +63,9 @@ fn encode<'local>(
     url_safe: jboolean,
 ) -> JByteArray<'local> {
     with_array(env, input, len, MAX_ENCODE_INPUT, |arrays, input, len| {
-        // SAFETY: MAX_ENCODE_INPUT bounds the result and each block fits INLINE_BYTES.
+        // SAFETY: MAX_ENCODE_INPUT bounds the result and each raw block fits ENCODED_BYTES.
         unsafe {
-            arrays.transform(input, len, RAW_BYTES, INLINE_BYTES, |bytes, buffer| {
+            arrays.transform::<RAW_BYTES, ENCODED_BYTES>(input, len, |bytes, buffer| {
                 let size = base64::b64encoded_len(bytes.len()).ok_or(Error::OutOfMemory)?;
                 base64::encode_to_ptr::<true>(bytes, buffer, url_safe);
                 Ok(size)
@@ -86,11 +87,12 @@ fn decode<'local>(
         } else {
             base64::DecodeAlphabet::Standard
         };
-        // SAFETY: decoding cannot grow the input, and the layout gives the exact output length.
+        // SAFETY: the output buffer holds ENCODED_BYTES. A decoded block uses at most
+        // RAW_BYTES, leaving room for the four-byte overlap of the final SIMD store.
         unsafe {
-            arrays.transform(input, len, INLINE_BYTES, RAW_BYTES, |bytes, buffer| {
+            arrays.transform::<ENCODED_BYTES, RAW_BYTES>(input, len, |bytes, buffer| {
                 let layout = base64::decode_layout(bytes).map_err(|_| Error::InvalidBase64)?;
-                base64::decode_to_ptr_with_layout(bytes, buffer, layout, alphabet, false)
+                base64::decode_to_ptr_with_layout(bytes, buffer, layout, alphabet, true)
                     .map_err(|_| Error::InvalidBase64)?;
                 Ok(layout.output_len())
             })

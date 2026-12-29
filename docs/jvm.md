@@ -93,8 +93,10 @@ corresponding unsigned Rust integers. The 128-bit results contain numeric words 
 | `xxh3_64` | `long` | `long` |
 | `xxh3_128` | `long` | `long[2]` |
 
-For Base64, JNI transfers complete groups through two reusable 4 KiB stack buffers. Rust processes the
-final block first to determine the exact output length, then fills a single Java array. The hash bindings
+For Base64, JNI transfers complete groups through reusable stack buffers. Encoding uses 3 KiB of input
+space and 4 KiB of output space. Decoding uses 4 KiB for each buffer, leaving room for overlapping SIMD
+stores. Rust processes the final block first to determine the exact output length, then fills a single
+Java array. An empty input returns a fresh empty array without copying any bytes. The hash bindings
 copy the input into Rust-owned storage on the stack up to 4 KiB and on the heap for longer inputs.
 The Java wrapper allocates fixed-size arrays for 128-bit hash results. Passing a null input throws
 `NullPointerException`.

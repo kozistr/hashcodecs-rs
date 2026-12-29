@@ -9,7 +9,6 @@ use jni::refs::Reference;
 use jni::sys::jsize;
 use jni::{EnvUnowned, jni_str};
 
-// Base64 reuses one input and one output buffer across all blocks.
 pub(super) const INLINE_BYTES: usize = 4 * 1024;
 
 fn scratch<T>(
@@ -107,46 +106,57 @@ impl<'local> Arrays<'local> {
         }
     }
 
+    fn new_array(&self, size: jsize) -> Result<JByteArray<'local>, Error> {
+        let env = self.0.as_raw();
+        // SAFETY: the JVM owns the calling frame and returns a local reference or null.
+        let array = unsafe { ((**env).v1_1.NewByteArray)(env, size) };
+        if array.is_null() {
+            return Err(Error::OutOfMemory);
+        }
+
+        // SAFETY: NewByteArray returned a non-null byte array in this frame.
+        Ok(unsafe { JByteArray::kind_from_raw(array) })
+    }
+
     /// # Safety
-    /// Blocks must fit in the stack buffers and the complete result must fit in a Java array.
-    /// The writer must initialize exactly the returned byte count, at most output_block bytes.
-    pub(super) unsafe fn transform(
+    /// The complete result must fit in a Java array. The writer must initialize the
+    /// returned byte count, at most OUTPUT bytes, and stay within INLINE_BYTES.
+    pub(super) unsafe fn transform<const INPUT: usize, const OUTPUT: usize>(
         &self,
         input: JByteArray<'local>,
         len: usize,
-        input_block: usize,
-        output_block: usize,
         write: impl Fn(&[u8], *mut u8) -> Result<usize, Error>,
     ) -> Result<JByteArray<'local>, Error> {
+        if len == 0 {
+            return self.new_array(0);
+        }
+
         let env = self.0.as_raw();
-        let mut source = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
+        let mut source = [MaybeUninit::<u8>::uninit(); INPUT];
         let mut target = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
-        let last = len.saturating_sub(1) / input_block;
-        let mut array = std::ptr::null_mut();
+        let last = (len - 1) / INPUT;
+        let mut array = JByteArray::null();
 
         // Process the final block first to size the result from its actual padding.
         for block in (0..=last).rev() {
-            let offset = block * input_block;
-            let count = (len - offset).min(input_block);
-            let start = block * output_block;
+            let offset = block * INPUT;
+            let count = (len - offset).min(INPUT);
+            let start = block * OUTPUT;
             let bytes = self.read(&input, offset, &mut source[..count])?;
             let size = write(bytes, target.as_mut_ptr().cast())?;
 
-            // SAFETY: the writer initialized size bytes. Every non-final block must fill its
-            // entire region. This also rejects padding before the final Base64 group.
-            unsafe {
-                if block == last {
-                    array = ((**env).v1_1.NewByteArray)(env, (start + size) as jsize);
-                    if array.is_null() {
-                        return Err(Error::OutOfMemory);
-                    }
-                } else if size != output_block {
-                    return Err(Error::InvalidBase64);
-                }
+            if block == last {
+                array = self.new_array((start + size) as jsize)?;
+            } else if size != OUTPUT {
+                // Padding is only valid in the final block.
+                return Err(Error::InvalidBase64);
+            }
 
+            // SAFETY: the writer initialized size bytes and the region fits the array.
+            unsafe {
                 ((**env).v1_1.SetByteArrayRegion)(
                     env,
-                    array,
+                    array.as_raw(),
                     start as jsize,
                     size as jsize,
                     target.as_ptr().cast(),
@@ -154,8 +164,7 @@ impl<'local> Arrays<'local> {
             }
         }
 
-        // SAFETY: the loop always allocates a local array on its first iteration.
-        Ok(unsafe { JByteArray::kind_from_raw(array) })
+        Ok(array)
     }
 
     pub(super) fn ints(&self, array: JIntArray<'local>, words: [u32; 4]) -> Result<(), Error> {

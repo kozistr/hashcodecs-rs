@@ -205,13 +205,13 @@ Compare [Base64](docs/benchmarks/base64-jvm.svg), [MurmurHash3](docs/benchmarks/
 [XXH3](docs/benchmarks/xxh3-jvm.svg) on JDK 26. The [JVM results](docs/benchmarks/jvm.csv)
 include operations per second, heap allocation per call, and peak resident memory.
 
-Read the focused cases, commands, and values in [BENCHMARK.md](BENCHMARK.md). Read Rust and Python chart values in
+See the [benchmark results and test environment](BENCHMARK.md). Read Rust and Python chart values in
 [docs/benchmarks/results.csv](docs/benchmarks/results.csv).
 
 ### Reproduce
 
-Comparison crates and Python packages are development-only dependencies. See [BENCHMARK.md](BENCHMARK.md) for
-pinned workloads, chart reproduction commands, and diagnostic benchmarks.
+Comparison crates and Python packages are development-only dependencies. See the
+[benchmark guide](benchmarks/README.md) for pinned workloads, chart reproduction commands, and diagnostic benchmarks.
 
 ## Performance snapshot
 

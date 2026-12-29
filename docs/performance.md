@@ -48,8 +48,7 @@ The focused lenient benchmark covers MIME whitespace and ignored non-alphabet by
 ## JVM
 
 The JDK 26 comparisons use one-shot byte arrays. The [JVM measurements](benchmarks/jvm.csv) include
-throughput, heap allocation per call, and peak resident memory for each process. The JNI bindings call the Rust
-core. Base64 uses two fixed-size stack buffers for the input and output blocks.
+throughput, heap allocation per call, and peak resident memory for each process.
 
 ### Base64
 
@@ -68,6 +67,6 @@ core. Base64 uses two fixed-size stack buffers for the input and output blocks.
 Benchmarks pin one logical CPU, validate results before timing, and are not run in CI. Run only the relevant group
 when comparing a change.
 
-The [benchmark guide](https://github.com/kozistr/hashcodecs-rs/blob/main/BENCHMARK.md) describes the full
-methodology, focused modes, and interpretation notes. The corresponding raw values are available in
-[results.csv](benchmarks/results.csv).
+See the [benchmark results and test environment](https://github.com/kozistr/hashcodecs-rs/blob/main/BENCHMARK.md)
+and the [reproduction commands](https://github.com/kozistr/hashcodecs-rs/blob/main/benchmarks/README.md).
+The raw Rust and Python values are available in [results.csv](benchmarks/results.csv).

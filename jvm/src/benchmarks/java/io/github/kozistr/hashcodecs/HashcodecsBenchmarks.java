@@ -38,7 +38,6 @@ import org.openjdk.jmh.annotations.Warmup;
 @Fork(
         value = 1,
         jvmArgsAppend = {
-            "--add-modules=jdk.incubator.vector",
             "-Xms256m",
             "-Xmx256m",
             "-XX:ActiveProcessorCount=1",

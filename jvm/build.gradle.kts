@@ -27,15 +27,10 @@ kotlin {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
 
-val vectorModule = "--add-modules=jdk.incubator.vector"
 val nativeAccess = "--enable-native-access=ALL-UNNAMED"
 
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(17)
-}
-
-tasks.compileJava {
-    options.compilerArgs.add(vectorModule)
 }
 
 val hash4j = "com.dynatrace.hash4j:hash4j:0.31.0"
@@ -66,16 +61,6 @@ tasks.withType<Test>().configureEach {
     if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_24)) {
         jvmArgs("--illegal-native-access=deny")
     }
-}
-
-val testVector = tasks.register<Test>("testVector") {
-    testClassesDirs = sourceSets.test.get().output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
-    jvmArgs(vectorModule)
-}
-
-tasks.check {
-    dependsOn(testVector)
 }
 
 val benchmarks = sourceSets.create("benchmarks") {

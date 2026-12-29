@@ -40,17 +40,14 @@ dependencies {
 val hashcodecsJvmArgs = listOf(
     "-Djava.library.path=${hashcodecsDir.resolve("target/jvm/release")}",
     "--enable-native-access=ALL-UNNAMED",
-    "--add-modules=jdk.incubator.vector",
 )
 
 tasks.withType<JavaExec>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 tasks.withType<Test>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 ```
 
-Java handles Base64 inputs up to 128 bytes. The optional `--add-modules=jdk.incubator.vector` flag
-extends this range to 1,024 bytes. For decoding, these limits apply to the encoded input. Smaller
-messages and partial blocks use scalar Java code. Longer inputs use JNI. The Gradle build tests both
-configurations.
+Every operation calls the Rust library through JNI. The Rust core selects the available SIMD backend
+for each algorithm and provides scalar fallbacks.
 
 Run the application with `./gradlew run` if it uses Gradle's `application` plugin. For deployment, ship the JAR
 and the native library built for the destination OS and CPU. Set `java.library.path` to the directory containing
@@ -96,11 +93,8 @@ corresponding unsigned Rust integers. The 128-bit results contain numeric words 
 | `xxh3_64` | `long` | `long` |
 | `xxh3_128` | `long` | `long[2]` |
 
-Java computes MurmurHash3 x86-32 and x64-128 directly from the input array. Both XXH3 variants
-use Java for inputs up to one 1,024-byte block and Rust for longer inputs. The Java implementations
-read little-endian words directly from the input array.
-
-JNI calls copy the input into Rust-owned storage. Each input and temporary Base64 output of up to 4 KiB
-fits on the native stack. Larger buffers use the native heap. For Base64 inputs up to 4 KiB, Java
-allocates the result array before calling JNI. For longer inputs, JNI allocates it after processing.
-Passing a null input throws `NullPointerException`.
+For Base64, JNI transfers complete groups through two reusable 4 KiB stack buffers. Rust processes the
+final block first to determine the exact output length, then fills a single Java array. The hash bindings
+copy the input into Rust-owned storage on the stack up to 4 KiB and on the heap for longer inputs.
+The Java wrapper allocates fixed-size arrays for 128-bit hash results. Passing a null input throws
+`NullPointerException`.

@@ -9,8 +9,8 @@ use jni::refs::Reference;
 use jni::sys::jsize;
 use jni::{EnvUnowned, jni_str};
 
-// Bound each JNI region buffer independently so large arrays use fallible allocations.
-const INLINE_BYTES: usize = 4 * 1024;
+// Base64 reuses one input and one output buffer across all blocks.
+pub(super) const INLINE_BYTES: usize = 4 * 1024;
 
 fn scratch<T>(
     len: usize,
@@ -39,16 +39,25 @@ pub(super) struct Arrays<'local>(EnvUnowned<'local>);
 
 // Use the caller's JNI frame for the common path. The jni crate only needs to
 // set up a thread attachment guard when translating an error into an exception.
-pub(super) fn with_input<'local, T: Default>(
+pub(super) fn with_array<'local, T: Default>(
     env: EnvUnowned<'local>,
     input: JByteArray<'local>,
     len: jsize,
     max_len: usize,
-    operation: impl FnOnce(&Arrays<'local>, &[u8]) -> Result<T, Error>,
+    operation: impl FnOnce(&Arrays<'local>, JByteArray<'local>, usize) -> Result<T, Error>,
 ) -> T {
     let mut arrays = Arrays(env);
     match catch_unwind(AssertUnwindSafe(|| {
-        arrays.read(input, len, max_len, operation)
+        if input.is_null() {
+            return Err(Error::NullInput);
+        }
+
+        let len = len as usize;
+        if len > max_len {
+            return Err(Error::OutOfMemory);
+        }
+
+        operation(&arrays, input, len)
     })) {
         Ok(Ok(value)) => value,
         Ok(Err(error)) => arrays.throw(error),
@@ -56,81 +65,97 @@ pub(super) fn with_input<'local, T: Default>(
     }
 }
 
-impl<'local> Arrays<'local> {
-    fn read<T>(
-        &self,
-        input: JByteArray<'local>,
-        len: jsize,
-        max_len: usize,
-        operation: impl FnOnce(&Self, &[u8]) -> Result<T, Error>,
-    ) -> Result<T, Error> {
-        if input.is_null() {
-            return Err(Error::NullInput);
-        }
-
-        // GetByteArrayRegion checks the length supplied by the Java wrapper.
-        let env = self.0.as_raw();
-        let len = len as usize;
-        if len > max_len {
-            return Err(Error::OutOfMemory);
-        }
-
+pub(super) fn with_input<'local, T: Default>(
+    env: EnvUnowned<'local>,
+    input: JByteArray<'local>,
+    len: jsize,
+    max_len: usize,
+    operation: impl FnOnce(&Arrays<'local>, &[u8]) -> Result<T, Error>,
+) -> T {
+    with_array(env, input, len, max_len, |arrays, input, len| {
         scratch(len, |buffer| {
-            // SAFETY: GetByteArrayRegion writes exactly len bytes into disjoint storage.
-            // The copy is initialized only if the JVM reports no pending exception.
-            unsafe {
-                ((**env).v1_1.GetByteArrayRegion)(
-                    env,
-                    input.as_raw(),
-                    0,
-                    len as jsize,
-                    buffer.as_mut_ptr().cast(),
-                );
-                if ((**env).v1_2.ExceptionCheck)(env) {
-                    return Err(Error::Pending);
-                }
-                operation(
-                    self,
-                    std::slice::from_raw_parts(buffer.as_ptr().cast(), len),
-                )
-            }
+            operation(arrays, arrays.read(&input, 0, buffer)?)
         })
+    })
+}
+
+impl<'local> Arrays<'local> {
+    fn read<'buffer>(
+        &self,
+        input: &JByteArray<'local>,
+        offset: usize,
+        buffer: &'buffer mut [MaybeUninit<u8>],
+    ) -> Result<&'buffer [u8], Error> {
+        let env = self.0.as_raw();
+        // SAFETY: the region call checks the source bounds and fills the whole buffer on success.
+        unsafe {
+            ((**env).v1_1.GetByteArrayRegion)(
+                env,
+                input.as_raw(),
+                offset as jsize,
+                buffer.len() as jsize,
+                buffer.as_mut_ptr().cast(),
+            );
+            if ((**env).v1_2.ExceptionCheck)(env) {
+                return Err(Error::Pending);
+            }
+
+            Ok(std::slice::from_raw_parts(
+                buffer.as_ptr().cast(),
+                buffer.len(),
+            ))
+        }
     }
 
     /// # Safety
-    /// The writer must initialize all len bytes on success and never write past the buffer.
-    /// A null destination requests a new Java array after successful validation.
-    pub(super) unsafe fn write_bytes(
+    /// Blocks must fit in the stack buffers and the complete result must fit in a Java array.
+    /// The writer must initialize exactly the returned byte count, at most output_block bytes.
+    pub(super) unsafe fn transform(
         &self,
-        array: JByteArray<'local>,
+        input: JByteArray<'local>,
         len: usize,
-        write: impl FnOnce(*mut u8) -> Result<(), Error>,
+        input_block: usize,
+        output_block: usize,
+        write: impl Fn(&[u8], *mut u8) -> Result<usize, Error>,
     ) -> Result<JByteArray<'local>, Error> {
-        scratch(len, |output| {
-            write(output.as_mut_ptr().cast())?;
-            let env = self.0.as_raw();
-            let len = jsize::try_from(len).map_err(|_| Error::OutOfMemory)?;
-            // SAFETY: the writer initialized len bytes. JNI checks the destination bounds.
+        let env = self.0.as_raw();
+        let mut source = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
+        let mut target = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
+        let last = len.saturating_sub(1) / input_block;
+        let mut array = std::ptr::null_mut();
+
+        // Process the final block first to size the result from its actual padding.
+        for block in (0..=last).rev() {
+            let offset = block * input_block;
+            let count = (len - offset).min(input_block);
+            let start = block * output_block;
+            let bytes = self.read(&input, offset, &mut source[..count])?;
+            let size = write(bytes, target.as_mut_ptr().cast())?;
+
+            // SAFETY: the writer initialized size bytes. Every non-final block must fill its
+            // entire region. This also rejects padding before the final Base64 group.
             unsafe {
-                let array = if array.is_null() {
-                    let array = ((**env).v1_1.NewByteArray)(env, len);
+                if block == last {
+                    array = ((**env).v1_1.NewByteArray)(env, (start + size) as jsize);
                     if array.is_null() {
                         return Err(Error::OutOfMemory);
                     }
-                    JByteArray::kind_from_raw(array)
-                } else {
-                    array
-                };
+                } else if size != output_block {
+                    return Err(Error::InvalidBase64);
+                }
+
                 ((**env).v1_1.SetByteArrayRegion)(
                     env,
-                    array.as_raw(),
-                    0,
-                    len,
-                    output.as_ptr().cast(),
+                    array,
+                    start as jsize,
+                    size as jsize,
+                    target.as_ptr().cast(),
                 );
-                Ok(array)
             }
-        })
+        }
+
+        // SAFETY: the loop always allocates a local array on its first iteration.
+        Ok(unsafe { JByteArray::kind_from_raw(array) })
     }
 
     pub(super) fn ints(&self, array: JIntArray<'local>, words: [u32; 4]) -> Result<(), Error> {

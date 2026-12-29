@@ -48,8 +48,8 @@ The focused lenient benchmark covers MIME whitespace and ignored non-alphabet by
 ## JVM
 
 The JDK 26 comparisons use one-shot byte arrays. The [JVM measurements](benchmarks/jvm.csv) include
-throughput, heap allocation per call, and peak resident memory for each process. The JNI calls copy the input
-into Rust-owned storage, and Base64 also uses a temporary native output.
+throughput, heap allocation per call, and peak resident memory for each process. The JNI bindings call the Rust
+core. Base64 uses two fixed-size stack buffers for the input and output blocks.
 
 ### Base64
 

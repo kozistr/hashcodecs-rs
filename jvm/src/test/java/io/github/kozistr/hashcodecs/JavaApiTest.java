@@ -21,6 +21,10 @@ class JavaApiTest {
     void nullInputThrows() {
         assertThrows(NullPointerException.class, () -> Hashcodecs.encode(null));
         assertThrows(NullPointerException.class, () -> Hashcodecs.decode(null));
+        assertThrows(NullPointerException.class, () -> Hashcodecs.murmur3X86_32(null, 0));
+        assertThrows(NullPointerException.class, () -> Hashcodecs.murmur3X86_128(null, 0));
+        assertThrows(NullPointerException.class, () -> Hashcodecs.murmur3X64_128(null, 0));
         assertThrows(NullPointerException.class, () -> Hashcodecs.xxh3_64(null, 0));
+        assertThrows(NullPointerException.class, () -> Hashcodecs.xxh3_128(null, 0));
     }
 }

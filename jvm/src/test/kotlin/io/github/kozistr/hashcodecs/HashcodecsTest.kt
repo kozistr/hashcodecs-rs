@@ -45,7 +45,17 @@ class HashcodecsTest {
     }
 
     @Test
-    fun base64ValidatesEveryByteInVectorAndTail() {
+    fun rejectsPaddingBeforeTheFinalBlock() {
+        val input = ByteArray(4100) { 'A'.code.toByte() }
+        for (padding in 1..2) {
+            input.fill('='.code.toByte(), 4096 - padding, 4096)
+            assertFailsWith<IllegalArgumentException> { Hashcodecs.decode(input) }
+            assertFailsWith<IllegalArgumentException> { Hashcodecs.decode(input, true) }
+        }
+    }
+
+    @Test
+    fun base64ValidatesEveryByteInBlocksAndTail() {
         val input = ByteArray(88) { 'A'.code.toByte() }
         for (urlSafe in listOf(false, true)) {
             val decoder = if (urlSafe) Base64.getUrlDecoder() else Base64.getDecoder()
@@ -74,7 +84,7 @@ class HashcodecsTest {
             val xxh64 = Hashing.xxh3_64(seed)
             val xxh128 = Hashing.xxh3_128(seed)
 
-            for (length in 0..1025) {
+            for (length in (0..1025) + (4095..4097)) {
                 val input = random.nextBytes(length)
                 val message = "length $length, seed $seed"
                 assertEquals(murmur32.hashBytesToInt(input), Hashcodecs.murmur3X86_32(input, seed.toInt()), message)

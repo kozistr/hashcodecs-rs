@@ -11,7 +11,7 @@ import kotlin.test.assertFailsWith
 class HashcodecsTest {
     @Test
     fun base64MatchesJdkAtBlockBoundaries() {
-        for (length in (0..1025) + listOf(4096, 1048576)) {
+        for (length in (0..1025) + (3070..3075) + (4094..4097) + 1048576) {
             val input = ByteArray(length) { (it * 197 + 251).toByte() }
             val standard = Base64.getEncoder().encode(input)
             val urlSafe = Base64.getUrlEncoder().encode(input)
@@ -36,7 +36,7 @@ class HashcodecsTest {
 
     @Test
     fun malformedTailAfterValidBlocksThrows() {
-        for (length in listOf(128, 132, 172, 176, 1024, 1028, 4096)) {
+        for (length in listOf(128, 132, 172, 176, 1024, 1028, 4092, 4096, 4100)) {
             val input = ByteArray(length) { 'A'.code.toByte() }
             input[length - 1] = '!'.code.toByte()
             assertFailsWith<IllegalArgumentException>("length $length") { Hashcodecs.decode(input) }

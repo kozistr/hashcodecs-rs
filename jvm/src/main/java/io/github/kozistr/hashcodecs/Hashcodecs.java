@@ -11,9 +11,9 @@ public final class Hashcodecs {
 
     private Hashcodecs() {}
 
-    // Keep short Base64 results in the JVM and use native bulk kernels for larger arrays.
-    private static final int INLINE_BASE64_BYTES = 1024;
-    // Keep scalar work within the JNI stack buffer size when the vector module is absent.
+    // Let Java allocate the result when the input fits the native stack buffer.
+    private static final int INLINE_BASE64_BYTES = 4 * 1024;
+    private static final int VECTOR_BYTES = 1024;
     private static final int SCALAR_BYTES = 128;
     private static final boolean VECTOR_AVAILABLE = ModuleLayer.boot().findModule("jdk.incubator.vector").isPresent();
 
@@ -41,7 +41,7 @@ public final class Hashcodecs {
         }
 
         byte[] output = new byte[(length + 2) / 3 * 4];
-        if (VECTOR_AVAILABLE) {
+        if (VECTOR_AVAILABLE && length <= VECTOR_BYTES) {
             VectorBase64.encode(input, output, urlSafe);
         } else if (length <= SCALAR_BYTES) {
             ScalarBase64.encode(input, output, urlSafe, 0, 0);
@@ -96,7 +96,7 @@ public final class Hashcodecs {
         }
 
         byte[] output = new byte[size];
-        if (VECTOR_AVAILABLE) {
+        if (VECTOR_AVAILABLE && length <= VECTOR_BYTES) {
             VectorBase64.decode(input, output, urlSafe);
         } else if (length <= SCALAR_BYTES) {
             ScalarBase64.decode(input, output, urlSafe, 0, 0);

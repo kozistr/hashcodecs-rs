@@ -9,8 +9,8 @@ use jni::refs::Reference;
 use jni::sys::jsize;
 use jni::{EnvUnowned, jni_str};
 
-// Two 64-byte blocks also cover the padded Base64 output of one block.
-const INLINE_BYTES: usize = 128;
+// Bound each JNI region buffer independently so large arrays use fallible allocations.
+const INLINE_BYTES: usize = 4 * 1024;
 
 fn scratch<T>(
     len: usize,

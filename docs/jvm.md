@@ -100,6 +100,7 @@ Java computes MurmurHash3 x86-32 and x64-128 directly from the input array. Both
 use Java for inputs up to one 1,024-byte block and Rust for longer inputs. The Java implementations
 read little-endian words directly from the input array.
 
-The other calls use JNI and copy the input into Rust-owned storage. Inputs and temporary Base64 outputs
-of up to 128 bytes each fit on the native stack. Larger buffers use the native heap. Passing a null input
-throws `NullPointerException`.
+JNI calls copy the input into Rust-owned storage. Each input and temporary Base64 output of up to 4 KiB
+fits on the native stack. Larger buffers use the native heap. For Base64 inputs up to 4 KiB, Java
+allocates the result array before calling JNI. For longer inputs, JNI allocates it after processing.
+Passing a null input throws `NullPointerException`.

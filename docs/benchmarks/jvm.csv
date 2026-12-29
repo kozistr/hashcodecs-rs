@@ -41,21 +41,21 @@ JVM MurmurHash3 throughput,x86-32 · JDK 26,1 MiB,Guava,3.5459,3631.00,23.98,92.
 JVM MurmurHash3 throughput,x86-32 · JDK 26,64 B,hash4j,6.1609,103362802.40,0.00,76.28
 JVM MurmurHash3 throughput,x86-32 · JDK 26,4 KiB,hash4j,4.5182,1184428.36,0.02,69.39
 JVM MurmurHash3 throughput,x86-32 · JDK 26,1 MiB,hash4j,4.4974,4605.34,6.47,93.26
-JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,hashcodecs,7.3236,122869757.90,32.00,136.82
-JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,hashcodecs,9.4912,2488073.22,32.01,128.43
-JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,hashcodecs,9.2666,9489.04,35.08,92.44
-JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,Commons Codec,2.0927,35109122.58,32.00,136.93
-JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,Commons Codec,2.9531,774148.03,32.04,106.58
-JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,Commons Codec,2.9703,3041.59,41.71,93.11
-JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,Guava,1.0366,17390783.56,248.00,137.82
-JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,Guava,5.7829,1515953.15,248.02,130.76
-JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,Guava,7.0142,7182.51,252.19,96.45
-JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,hash4j,7.0251,117860955.43,32.00,136.98
-JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,hash4j,8.9745,2352624.43,32.01,127.76
-JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,hash4j,8.9450,9159.71,35.16,92.75
-JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,OpenHFT,6.5867,110506420.74,32.00,137.27
-JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,OpenHFT,8.8490,2319722.40,32.01,128.62
-JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,OpenHFT,8.8932,9106.69,35.21,92.53
+JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,hashcodecs,7.8414,131556155.91,32.00,133.05
+JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,hashcodecs,9.9955,2620252.48,32.01,126.38
+JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,hashcodecs,9.8722,10109.11,34.90,87.60
+JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,Commons Codec,2.2874,38375956.92,32.00,133.40
+JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,Commons Codec,3.1257,819384.14,32.04,103.77
+JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,Commons Codec,3.1575,3233.30,41.02,88.14
+JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,Guava,1.1343,19029582.73,248.00,133.75
+JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,Guava,9.4960,2489325.69,88.01,128.35
+JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,Guava,7.3198,7495.43,259.90,91.84
+JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,hash4j,7.5123,126035965.75,32.00,133.26
+JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,hash4j,9.6616,2532725.99,32.01,123.70
+JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,hash4j,9.7012,9934.03,34.95,87.50
+JVM MurmurHash3 throughput,x64-128 · JDK 26,64 B,OpenHFT,6.9919,117305299.24,32.00,133.30
+JVM MurmurHash3 throughput,x64-128 · JDK 26,4 KiB,OpenHFT,9.4767,2484269.83,32.01,123.90
+JVM MurmurHash3 throughput,x64-128 · JDK 26,1 MiB,OpenHFT,9.5939,9824.15,35.00,87.89
 JVM XXH3 throughput,64-bit · JDK 26,64 B,hashcodecs,16.8053,281946279.13,0.00,75.55
 JVM XXH3 throughput,64-bit · JDK 26,4 KiB,hashcodecs,30.0196,7869445.09,0.00,68.56
 JVM XXH3 throughput,64-bit · JDK 26,1 MiB,hashcodecs,35.2604,36106.65,0.81,91.95

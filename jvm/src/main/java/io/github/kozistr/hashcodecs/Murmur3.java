@@ -76,6 +76,12 @@ final class Murmur3 {
     }
 
     private static long tail(byte[] input, int offset) {
+        if (offset != 0) {
+            // A full word precedes the tail, so the final eight bytes are safe to read.
+            int remaining = input.length - offset;
+            return remaining == 0 ? 0 : (long) LONG.get(input, input.length - 8) >>> (64 - remaining * 8);
+        }
+
         long word = 0;
         for (int i = offset; i < input.length; i++) {
             word |= (input[i] & 0xffL) << (8 * (i - offset));

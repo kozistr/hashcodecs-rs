@@ -98,8 +98,8 @@ The decoder uses the input length and the final two bytes to determine the size.
 size again when it decodes the last block, before writing to the result array. Empty inputs return
 a fresh empty array without copying any bytes.
 
-JNI transfers complete groups through reusable stack buffers. Encoding uses 3 KiB of input space
-and 4 KiB of output space. Decoding uses 4 KiB for each buffer, leaving room for overlapping SIMD
+JNI transfers complete groups through reusable stack buffers. Encoding uses 6 KiB of input space
+and 8 KiB of output space. Decoding uses 4 KiB for each buffer, leaving room for overlapping SIMD
 stores.
 
 The hash bindings copy the input into Rust-owned storage on the stack up to 4 KiB and on the heap for longer inputs.

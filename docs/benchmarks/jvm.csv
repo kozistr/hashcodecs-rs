@@ -1,34 +1,34 @@
 chart,panel,input,implementation,gib_per_second,ops_per_second,heap_bytes_per_op,peak_rss_mib
-JVM Base64 throughput,Standard encode · JDK 26,64 B,hashcodecs,1.2894,21633380.87,104.00,126.42
-JVM Base64 throughput,Standard encode · JDK 26,4 KiB,hashcodecs,6.9674,1826470.06,5480.02,127.27
-JVM Base64 throughput,Standard encode · JDK 26,1 MiB,hashcodecs,6.5961,6754.42,1398124.38,134.00
-JVM Base64 throughput,Standard encode · JDK 26,64 B,JDK,4.4144,74062112.68,104.00,126.70
-JVM Base64 throughput,Standard encode · JDK 26,4 KiB,JDK,8.7148,2284521.23,5480.01,126.94
-JVM Base64 throughput,Standard encode · JDK 26,1 MiB,JDK,2.4237,2481.86,1398131.76,133.44
-JVM Base64 throughput,Standard encode · JDK 26,64 B,Commons Codec,0.0937,1571576.07,8424.02,126.77
-JVM Base64 throughput,Standard encode · JDK 26,4 KiB,Commons Codec,0.3748,98243.09,13800.30,127.07
-JVM Base64 throughput,Standard encode · JDK 26,1 MiB,Commons Codec,0.3655,374.25,5584638.32,136.66
-JVM Base64 throughput,Standard decode · JDK 26,64 B,hashcodecs,1.3850,23236398.15,80.00,126.66
-JVM Base64 throughput,Standard decode · JDK 26,4 KiB,hashcodecs,8.1260,2130177.03,4112.01,127.12
-JVM Base64 throughput,Standard decode · JDK 26,1 MiB,hashcodecs,8.1347,8329.90,1048595.53,133.88
-JVM Base64 throughput,Standard decode · JDK 26,64 B,JDK,4.1928,70343838.36,80.00,126.87
-JVM Base64 throughput,Standard decode · JDK 26,4 KiB,JDK,10.1127,2650972.96,4112.01,126.64
-JVM Base64 throughput,Standard decode · JDK 26,1 MiB,JDK,2.3229,2378.64,1048604.26,133.67
-JVM Base64 throughput,Standard decode · JDK 26,64 B,Commons Codec,0.0908,1522733.00,8400.02,127.63
-JVM Base64 throughput,Standard decode · JDK 26,4 KiB,Commons Codec,0.3236,84816.85,12480.34,127.99
-JVM Base64 throughput,Standard decode · JDK 26,1 MiB,Commons Codec,0.2712,277.74,5235113.71,136.39
-JVM Base64 throughput,URL-safe encode · JDK 26,64 B,hashcodecs,1.2969,21757840.49,104.00,126.81
-JVM Base64 throughput,URL-safe encode · JDK 26,4 KiB,hashcodecs,6.7689,1774433.92,5480.02,126.59
-JVM Base64 throughput,URL-safe encode · JDK 26,1 MiB,hashcodecs,6.9171,7083.14,1398124.33,133.75
-JVM Base64 throughput,URL-safe encode · JDK 26,64 B,JDK,4.2292,70953634.21,104.00,127.07
-JVM Base64 throughput,URL-safe encode · JDK 26,4 KiB,JDK,8.7315,2288903.38,5480.01,126.73
-JVM Base64 throughput,URL-safe encode · JDK 26,1 MiB,JDK,2.3352,2391.22,1398132.31,133.43
-JVM Base64 throughput,URL-safe decode · JDK 26,64 B,hashcodecs,1.4099,23653548.60,80.00,126.66
-JVM Base64 throughput,URL-safe decode · JDK 26,4 KiB,hashcodecs,8.0745,2116677.26,4112.01,126.53
-JVM Base64 throughput,URL-safe decode · JDK 26,1 MiB,hashcodecs,8.2659,8464.30,1048595.56,133.62
-JVM Base64 throughput,URL-safe decode · JDK 26,64 B,JDK,4.3321,72680095.15,80.00,126.66
-JVM Base64 throughput,URL-safe decode · JDK 26,4 KiB,JDK,10.1861,2670232.85,4112.01,126.66
-JVM Base64 throughput,URL-safe decode · JDK 26,1 MiB,JDK,2.3687,2425.55,1048604.23,134.09
+JVM Base64 throughput,Standard encode · JDK 26,64 B,hashcodecs,1.3003,21814946.73,104.00,132.35
+JVM Base64 throughput,Standard encode · JDK 26,4 KiB,hashcodecs,7.5494,1979039.02,5480.01,132.77
+JVM Base64 throughput,Standard encode · JDK 26,1 MiB,hashcodecs,7.6849,7869.35,1398123.84,139.10
+JVM Base64 throughput,Standard encode · JDK 26,64 B,JDK,4.4249,74237400.70,104.00,132.35
+JVM Base64 throughput,Standard encode · JDK 26,4 KiB,JDK,8.8335,2315657.42,5480.01,132.55
+JVM Base64 throughput,Standard encode · JDK 26,1 MiB,JDK,2.4317,2490.07,1398131.75,138.86
+JVM Base64 throughput,Standard encode · JDK 26,64 B,Commons Codec,0.0947,1588256.55,8424.02,132.94
+JVM Base64 throughput,Standard encode · JDK 26,4 KiB,Commons Codec,0.3835,100543.03,13800.29,132.25
+JVM Base64 throughput,Standard encode · JDK 26,1 MiB,Commons Codec,0.3683,377.14,5584637.89,142.59
+JVM Base64 throughput,Standard decode · JDK 26,64 B,hashcodecs,1.3827,23197459.42,80.00,132.30
+JVM Base64 throughput,Standard decode · JDK 26,4 KiB,hashcodecs,8.1682,2141249.02,4112.01,132.58
+JVM Base64 throughput,Standard decode · JDK 26,1 MiB,hashcodecs,7.8663,8055.04,1048595.73,138.88
+JVM Base64 throughput,Standard decode · JDK 26,64 B,JDK,4.3651,73234107.21,80.00,132.60
+JVM Base64 throughput,Standard decode · JDK 26,4 KiB,JDK,10.0583,2636720.94,4112.01,132.42
+JVM Base64 throughput,Standard decode · JDK 26,1 MiB,JDK,2.3897,2447.02,1048604.06,138.88
+JVM Base64 throughput,Standard decode · JDK 26,64 B,Commons Codec,0.0919,1541686.74,8400.02,132.75
+JVM Base64 throughput,Standard decode · JDK 26,4 KiB,Commons Codec,0.3233,84763.31,12480.34,133.37
+JVM Base64 throughput,Standard decode · JDK 26,1 MiB,Commons Codec,0.4127,422.57,5235078.48,141.66
+JVM Base64 throughput,URL-safe encode · JDK 26,64 B,hashcodecs,1.2736,21367242.23,104.00,132.30
+JVM Base64 throughput,URL-safe encode · JDK 26,4 KiB,hashcodecs,6.8237,1788781.57,5480.02,132.36
+JVM Base64 throughput,URL-safe encode · JDK 26,1 MiB,hashcodecs,7.2910,7465.94,1398124.05,139.18
+JVM Base64 throughput,URL-safe encode · JDK 26,64 B,JDK,4.3855,73576207.71,104.00,132.12
+JVM Base64 throughput,URL-safe encode · JDK 26,4 KiB,JDK,8.6914,2278408.23,5480.01,132.40
+JVM Base64 throughput,URL-safe encode · JDK 26,1 MiB,JDK,2.4289,2487.20,1398131.98,139.07
+JVM Base64 throughput,URL-safe decode · JDK 26,64 B,hashcodecs,1.3783,23124694.80,80.00,132.51
+JVM Base64 throughput,URL-safe decode · JDK 26,4 KiB,hashcodecs,8.1808,2144541.08,4112.01,132.44
+JVM Base64 throughput,URL-safe decode · JDK 26,1 MiB,hashcodecs,7.9684,8159.60,1048595.64,138.96
+JVM Base64 throughput,URL-safe decode · JDK 26,64 B,JDK,4.4279,74287768.65,80.00,132.10
+JVM Base64 throughput,URL-safe decode · JDK 26,4 KiB,JDK,10.1604,2663490.95,4112.01,132.72
+JVM Base64 throughput,URL-safe decode · JDK 26,1 MiB,JDK,2.3755,2432.50,1048604.13,138.79
 JVM MurmurHash3 throughput,x86-32 · JDK 26,64 B,hashcodecs,2.2190,37228579.85,0.00,61.64
 JVM MurmurHash3 throughput,x86-32 · JDK 26,4 KiB,hashcodecs,3.7962,995140.64,0.03,62.62
 JVM MurmurHash3 throughput,x86-32 · JDK 26,1 MiB,hashcodecs,3.6022,3688.68,7.87,84.29

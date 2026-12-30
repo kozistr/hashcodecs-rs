@@ -8,11 +8,11 @@ use jni::sys::{jboolean, jbyte, jint, jlong};
 use crate::{base64, murmur3, xxhash};
 
 mod arrays;
-use arrays::{Error, INLINE_BYTES, result_size, with_array, with_input};
+use arrays::{Error, result_size, with_array, with_input};
 
 // Each block contains whole three-byte groups or their four-character encodings.
-const ENCODED_BYTES: usize = INLINE_BYTES;
-const RAW_BYTES: usize = ENCODED_BYTES / 4 * 3;
+const ENCODE_BLOCK: usize = 8 * 1024;
+const DECODE_BLOCK: usize = 4 * 1024;
 
 const MAX_ARRAY_LEN: usize = jint::MAX as usize;
 // A padded result occupies four bytes for each group of up to three input bytes.
@@ -82,11 +82,12 @@ fn encode<'local>(
     output_len: jint,
 ) {
     with_array(env, input, len, MAX_ENCODE_INPUT, |arrays, input, len| {
-        // SAFETY: MAX_ENCODE_INPUT bounds the result and each raw block fits ENCODED_BYTES.
+        // SAFETY: MAX_ENCODE_INPUT bounds the result and each raw block encodes to at most ENCODE_BLOCK.
         unsafe {
-            arrays.transform::<RAW_BYTES, ENCODED_BYTES>(
+            arrays.transform::<{ ENCODE_BLOCK / 4 * 3 }, ENCODE_BLOCK>(
                 input,
                 len,
+                ENCODE_BLOCK,
                 output,
                 output_len as usize,
                 |bytes, buffer| {
@@ -128,12 +129,13 @@ fn decode<'local>(
         } else {
             base64::DecodeAlphabet::Standard
         };
-        // SAFETY: the output buffer holds ENCODED_BYTES. A decoded block uses at most
-        // RAW_BYTES, leaving room for the four-byte overlap of the final SIMD store.
+        // SAFETY: decoded bytes fill at most three quarters of the target, leaving
+        // room for the four-byte overlap of the last SIMD store.
         unsafe {
-            arrays.transform::<ENCODED_BYTES, RAW_BYTES>(
+            arrays.transform::<DECODE_BLOCK, DECODE_BLOCK>(
                 input,
                 len,
+                DECODE_BLOCK / 4 * 3,
                 output,
                 output_len as usize,
                 |bytes, buffer| {

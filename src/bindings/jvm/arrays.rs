@@ -9,7 +9,7 @@ use jni::refs::Reference;
 use jni::sys::jsize;
 use jni::{EnvUnowned, jni_str};
 
-pub(super) const INLINE_BYTES: usize = 4 * 1024;
+const INLINE_BYTES: usize = 4 * 1024;
 
 fn scratch<T>(
     len: usize,
@@ -115,11 +115,12 @@ impl<'local> Arrays<'local> {
 
     /// # Safety
     /// The complete result must fit in a Java array. The writer must initialize the
-    /// returned byte count, at most OUTPUT bytes, and stay within INLINE_BYTES.
-    pub(super) unsafe fn transform<const INPUT: usize, const OUTPUT: usize>(
+    /// returned byte count, at most output_block bytes, and stay within TARGET.
+    pub(super) unsafe fn transform<const INPUT: usize, const TARGET: usize>(
         &self,
         input: JByteArray<'local>,
         len: usize,
+        output_block: usize,
         array: JByteArray<'local>,
         output_len: usize,
         write: impl Fn(&[u8], *mut u8) -> Result<usize, Error>,
@@ -134,27 +135,24 @@ impl<'local> Arrays<'local> {
 
         let env = self.0.as_raw();
         let mut source = [MaybeUninit::<u8>::uninit(); INPUT];
-        let mut target = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
+        let mut target = [MaybeUninit::<u8>::uninit(); TARGET];
         let last = (len - 1) / INPUT;
+        let mut end = output_len;
 
-        // The last block may contain padding that shortens the decoded result.
+        // Check the final block before copying any bytes in case its padding changed after sizing.
         for block in (0..=last).rev() {
             let offset = block * INPUT;
             let count = (len - offset).min(INPUT);
-            let start = block * OUTPUT;
+            let start = block * output_block;
             let bytes = self.read(&input, offset, &mut source[..count])?;
             let size = write(bytes, target.as_mut_ptr().cast())?;
 
-            // Only the final block can contain padding. Check its size again in case
-            // the input changed between sizing the result and reading the block.
-            let expected = if block == last {
-                output_len.checked_sub(start)
-            } else {
-                Some(OUTPUT)
-            };
-            if expected != Some(size) {
+            // Every block must end where the next one begins, so interior padding is invalid.
+            if start + size != end {
                 return Err(Error::InvalidBase64);
             }
+
+            end = start;
 
             // SAFETY: the writer initialized size bytes and the region fits the array.
             unsafe {

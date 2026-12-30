@@ -100,8 +100,8 @@ the wrapper returns a fresh empty array without a JNI call.
 
 The encoder reads 6 KiB blocks into a stack buffer. For each full block, Rust can write 8 KiB directly
 to the Java result while the JVM pins the array. Partial blocks use a stack output buffer. If the JVM
-returns a copy, the encoder uses that buffer for the remaining blocks. Decoding uses 4 KiB for each
-buffer, leaving room for overlapping SIMD stores.
+returns a copy, the encoder uses that buffer for the remaining blocks. The decoder reads 8 KiB blocks
+and writes up to 6 KiB into an 8 KiB stack buffer, leaving room for overlapping SIMD stores.
 
 The hash bindings copy the input into Rust-owned storage on the stack up to 4 KiB and on the heap for longer inputs.
 The Java wrapper allocates fixed-size arrays for 128-bit hash results. Passing a null input throws

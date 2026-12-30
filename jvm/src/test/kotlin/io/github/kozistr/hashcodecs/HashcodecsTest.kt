@@ -46,7 +46,7 @@ class HashcodecsTest {
 
     @Test
     fun malformedTailAfterValidBlocksThrows() {
-        for (length in listOf(128, 132, 172, 176, 1024, 1028, 4092, 4096, 4100)) {
+        for (length in listOf(128, 132, 172, 176, 1024, 1028, 4092, 4096, 4100, 8188, 8192, 8196)) {
             val input = ByteArray(length) { 'A'.code.toByte() }
             input[length - 1] = '!'.code.toByte()
             assertFailsWith<IllegalArgumentException>("length $length") { Hashcodecs.decode(input) }
@@ -56,11 +56,13 @@ class HashcodecsTest {
 
     @Test
     fun rejectsPaddingBeforeTheFinalBlock() {
-        val input = ByteArray(4100) { 'A'.code.toByte() }
-        for (padding in 1..2) {
-            input.fill('='.code.toByte(), 4096 - padding, 4096)
-            assertFailsWith<IllegalArgumentException> { Hashcodecs.decode(input) }
-            assertFailsWith<IllegalArgumentException> { Hashcodecs.decode(input, true) }
+        for (boundary in listOf(4096, 8192)) {
+            val input = ByteArray(boundary + 4) { 'A'.code.toByte() }
+            for (padding in 1..2) {
+                input.fill('='.code.toByte(), boundary - padding, boundary)
+                assertFailsWith<IllegalArgumentException> { Hashcodecs.decode(input) }
+                assertFailsWith<IllegalArgumentException> { Hashcodecs.decode(input, true) }
+            }
         }
     }
 

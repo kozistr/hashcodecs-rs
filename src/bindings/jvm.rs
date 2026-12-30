@@ -8,11 +8,10 @@ use jni::sys::{jboolean, jbyte, jint, jlong};
 use crate::{base64, murmur3, xxhash};
 
 mod arrays;
-use arrays::{Error, MAX_ARRAY_LEN, result_size, with_array, with_input};
+use arrays::{BLOCK_BYTES, Error, MAX_ARRAY_LEN, result_size, with_array, with_input};
 
 // Each block contains whole three-byte groups or their four-character encodings.
-const ENCODE_BLOCK: usize = 8 * 1024;
-const DECODE_BLOCK: usize = 4 * 1024;
+const RAW_BYTES: usize = BLOCK_BYTES / 4 * 3;
 
 // A padded result occupies four bytes for each group of up to three input bytes.
 const MAX_ENCODE_INPUT: usize = MAX_ARRAY_LEN / 4 * 3;
@@ -81,12 +80,11 @@ fn encode<'local>(
     output_len: jint,
 ) {
     with_array(env, input, len, MAX_ENCODE_INPUT, |arrays, input, len| {
-        // SAFETY: MAX_ENCODE_INPUT bounds the result and each raw block encodes to at most ENCODE_BLOCK.
+        // SAFETY: MAX_ENCODE_INPUT bounds the result and each raw block encodes to at most BLOCK_BYTES.
         unsafe {
-            arrays.transform::<{ ENCODE_BLOCK / 4 * 3 }, ENCODE_BLOCK>(
+            arrays.transform::<RAW_BYTES, BLOCK_BYTES>(
                 input,
                 len,
-                ENCODE_BLOCK,
                 output,
                 output_len as usize,
                 |bytes, buffer| {
@@ -131,10 +129,9 @@ fn decode<'local>(
         // SAFETY: decoded bytes fill at most three quarters of the target, leaving
         // room for the four-byte overlap of the last SIMD store.
         unsafe {
-            arrays.transform::<DECODE_BLOCK, DECODE_BLOCK>(
+            arrays.transform::<BLOCK_BYTES, RAW_BYTES>(
                 input,
                 len,
-                DECODE_BLOCK / 4 * 3,
                 output,
                 output_len as usize,
                 |bytes, buffer| {

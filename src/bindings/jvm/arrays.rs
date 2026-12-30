@@ -12,6 +12,7 @@ use jni::{EnvUnowned, jni_str};
 
 pub(super) const MAX_ARRAY_LEN: usize = jsize::MAX as usize;
 
+pub(super) const BLOCK_BYTES: usize = 8 * 1024;
 const INLINE_BYTES: usize = 4 * 1024;
 
 pub(super) enum Error {
@@ -173,13 +174,12 @@ impl<'local> Arrays<'local> {
 
     /// # Safety
     /// The complete result must fit in a Java array. The writer must initialize the
-    /// returned byte count, at most output_block bytes, and stay within TARGET.
+    /// returned byte count, at most OUTPUT bytes, and stay within BLOCK_BYTES.
     /// For exact blocks it must run without blocking or calling JNI.
-    pub(super) unsafe fn transform<const INPUT: usize, const TARGET: usize>(
+    pub(super) unsafe fn transform<const INPUT: usize, const OUTPUT: usize>(
         &self,
         input: JByteArray<'local>,
         len: usize,
-        output_block: usize,
         array: JByteArray<'local>,
         output_len: usize,
         write: impl Fn(&[u8], *mut u8) -> Result<usize, Error>,
@@ -194,12 +194,12 @@ impl<'local> Arrays<'local> {
 
         let env = self.0.as_raw();
         let mut source = [MaybeUninit::<u8>::uninit(); INPUT];
-        let mut target = [MaybeUninit::<u8>::uninit(); TARGET];
+        let mut target = [MaybeUninit::<u8>::uninit(); BLOCK_BYTES];
         let last = (len - 1) / INPUT;
         let mut end = output_len;
 
         // The decoder needs extra room for overlapping SIMD stores.
-        let mut direct = TARGET == output_block && len >= INPUT;
+        let mut direct = OUTPUT == BLOCK_BYTES && len >= INPUT;
         if direct {
             self.prepare_output(&array, output_len)?;
         }
@@ -208,11 +208,11 @@ impl<'local> Arrays<'local> {
         for block in (0..=last).rev() {
             let offset = block * INPUT;
             let count = (len - offset).min(INPUT);
-            let start = block * output_block;
+            let start = block * OUTPUT;
             let bytes = self.read(&input, offset, &mut source[..count])?;
 
             let mut pinned = None;
-            if direct && count == INPUT && start + output_block == end {
+            if direct && count == INPUT && start + OUTPUT == end {
                 pinned = self.pin_output(&array)?;
                 // A JVM copy covers the whole array. Use regions for all remaining blocks.
                 direct = pinned.is_some();

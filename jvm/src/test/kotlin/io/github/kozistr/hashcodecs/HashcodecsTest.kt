@@ -96,7 +96,7 @@ class HashcodecsTest {
             val xxh64 = Hashing.xxh3_64(seed)
             val xxh128 = Hashing.xxh3_128(seed)
 
-            for (length in (0..1025) + (4095..4097)) {
+            for (length in (0..1025) + (4095..4097) + (8191..8193)) {
                 val input = random.nextBytes(length)
                 val message = "length $length, seed $seed"
                 assertEquals(murmur32.hashBytesToInt(input), Hashcodecs.murmur3X86_32(input, seed.toInt()), message)

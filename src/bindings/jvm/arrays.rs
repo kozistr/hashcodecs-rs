@@ -13,7 +13,6 @@ use jni::{EnvUnowned, jni_str};
 pub(super) const MAX_ARRAY_LEN: usize = jsize::MAX as usize;
 
 pub(super) const BLOCK_BYTES: usize = 8 * 1024;
-const INLINE_BYTES: usize = 4 * 1024;
 
 pub(super) enum Error {
     NullInput,
@@ -73,8 +72,8 @@ pub(super) fn with_input<'local, T: Default>(
 
         let mut inline;
         let mut heap;
-        let buffer = if len <= INLINE_BYTES {
-            inline = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
+        let buffer = if len <= BLOCK_BYTES {
+            inline = [MaybeUninit::<u8>::uninit(); BLOCK_BYTES];
             &mut inline[..len]
         } else {
             heap = Vec::<u8>::new();

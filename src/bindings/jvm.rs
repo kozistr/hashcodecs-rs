@@ -3,12 +3,12 @@
 use jni::EnvUnowned;
 use jni::native_method;
 use jni::objects::{JByteArray, JClass, JIntArray, JLongArray};
-use jni::sys::{jboolean, jint, jlong};
+use jni::sys::{jboolean, jbyte, jint, jlong};
 
 use crate::{base64, murmur3, xxhash};
 
 mod arrays;
-use arrays::{Error, INLINE_BYTES, with_array, with_input};
+use arrays::{Error, INLINE_BYTES, result_size, with_array, with_input};
 
 // Each block contains whole three-byte groups or their four-character encodings.
 const ENCODED_BYTES: usize = INLINE_BYTES;
@@ -22,17 +22,22 @@ const MAX_ENCODE_INPUT: usize = MAX_ARRAY_LEN / 4 * 3;
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
     name = "encodedLength",
-    static raw extern fn encoded_length(input: jbyte[], len: jint) -> jint,
+    static raw extern fn encoded_length(len: jint) -> jint,
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
     name = "encodeInto",
-    static raw extern fn encode(input: jbyte[], len: jint, url_safe: jboolean, output: jbyte[]),
+    static raw extern fn encode(input: jbyte[], len: jint, url_safe: jboolean, output: jbyte[], output_len: jint),
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
-    name = "decodeNative",
-    static raw extern fn decode(input: jbyte[], len: jint, url_safe: jboolean) -> jbyte[],
+    name = "decodedLength",
+    static raw extern fn decoded_length(len: jint, penultimate: jbyte, last: jbyte) -> jint,
+};
+const _: jni::NativeMethod = native_method! {
+    java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
+    name = "decodeInto",
+    static raw extern fn decode(input: jbyte[], len: jint, url_safe: jboolean, output: jbyte[], output_len: jint),
 };
 const _: jni::NativeMethod = native_method! {
     java_type = "io.github.kozistr.hashcodecs.Hashcodecs",
@@ -60,15 +65,11 @@ const _: jni::NativeMethod = native_method! {
     static raw extern fn xxh3_128(input: jbyte[], len: jint, seed: jlong, output: jlong[]),
 };
 
-fn encoded_length<'local>(
-    env: EnvUnowned<'local>,
-    _class: JClass<'local>,
-    input: JByteArray<'local>,
-    len: jint,
-) -> jint {
-    with_array(env, input, len, MAX_ENCODE_INPUT, |_, _, len| {
-        Ok(base64::b64encoded_len(len).ok_or(Error::OutOfMemory)? as jint)
-    })
+fn encoded_length<'local>(env: EnvUnowned<'local>, _class: JClass<'local>, len: jint) -> jint {
+    result_size(
+        env,
+        base64::b64encoded_len(len as usize).ok_or(Error::OutOfMemory),
+    )
 }
 
 fn encode<'local>(
@@ -78,23 +79,38 @@ fn encode<'local>(
     len: jint,
     url_safe: jboolean,
     output: JByteArray<'local>,
+    output_len: jint,
 ) {
     with_array(env, input, len, MAX_ENCODE_INPUT, |arrays, input, len| {
-        if output.is_null() {
-            return Err(Error::NullInput);
-        }
-
         // SAFETY: MAX_ENCODE_INPUT bounds the result and each raw block fits ENCODED_BYTES.
         unsafe {
-            arrays
-                .transform::<RAW_BYTES, ENCODED_BYTES>(input, len, output, |bytes, buffer| {
+            arrays.transform::<RAW_BYTES, ENCODED_BYTES>(
+                input,
+                len,
+                output,
+                output_len as usize,
+                |bytes, buffer| {
                     let size = base64::b64encoded_len(bytes.len()).ok_or(Error::OutOfMemory)?;
                     base64::encode_to_ptr::<true>(bytes, buffer, url_safe);
                     Ok(size)
-                })
-                .map(drop)
+                },
+            )
         }
     })
+}
+
+fn decoded_length<'local>(
+    env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    len: jint,
+    penultimate: jbyte,
+    last: jbyte,
+) -> jint {
+    let tail = [penultimate as u8, last as u8];
+    let size = base64::decode_layout_from_tail(len as usize, &tail)
+        .map(|layout| layout.output_len())
+        .map_err(|_| Error::InvalidBase64);
+    result_size(env, size)
 }
 
 fn decode<'local>(
@@ -103,7 +119,9 @@ fn decode<'local>(
     input: JByteArray<'local>,
     len: jint,
     url_safe: jboolean,
-) -> JByteArray<'local> {
+    output: JByteArray<'local>,
+    output_len: jint,
+) {
     with_array(env, input, len, MAX_ARRAY_LEN, |arrays, input, len| {
         let alphabet = if url_safe {
             base64::DecodeAlphabet::UrlSafe
@@ -116,7 +134,8 @@ fn decode<'local>(
             arrays.transform::<ENCODED_BYTES, RAW_BYTES>(
                 input,
                 len,
-                JByteArray::null(),
+                output,
+                output_len as usize,
                 |bytes, buffer| {
                     let layout = base64::decode_layout(bytes).map_err(|_| Error::InvalidBase64)?;
                     base64::decode_to_ptr_with_layout(bytes, buffer, layout, alphabet, true)

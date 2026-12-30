@@ -29,14 +29,14 @@ public final class Hashcodecs {
      * @return Base64 ASCII bytes
      */
     public static byte[] encode(byte[] input, boolean urlSafe) {
-        byte[] output = new byte[encodedLength(input, input.length)];
-        encodeInto(input, input.length, urlSafe, output);
+        byte[] output = new byte[encodedLength(input.length)];
+        encodeInto(input, input.length, urlSafe, output, output.length);
         return output;
     }
 
-    private static native int encodedLength(byte[] input, int length);
+    private static native int encodedLength(int length);
 
-    private static native void encodeInto(byte[] input, int length, boolean urlSafe, byte[] output);
+    private static native void encodeInto(byte[] input, int length, boolean urlSafe, byte[] output, int outputLength);
 
     /**
      * Decodes padded standard Base64.
@@ -58,10 +58,16 @@ public final class Hashcodecs {
      * @throws IllegalArgumentException for invalid characters, padding, or length
      */
     public static byte[] decode(byte[] input, boolean urlSafe) {
-        return decodeNative(input, input.length, urlSafe);
+        int length = input.length;
+        byte[] output =
+                new byte[decodedLength(length, length < 2 ? 0 : input[length - 2], length < 2 ? 0 : input[length - 1])];
+        decodeInto(input, length, urlSafe, output, output.length);
+        return output;
     }
 
-    private static native byte[] decodeNative(byte[] input, int length, boolean urlSafe);
+    private static native int decodedLength(int length, byte penultimate, byte last);
+
+    private static native void decodeInto(byte[] input, int length, boolean urlSafe, byte[] output, int outputLength);
 
     /**
      * Computes MurmurHash3 x86-32.

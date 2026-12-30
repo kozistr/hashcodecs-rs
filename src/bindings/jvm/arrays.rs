@@ -36,6 +36,13 @@ pub(super) enum Error {
 
 pub(super) struct Arrays<'local>(EnvUnowned<'local>);
 
+pub(super) fn result_size(env: EnvUnowned<'_>, size: Result<usize, Error>) -> jsize {
+    match size.and_then(|size| jsize::try_from(size).map_err(|_| Error::OutOfMemory)) {
+        Ok(size) => size,
+        Err(error) => Arrays(env).throw(error),
+    }
+}
+
 // Use the caller's JNI frame for the common path. The jni crate only needs to
 // set up a thread attachment guard when translating an error into an exception.
 pub(super) fn with_array<'local, T: Default>(
@@ -106,20 +113,6 @@ impl<'local> Arrays<'local> {
         }
     }
 
-    fn new_array(&self, size: jsize) -> Result<JByteArray<'local>, Error> {
-        let env = self.0.as_raw();
-        // SAFETY: the JVM owns the calling frame and returns a local reference or null.
-        let array = unsafe { ((**env).v1_1.NewByteArray)(env, size) };
-        if array.is_null() {
-            return Err(Error::OutOfMemory);
-        }
-
-        // SAFETY: NewByteArray returned a non-null byte array in this frame.
-        Ok(unsafe { JByteArray::kind_from_raw(array) })
-    }
-
-    /// A null output requests allocation after the final block determines the result size.
-    ///
     /// # Safety
     /// The complete result must fit in a Java array. The writer must initialize the
     /// returned byte count, at most OUTPUT bytes, and stay within INLINE_BYTES.
@@ -127,15 +120,16 @@ impl<'local> Arrays<'local> {
         &self,
         input: JByteArray<'local>,
         len: usize,
-        mut array: JByteArray<'local>,
+        array: JByteArray<'local>,
+        output_len: usize,
         write: impl Fn(&[u8], *mut u8) -> Result<usize, Error>,
-    ) -> Result<JByteArray<'local>, Error> {
+    ) -> Result<(), Error> {
+        if array.is_null() {
+            return Err(Error::NullInput);
+        }
+
         if len == 0 {
-            return if array.is_null() {
-                self.new_array(0)
-            } else {
-                Ok(array)
-            };
+            return Ok(());
         }
 
         let env = self.0.as_raw();
@@ -151,10 +145,14 @@ impl<'local> Arrays<'local> {
             let bytes = self.read(&input, offset, &mut source[..count])?;
             let size = write(bytes, target.as_mut_ptr().cast())?;
 
-            if array.is_null() {
-                array = self.new_array((start + size) as jsize)?;
-            } else if block != last && size != OUTPUT {
-                // Padding is only valid in the final block.
+            // Only the final block can contain padding. Check its size again in case
+            // the input changed between sizing the result and reading the block.
+            let expected = if block == last {
+                output_len.checked_sub(start)
+            } else {
+                Some(OUTPUT)
+            };
+            if expected != Some(size) {
                 return Err(Error::InvalidBase64);
             }
 
@@ -170,7 +168,7 @@ impl<'local> Arrays<'local> {
             }
         }
 
-        Ok(array)
+        Ok(())
     }
 
     pub(super) fn ints(&self, array: JIntArray<'local>, words: [u32; 4]) -> Result<(), Error> {

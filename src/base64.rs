@@ -24,6 +24,8 @@ pub use error::Base64Error;
 pub(crate) use alphabet::{DecodeAlphabet, STANDARD_ALPHABET};
 use alphabet::{INVALID_VALUE, MIXED_DECODE, STANDARD_DECODE, URLSAFE_ALPHABET, URLSAFE_DECODE};
 
+#[cfg(feature = "jvm")]
+pub(crate) use decode::decode_layout_from_tail;
 #[cfg(all(feature = "python", any(target_arch = "x86", target_arch = "x86_64")))]
 pub(crate) use decode::{STANDARD_HIGH_CLASSES, STANDARD_LOW_CLASSES_COMPLEMENT};
 #[cfg(any(feature = "python", feature = "jvm", test))]

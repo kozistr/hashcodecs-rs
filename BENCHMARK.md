@@ -37,9 +37,10 @@ the Python Base64 encode and ASCII string panels, allocating Python Base64 calls
 lenient decoding with the standard alphabet, Python Base64 memoryview and batch charts, the Python XXH3 batch panels,
 and the hashcodecs Python XXH3 one-shot panels.
 The refreshed hashcodecs Rust XXH3 batch series also use Linux. The Rust Base64, MurmurHash3, and refreshed XXH3
-measurements use Rust 1.100.1. Linux measurements also include the hashcodecs Python Base64 strict and mutable 4 KiB and
-1 MiB returned and reusable outputs, custom lenient 4 KiB inputs, and hashcodecs Python MurmurHash3 one-shot
-and incremental hashes of immutable and mutable 4 KiB and 1 MiB inputs.
+measurements use Rust 1.100.1. The hashcodecs Python Base64 strict decode results for `bytes` inputs use Linux
+at all four sizes, with both returned and reusable outputs. Linux measurements also include the mutable 4 KiB and
+1 MiB cases, custom lenient 4 KiB inputs, and hashcodecs Python MurmurHash3 one-shot and incremental hashes of
+immutable and mutable 4 KiB and 1 MiB inputs.
 The other measurements use Windows.
 
 ## Base64 results

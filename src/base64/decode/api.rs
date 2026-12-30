@@ -601,7 +601,17 @@ unsafe fn decode_to_ptr_with_unpadded_layout_mode(
 
 #[inline]
 pub(crate) fn decode_layout(input: &[u8]) -> Result<DecodeLayout, Base64Error> {
-    if input.is_empty() {
+    decode_layout_from_tail(input.len(), input)
+}
+
+/// Determine the layout from the input length and its final two symbols.
+/// The full decoder still validates every symbol and the placement of padding.
+#[inline]
+pub(crate) fn decode_layout_from_tail(
+    input_len: usize,
+    tail: &[u8],
+) -> Result<DecodeLayout, Base64Error> {
+    if input_len == 0 {
         return Ok(DecodeLayout {
             input_len: 0,
             padding: 0,
@@ -609,20 +619,20 @@ pub(crate) fn decode_layout(input: &[u8]) -> Result<DecodeLayout, Base64Error> {
         });
     }
 
-    if input.len() & 3 != 0 {
+    if input_len & 3 != 0 {
         return Err(Base64Error::InvalidInput);
     }
 
-    let padding = match input {
+    let padding = match tail {
         [.., b'=', b'='] => 2,
         [.., b'='] => 1,
         _ => 0,
     };
 
     Ok(DecodeLayout {
-        input_len: input.len(),
+        input_len,
         padding,
-        output_len: input.len() / 4 * 3 - padding,
+        output_len: input_len / 4 * 3 - padding,
     })
 }
 

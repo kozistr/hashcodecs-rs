@@ -11,10 +11,10 @@ Rust Base64 throughput,Standard encode,1 KiB,base64 turbo,13.11
 Rust Base64 throughput,Standard encode,4 KiB,base64 turbo,17.79
 Rust Base64 throughput,Standard encode,1 MiB,base64 turbo,13.16
 Rust Base64 throughput,Standard encode,8 MiB,base64 turbo,7.93
-Rust Base64 throughput,Standard decode,1 KiB,hashcodecs,24.63
-Rust Base64 throughput,Standard decode,4 KiB,hashcodecs,27.63
-Rust Base64 throughput,Standard decode,1 MiB,hashcodecs,29.14
-Rust Base64 throughput,Standard decode,8 MiB,hashcodecs,18.86
+Rust Base64 throughput,Standard decode,1 KiB,hashcodecs,23.99
+Rust Base64 throughput,Standard decode,4 KiB,hashcodecs,26.97
+Rust Base64 throughput,Standard decode,1 MiB,hashcodecs,29.10
+Rust Base64 throughput,Standard decode,8 MiB,hashcodecs,18.51
 Rust Base64 throughput,Standard decode,1 KiB,base64,3.69
 Rust Base64 throughput,Standard decode,4 KiB,base64,4.08
 Rust Base64 throughput,Standard decode,1 MiB,base64,3.70
@@ -35,10 +35,10 @@ Rust Base64 throughput,URL-safe encode,1 KiB,base64 turbo,13.45
 Rust Base64 throughput,URL-safe encode,4 KiB,base64 turbo,17.69
 Rust Base64 throughput,URL-safe encode,1 MiB,base64 turbo,13.05
 Rust Base64 throughput,URL-safe encode,8 MiB,base64 turbo,7.07
-Rust Base64 throughput,URL-safe decode,1 KiB,hashcodecs,25.37
-Rust Base64 throughput,URL-safe decode,4 KiB,hashcodecs,27.70
-Rust Base64 throughput,URL-safe decode,1 MiB,hashcodecs,29.33
-Rust Base64 throughput,URL-safe decode,8 MiB,hashcodecs,18.30
+Rust Base64 throughput,URL-safe decode,1 KiB,hashcodecs,25.30
+Rust Base64 throughput,URL-safe decode,4 KiB,hashcodecs,27.94
+Rust Base64 throughput,URL-safe decode,1 MiB,hashcodecs,28.95
+Rust Base64 throughput,URL-safe decode,8 MiB,hashcodecs,19.44
 Rust Base64 throughput,URL-safe decode,1 KiB,base64,3.78
 Rust Base64 throughput,URL-safe decode,4 KiB,base64,4.11
 Rust Base64 throughput,URL-safe decode,1 MiB,base64,3.79
@@ -203,10 +203,10 @@ Python Base64 throughput,Standard encode,1 KiB,pybase64,8.71
 Python Base64 throughput,Standard encode,4 KiB,pybase64,22.10
 Python Base64 throughput,Standard encode,1 MiB,pybase64,31.26
 Python Base64 throughput,Standard encode,8 MiB,pybase64,19.42
-Python Base64 throughput,Standard decode,1 KiB,hashcodecs,10.38
-Python Base64 throughput,Standard decode,4 KiB,hashcodecs,20.06
-Python Base64 throughput,Standard decode,1 MiB,hashcodecs,27.78
-Python Base64 throughput,Standard decode,8 MiB,hashcodecs,18.77
+Python Base64 throughput,Standard decode,1 KiB,hashcodecs,11.56
+Python Base64 throughput,Standard decode,4 KiB,hashcodecs,19.92
+Python Base64 throughput,Standard decode,1 MiB,hashcodecs,28.11
+Python Base64 throughput,Standard decode,8 MiB,hashcodecs,17.66
 Python Base64 throughput,Standard decode,1 KiB,CPython,2.41
 Python Base64 throughput,Standard decode,4 KiB,CPython,3.47
 Python Base64 throughput,Standard decode,1 MiB,CPython,3.97
@@ -227,10 +227,10 @@ Python Base64 throughput,URL-safe encode,1 KiB,pybase64,4.37
 Python Base64 throughput,URL-safe encode,4 KiB,pybase64,9.77
 Python Base64 throughput,URL-safe encode,1 MiB,pybase64,13.81
 Python Base64 throughput,URL-safe encode,8 MiB,pybase64,11.09
-Python Base64 throughput,URL-safe decode,1 KiB,hashcodecs,9.16
-Python Base64 throughput,URL-safe decode,4 KiB,hashcodecs,19.03
-Python Base64 throughput,URL-safe decode,1 MiB,hashcodecs,27.91
-Python Base64 throughput,URL-safe decode,8 MiB,hashcodecs,18.35
+Python Base64 throughput,URL-safe decode,1 KiB,hashcodecs,9.98
+Python Base64 throughput,URL-safe decode,4 KiB,hashcodecs,19.59
+Python Base64 throughput,URL-safe decode,1 MiB,hashcodecs,27.80
+Python Base64 throughput,URL-safe decode,8 MiB,hashcodecs,17.50
 Python Base64 throughput,URL-safe decode,1 KiB,CPython,1.04
 Python Base64 throughput,URL-safe decode,4 KiB,CPython,1.53
 Python Base64 throughput,URL-safe decode,1 MiB,CPython,1.77
@@ -451,18 +451,18 @@ Reusable Python Base64 buffers,Standard encode,1 KiB,hashcodecs,11.34
 Reusable Python Base64 buffers,Standard encode,4 KiB,hashcodecs,24.31
 Reusable Python Base64 buffers,Standard encode,1 MiB,hashcodecs,36.75
 Reusable Python Base64 buffers,Standard encode,8 MiB,hashcodecs,30.80
-Reusable Python Base64 buffers,Standard decode,1 KiB,hashcodecs,10.24
-Reusable Python Base64 buffers,Standard decode,4 KiB,hashcodecs,19.91
-Reusable Python Base64 buffers,Standard decode,1 MiB,hashcodecs,27.72
-Reusable Python Base64 buffers,Standard decode,8 MiB,hashcodecs,18.40
+Reusable Python Base64 buffers,Standard decode,1 KiB,hashcodecs,11.26
+Reusable Python Base64 buffers,Standard decode,4 KiB,hashcodecs,20.45
+Reusable Python Base64 buffers,Standard decode,1 MiB,hashcodecs,28.29
+Reusable Python Base64 buffers,Standard decode,8 MiB,hashcodecs,17.76
 Reusable Python Base64 buffers,URL-safe encode,1 KiB,hashcodecs,10.09
 Reusable Python Base64 buffers,URL-safe encode,4 KiB,hashcodecs,22.92
 Reusable Python Base64 buffers,URL-safe encode,1 MiB,hashcodecs,37.03
 Reusable Python Base64 buffers,URL-safe encode,8 MiB,hashcodecs,31.02
-Reusable Python Base64 buffers,URL-safe decode,1 KiB,hashcodecs,8.49
-Reusable Python Base64 buffers,URL-safe decode,4 KiB,hashcodecs,15.90
-Reusable Python Base64 buffers,URL-safe decode,1 MiB,hashcodecs,21.01
-Reusable Python Base64 buffers,URL-safe decode,8 MiB,hashcodecs,12.84
+Reusable Python Base64 buffers,URL-safe decode,1 KiB,hashcodecs,9.41
+Reusable Python Base64 buffers,URL-safe decode,4 KiB,hashcodecs,15.94
+Reusable Python Base64 buffers,URL-safe decode,1 MiB,hashcodecs,20.93
+Reusable Python Base64 buffers,URL-safe decode,8 MiB,hashcodecs,12.01
 Python Base64 memoryview inputs,"Encode, returned bytes",1 KiB,full view,8.03
 Python Base64 memoryview inputs,"Encode, returned bytes",4 KiB,full view,20.71
 Python Base64 memoryview inputs,"Encode, returned bytes",1 MiB,full view,36.51

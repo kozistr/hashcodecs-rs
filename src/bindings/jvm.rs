@@ -8,13 +8,12 @@ use jni::sys::{jboolean, jbyte, jint, jlong};
 use crate::{base64, murmur3, xxhash};
 
 mod arrays;
-use arrays::{Error, result_size, with_array, with_input};
+use arrays::{Error, MAX_ARRAY_LEN, result_size, with_array, with_input};
 
 // Each block contains whole three-byte groups or their four-character encodings.
 const ENCODE_BLOCK: usize = 8 * 1024;
 const DECODE_BLOCK: usize = 4 * 1024;
 
-const MAX_ARRAY_LEN: usize = jint::MAX as usize;
 // A padded result occupies four bytes for each group of up to three input bytes.
 const MAX_ENCODE_INPUT: usize = MAX_ARRAY_LEN / 4 * 3;
 
@@ -156,7 +155,7 @@ fn murmur3_x86_32<'local>(
     len: jint,
     seed: jint,
 ) -> jint {
-    with_input(env, input, len, MAX_ARRAY_LEN, |_, input| {
+    with_input(env, input, len, |_, input| {
         Ok(murmur3::murmur3_x86_32(input, seed as u32) as jint)
     })
 }
@@ -169,7 +168,7 @@ fn murmur3_x86_128<'local>(
     seed: jint,
     output: JIntArray<'local>,
 ) {
-    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
+    with_input(env, input, len, |arrays, input| {
         arrays.ints(output, murmur3::murmur3_x86_128(input, seed as u32))
     })
 }
@@ -182,7 +181,7 @@ fn murmur3_x64_128<'local>(
     seed: jint,
     output: JLongArray<'local>,
 ) {
-    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
+    with_input(env, input, len, |arrays, input| {
         arrays.longs(output, murmur3::murmur3_x64_128(input, seed as u32))
     })
 }
@@ -194,7 +193,7 @@ fn xxh3_64<'local>(
     len: jint,
     seed: jlong,
 ) -> jlong {
-    with_input(env, input, len, MAX_ARRAY_LEN, |_, input| {
+    with_input(env, input, len, |_, input| {
         Ok(xxhash::xxh3_64(input, seed as u64) as jlong)
     })
 }
@@ -207,7 +206,7 @@ fn xxh3_128<'local>(
     seed: jlong,
     output: JLongArray<'local>,
 ) {
-    with_input(env, input, len, MAX_ARRAY_LEN, |arrays, input| {
+    with_input(env, input, len, |arrays, input| {
         arrays.longs(output, xxhash::xxh3_128(input, seed as u64))
     })
 }

@@ -9,22 +9,9 @@ use jni::refs::Reference;
 use jni::sys::jsize;
 use jni::{EnvUnowned, jni_str};
 
+pub(super) const MAX_ARRAY_LEN: usize = jsize::MAX as usize;
+
 const INLINE_BYTES: usize = 4 * 1024;
-
-fn scratch<T>(
-    len: usize,
-    operation: impl FnOnce(&mut [MaybeUninit<u8>]) -> Result<T, Error>,
-) -> Result<T, Error> {
-    if len <= INLINE_BYTES {
-        let mut inline = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
-        return operation(&mut inline[..len]);
-    }
-
-    let mut heap = Vec::<u8>::new();
-    heap.try_reserve_exact(len)
-        .map_err(|_| Error::OutOfMemory)?;
-    operation(&mut heap.spare_capacity_mut()[..len])
-}
 
 pub(super) enum Error {
     NullInput,
@@ -75,13 +62,26 @@ pub(super) fn with_input<'local, T: Default>(
     env: EnvUnowned<'local>,
     input: JByteArray<'local>,
     len: jsize,
-    max_len: usize,
     operation: impl FnOnce(&Arrays<'local>, &[u8]) -> Result<T, Error>,
 ) -> T {
-    with_array(env, input, len, max_len, |arrays, input, len| {
-        scratch(len, |buffer| {
-            operation(arrays, arrays.read(&input, 0, buffer)?)
-        })
+    with_array(env, input, len, MAX_ARRAY_LEN, |arrays, input, len| {
+        if len == 0 {
+            return operation(arrays, &[]);
+        }
+
+        let mut inline;
+        let mut heap;
+        let buffer = if len <= INLINE_BYTES {
+            inline = [MaybeUninit::<u8>::uninit(); INLINE_BYTES];
+            &mut inline[..len]
+        } else {
+            heap = Vec::<u8>::new();
+            heap.try_reserve_exact(len)
+                .map_err(|_| Error::OutOfMemory)?;
+            &mut heap.spare_capacity_mut()[..len]
+        };
+
+        operation(arrays, arrays.read(&input, 0, buffer)?)
     })
 }
 

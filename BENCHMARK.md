@@ -95,7 +95,7 @@ The Python small-input panels cover 16, 17, 33, 65, 97, and 240 bytes.
 
 The [JVM measurements](docs/benchmarks/jvm.csv) include operations per second, GiB/s, heap bytes per operation,
 and peak resident memory for every case. The runs used Linux on WSL 2, CPU 2, and Rust 1.100.1. Each fork ran
-three 200 ms warmups and five 200 ms measurements. The charts use the median throughput. Base64 counts the
+eight 500 ms warmups and five 200 ms measurements. The charts use the median throughput. Base64 counts the
 original binary payload for both directions.
 
 The [JMH benchmarks](jvm/src/benchmarks/java/io/github/kozistr/hashcodecs/HashcodecsBenchmarks.java) prepare

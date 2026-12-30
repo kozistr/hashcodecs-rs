@@ -42,7 +42,7 @@ import org.openjdk.jmh.annotations.Warmup;
             "-Xmx256m",
             "-XX:ActiveProcessorCount=1",
         })
-@Warmup(iterations = 3, time = 200, timeUnit = TimeUnit.MILLISECONDS)
+@Warmup(iterations = 8, time = 500, timeUnit = TimeUnit.MILLISECONDS)
 @Measurement(iterations = 5, time = 200, timeUnit = TimeUnit.MILLISECONDS)
 public class HashcodecsBenchmarks {
     private static final int SEED = 42;

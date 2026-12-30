@@ -29,6 +29,10 @@ public final class Hashcodecs {
      * @return Base64 ASCII bytes
      */
     public static byte[] encode(byte[] input, boolean urlSafe) {
+        if (input.length == 0) {
+            return new byte[0];
+        }
+
         byte[] output = new byte[encodedLength(input.length)];
         encodeInto(input, input.length, urlSafe, output, output.length);
         return output;
@@ -59,6 +63,10 @@ public final class Hashcodecs {
      */
     public static byte[] decode(byte[] input, boolean urlSafe) {
         int length = input.length;
+        if (length == 0) {
+            return new byte[0];
+        }
+
         byte[] output =
                 new byte[decodedLength(length, length < 2 ? 0 : input[length - 2], length < 2 ? 0 : input[length - 1])];
         decodeInto(input, length, urlSafe, output, output.length);

@@ -7,8 +7,18 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotSame
 
 class HashcodecsTest {
+    @Test
+    fun emptyResultsAreFreshArrays() {
+        val empty = ByteArray(0)
+        for (urlSafe in listOf(false, true)) {
+            assertNotSame(Hashcodecs.encode(empty, urlSafe), Hashcodecs.encode(empty, urlSafe))
+            assertNotSame(Hashcodecs.decode(empty, urlSafe), Hashcodecs.decode(empty, urlSafe))
+        }
+    }
+
     @Test
     fun base64MatchesJdkAtBlockBoundaries() {
         for (length in (0..1025) + (3070..3075) + (6142..6147) + 1048576) {

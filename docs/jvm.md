@@ -46,7 +46,7 @@ tasks.withType<JavaExec>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 tasks.withType<Test>().configureEach { jvmArgs(hashcodecsJvmArgs) }
 ```
 
-Every operation calls the Rust library through JNI. The Rust core selects the available SIMD backend
+The Java and Kotlin APIs use JNI to call the Rust library. The Rust core selects the available SIMD backend
 for each algorithm and provides scalar fallbacks.
 
 Run the application with `./gradlew run` if it uses Gradle's `application` plugin. For deployment, ship the JAR
@@ -95,8 +95,8 @@ corresponding unsigned Rust integers. The 128-bit results contain numeric words 
 
 For Base64, Rust calculates the exact output length and the Java wrapper allocates the result.
 The decoder uses the input length and the final two bytes to determine the size. Rust verifies the
-size again when it decodes the last block, before writing to the result array. Empty inputs return
-a fresh empty array without copying any bytes.
+size again when it decodes the last block, before writing to the result array. For empty inputs,
+the wrapper returns a fresh empty array without a JNI call.
 
 JNI transfers complete groups through reusable stack buffers. Encoding uses 6 KiB of input space
 and 8 KiB of output space. Decoding uses 4 KiB for each buffer, leaving room for overlapping SIMD

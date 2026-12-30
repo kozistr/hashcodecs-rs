@@ -1,12 +1,13 @@
-//! Copy Java arrays through JNI region calls. The JVM owns the calling thread and frame.
+//! Transfer Java arrays within the caller's JNI frame.
 
+use std::ffi::c_void;
 use std::mem::MaybeUninit;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use jni::errors::{Result as JniResult, ThrowRuntimeExAndDefault};
 use jni::objects::{JByteArray, JIntArray, JLongArray};
 use jni::refs::Reference;
-use jni::sys::jsize;
+use jni::sys::{JNI_ABORT, jsize};
 use jni::{EnvUnowned, jni_str};
 
 pub(super) const MAX_ARRAY_LEN: usize = jsize::MAX as usize;
@@ -85,7 +86,64 @@ pub(super) fn with_input<'local, T: Default>(
     })
 }
 
+// Keep the critical section within the caller's JNI frame, including on unwind.
+struct CriticalOutput<'a, 'local> {
+    arrays: &'a Arrays<'local>,
+    array: &'a JByteArray<'local>,
+    data: *mut c_void,
+    copy: bool,
+}
+
+impl Drop for CriticalOutput<'_, '_> {
+    fn drop(&mut self) {
+        let env = self.arrays.0.as_raw();
+        let mode = if self.copy { JNI_ABORT } else { 0 };
+
+        // SAFETY: the guard owns the single outstanding acquisition of this array.
+        unsafe {
+            ((**env).v1_2.ReleasePrimitiveArrayCritical)(env, self.array.as_raw(), self.data, mode);
+        }
+    }
+}
+
 impl<'local> Arrays<'local> {
+    #[inline(never)]
+    fn prepare_output(&self, array: &JByteArray<'local>, len: usize) -> Result<(), Error> {
+        let env = self.0.as_raw();
+        // SAFETY: the output is a live byte array in the caller's frame.
+        if unsafe { ((**env).v1_1.GetArrayLength)(env, array.as_raw()) } as usize != len {
+            return Err(Error::InvalidBase64);
+        }
+
+        // Initialize dispatch before entering a critical section, where blocking is forbidden.
+        crate::base64::prepare_encoder();
+        Ok(())
+    }
+
+    #[inline(never)]
+    fn pin_output<'a>(
+        &'a self,
+        array: &'a JByteArray<'local>,
+    ) -> Result<Option<CriticalOutput<'a, 'local>>, Error> {
+        let env = self.0.as_raw();
+        let mut copy = false;
+
+        // SAFETY: the JVM owns the array and the guard releases the pointer.
+        let data =
+            unsafe { ((**env).v1_2.GetPrimitiveArrayCritical)(env, array.as_raw(), &mut copy) };
+        if data.is_null() {
+            return Err(Error::OutOfMemory);
+        }
+
+        let output = CriticalOutput {
+            arrays: self,
+            array,
+            data,
+            copy,
+        };
+        Ok((!copy).then_some(output))
+    }
+
     fn read<'buffer>(
         &self,
         input: &JByteArray<'local>,
@@ -116,6 +174,7 @@ impl<'local> Arrays<'local> {
     /// # Safety
     /// The complete result must fit in a Java array. The writer must initialize the
     /// returned byte count, at most output_block bytes, and stay within TARGET.
+    /// For exact blocks it must run without blocking or calling JNI.
     pub(super) unsafe fn transform<const INPUT: usize, const TARGET: usize>(
         &self,
         input: JByteArray<'local>,
@@ -139,13 +198,32 @@ impl<'local> Arrays<'local> {
         let last = (len - 1) / INPUT;
         let mut end = output_len;
 
+        // The decoder needs extra room for overlapping SIMD stores.
+        let mut direct = TARGET == output_block && len >= INPUT;
+        if direct {
+            self.prepare_output(&array, output_len)?;
+        }
+
         // Check the final block before copying any bytes in case its padding changed after sizing.
         for block in (0..=last).rev() {
             let offset = block * INPUT;
             let count = (len - offset).min(INPUT);
             let start = block * output_block;
             let bytes = self.read(&input, offset, &mut source[..count])?;
-            let size = write(bytes, target.as_mut_ptr().cast())?;
+
+            let mut pinned = None;
+            if direct && count == INPUT && start + output_block == end {
+                pinned = self.pin_output(&array)?;
+                // A JVM copy covers the whole array. Use regions for all remaining blocks.
+                direct = pinned.is_some();
+            }
+
+            let destination = match &pinned {
+                // SAFETY: the full block lies within the checked array length.
+                Some(output) => unsafe { output.data.cast::<u8>().add(start) },
+                None => target.as_mut_ptr().cast(),
+            };
+            let size = write(bytes, destination)?;
 
             // Every block must end where the next one begins, so interior padding is invalid.
             if start + size != end {
@@ -153,6 +231,9 @@ impl<'local> Arrays<'local> {
             }
 
             end = start;
+            if pinned.is_some() {
+                continue;
+            }
 
             // SAFETY: the writer initialized size bytes and the region fits the array.
             unsafe {

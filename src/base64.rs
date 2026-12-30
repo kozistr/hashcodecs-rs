@@ -54,6 +54,12 @@ pub(crate) use runtime_dispatch::decode_valid_prefix_with_runtime_backend as dec
 #[cfg(test)]
 pub(crate) use encode::encode_scalar;
 
+/// Resolve the backend before entering a JNI critical section.
+#[cfg(feature = "jvm")]
+pub(crate) fn prepare_encoder() {
+    backend::selected_backend();
+}
+
 #[cfg(all(test, miri))]
 mod miri_tests;
 #[cfg(kani)]

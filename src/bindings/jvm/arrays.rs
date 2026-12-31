@@ -109,14 +109,21 @@ impl Drop for CriticalOutput<'_, '_> {
 impl<'local> Arrays<'local> {
     #[inline(never)]
     fn prepare_output(&self, array: &JByteArray<'local>, len: usize) -> Result<(), Error> {
+        self.check_output_len(array, len)?;
+
+        // Initialize dispatch before entering a critical section, where blocking is forbidden.
+        crate::base64::prepare_encoder();
+        Ok(())
+    }
+
+    #[inline]
+    fn check_output_len(&self, array: &JByteArray<'local>, len: usize) -> Result<(), Error> {
         let env = self.0.as_raw();
         // SAFETY: the output is a live byte array in the caller's frame.
         if unsafe { ((**env).v1_1.GetArrayLength)(env, array.as_raw()) } as usize != len {
             return Err(Error::InvalidBase64);
         }
 
-        // Initialize dispatch before entering a critical section, where blocking is forbidden.
-        crate::base64::prepare_encoder();
         Ok(())
     }
 
@@ -199,8 +206,12 @@ impl<'local> Arrays<'local> {
 
         // The decoder needs extra room for overlapping SIMD stores.
         let mut direct = OUTPUT == BLOCK_BYTES && len >= INPUT;
+
         if direct {
             self.prepare_output(&array, output_len)?;
+        } else if last != 0 {
+            // A failed region write would leave an exception pending for the next read.
+            self.check_output_len(&array, output_len)?;
         }
 
         // Check the final block before copying any bytes in case its padding changed after sizing.

@@ -1,12 +1,14 @@
 package io.github.kozistr.hashcodecs
 
 import com.dynatrace.hash4j.hashing.Hashing
+import java.lang.reflect.InvocationTargetException
 import java.util.Base64
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNotSame
 
 class HashcodecsTest {
@@ -52,6 +54,30 @@ class HashcodecsTest {
             assertFailsWith<IllegalArgumentException>("length $length") { Hashcodecs.decode(input) }
             assertFailsWith<IllegalArgumentException>("length $length") { Hashcodecs.decode(input, true) }
         }
+    }
+
+    @Test
+    fun decodeRejectsShortDestinationBeforeWritingMultipleBlocks() {
+        val decode = Hashcodecs::class.java.getDeclaredMethod(
+            "decodeInto",
+            ByteArray::class.java,
+            Int::class.java,
+            Boolean::class.java,
+            ByteArray::class.java,
+            Int::class.java,
+        )
+        decode.isAccessible = true
+
+        val input = ByteArray(16 * 1024) { 'A'.code.toByte() }
+        val expectedSize = 12 * 1024
+        val output = ByteArray(expectedSize - 1) { 1 }
+
+        val failure = assertFailsWith<InvocationTargetException> {
+            decode.invoke(null, input, input.size, false, output, expectedSize)
+        }
+
+        assertIs<IllegalArgumentException>(failure.cause)
+        assertContentEquals(ByteArray(output.size) { 1 }, output)
     }
 
     @Test
